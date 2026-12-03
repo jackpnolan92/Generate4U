@@ -210,6 +210,17 @@ Implementation:
 
 Contributions from [@mrdavearms](https://github.com/mrdavearms), newest first. Each entry says what changed and why, so the reasoning is visible without reading the diff.
 
+### Give the exported documents a professional finish
+The IEP, BSP and Classroom Adjustments documents now share one consistent design:
+a clear title block (with the school's letterhead when one is set), a tidy student
+details table, navy section headings with a fine rule, bulleted lists, navy-headed
+tables, a signature table with name, signature and date for each person, and a
+confidentiality note. The student name, document type and "Page X of Y" now sit in
+Word's real header and footer instead of at the top of the first page. Styles are
+written inline so the documents look the same in Word, LibreOffice, Pages and Google
+Docs. Also fixed: the details box labelled a student's age as "Date of Birth", and
+"Individualized" is now spelled the Australian way.
+
 ### Start with a blank letterhead instead of one school's
 The planner is now shared with schools across Victoria, but every document
 carried one school's name and logo until a teacher changed it. Documents now have
