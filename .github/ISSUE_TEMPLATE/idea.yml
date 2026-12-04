@@ -1,0 +1,18 @@
+name: Suggest an idea
+description: An improvement or a new feature for one of the programs.
+labels: [idea]
+body:
+  - type: markdown
+    attributes:
+      value: "**Please don't include student or staff names or real school files.** This page is public."
+  - type: input
+    id: program
+    attributes:
+      label: Which Generate4U program?
+      placeholder: e.g. Learning Walks
+    validations: {required: true}
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help, and why?
+    validations: {required: true}
