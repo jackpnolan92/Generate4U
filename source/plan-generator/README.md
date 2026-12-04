@@ -210,6 +210,28 @@ Implementation:
 
 Contributions from [@mrdavearms](https://github.com/mrdavearms), newest first. Each entry says what changed and why, so the reasoning is visible without reading the diff.
 
+### Restructure the IEP, BSP and Adjustments documents around recognised exemplars
+The exported documents now follow the structure of published Australian exemplars
+instead of the order of the form:
+
+- **IEP** follows the Victorian Department of Education IEP template: about the
+  student, family voice, current learning, goals (current level, long-term goal,
+  short-term SMART goal, success criteria, timeframe), strategies and supports, and a
+  monitoring and review section with the Department's status key (achieved, still
+  working on it, no longer relevant) and a next-review line.
+- **BSP** follows the Victorian BSP template, the PAL behaviour support guidance and
+  the NSW prevent / teach / respond model: about the student, family voice,
+  understanding the behaviour (behaviours, triggers, likely function), proactive
+  supports, and one table per goal pairing the behaviour with the replacement
+  behaviour to teach. The BSP goal fields "behaviours and triggers", "student voice"
+  and "target replacement behaviour" now reach the document; before they were
+  dropped.
+- **Classroom Adjustments** is a short teacher handout with an area-of-need table.
+- All three open with a "one-page profile" panel (what people like and admire about
+  the student, and how best to support them), show the purpose of the plan and any
+  related plans in the details table, and number their sections.
+- The signature section is removed. Unused export helpers were deleted.
+
 ### Give the exported documents a professional finish
 The IEP, BSP and Classroom Adjustments documents now share one consistent design:
 a clear title block (with the school's letterhead when one is set), a tidy student
