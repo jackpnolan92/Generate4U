@@ -1668,40 +1668,6 @@
     }
     .pdf-doc tr:nth-child(even) { background: #f8fafc; }
     .pdf-doc .footer { margin-top: 12px; padding-top: 8px; font-size: 9pt; color: #64748b; }
-    .pdf-signature-block {
-      margin-top: 28px;
-      padding-top: 16px;
-      border-top: 2px solid #e2e8f0;
-      page-break-inside: avoid;
-    }
-    .pdf-signature-block h2 {
-      font-size: 12pt;
-      margin: 0 0 8px 0;
-      color: #0b2e4a;
-    }
-    .pdf-signature-block .sig-intro {
-      font-size: 9.5pt;
-      color: #64748b;
-      margin: 0 0 14px 0;
-      line-height: 1.45;
-    }
-    .pdf-signature-row {
-      display: flex;
-      align-items: flex-end;
-      gap: 12px;
-      margin-bottom: 20px;
-      font-size: 10pt;
-    }
-    .pdf-signature-row .sig-role {
-      flex: 0 0 32%;
-      font-weight: 600;
-      color: #334155;
-    }
-    .pdf-signature-row .sig-line {
-      flex: 1;
-      border-bottom: 1px solid #334155;
-      min-height: 1.4em;
-    }
     .pdf-doc ul { margin: 0.4em 0 0.6em 0; padding-left: 1.35em; }
     .dip-bullets, .pdf-doc .dip-bullets { margin: 0.35em 0 0 0; padding-left: 1.2em; list-style: disc; }
     .dip-bullets li, .pdf-doc .dip-bullets li { margin: 0.2em 0; }
@@ -5040,54 +5006,6 @@
       return wordTableRowNoSplitStyle('mso-table-header:yes;' + (extra || ''));
     }
 
-    /** Premium-styled goal table shell — content rows supplied by existing generators unchanged. */
-    function buildWordSmartGoalTable(title, rows) {
-      rows = (rows || []).filter(function (row) {
-        return row && row.label && wordSectionHasContent(row.value);
-      });
-      if (!rows.length) return '';
-      var theme = WORD_EXPORT_THEME;
-      var tableStyle =
-        'width:100%;border-collapse:collapse;margin:14px 0 18px 0;border:1px solid ' + theme.gridBorder + ';';
-      var titleThStyle =
-        'background:' + theme.primary + ';color:#ffffff;font-weight:bold;font-size:11pt;padding:12pt 10pt;' +
-        'border:1px solid ' + theme.gridBorder + ';font-family:Calibri,Arial,sans-serif;text-align:left;line-height:1.25;';
-      var labelTdStyle =
-        'width:28%;font-weight:bold;background:' + theme.softFill + ';color:' + theme.primary +
-        ';padding:12pt 10pt;border:1px solid ' + theme.gridBorder +
-        ';font-size:11pt;line-height:1.25;vertical-align:top;font-family:Calibri,Arial,sans-serif;';
-      var valueTdStyle =
-        'padding:12pt 10pt;border:1px solid ' + theme.gridBorder + ';color:' + theme.bodyText +
-        ';font-size:11pt;line-height:1.25;vertical-align:top;font-family:Calibri,Arial,sans-serif;';
-      var thead =
-        '<thead><tr style="' + wordTableHeaderRowStyle() + '">' +
-        '<th colspan="2" style="' + titleThStyle + '">' + escapeHtml(title || 'Learning Goal') + '</th></tr></thead>';
-      var tbody = '<tbody>' + rows.map(function (row) {
-        var labelText = String(row.label || '');
-        var labelNorm = labelText.toLowerCase().replace(/[\s-]+/g, ' ').trim();
-        var isLongTerm = !!row.longTerm || labelNorm.indexOf('long term goal') >= 0;
-        var labelCellClass = 'goal-label' + (isLongTerm ? ' goal-long-term-label' : '');
-        var labelHtml = isLongTerm
-          ? '<strong>' + escapeHtml(labelText) + '</strong>'
-          : escapeHtml(labelText);
-        var valueHtml = wordTableCellParagraphsHtml(row.value);
-        return '<tr style="' + wordTableRowNoSplitStyle() + '">' +
-          '<td class="' + labelCellClass + '" style="' + labelTdStyle + '">' + labelHtml + '</td>' +
-          '<td class="word-goal-value" style="' + valueTdStyle + '">' + valueHtml + '</td></tr>';
-      }).join('') + '</tbody>';
-      return '<table class="word-goal-table word-protected-table" border="0" cellpadding="0" cellspacing="0" style="' + tableStyle + 'mso-table-header:yes;">' +
-        thead + tbody + '</table>';
-    }
-
-    function formatBspSmartGoalWordHtml(g, index, values) {
-      if (!g) return '';
-      var narrative = buildGoalParagraphConcise(g, values.name, values.studentGender);
-      if (!narrative) return '';
-      return buildWordSmartGoalTable('SMART Goal ' + (index + 1), [
-        { label: 'Short-Term Goal', value: narrative }
-      ]);
-    }
-
     function formatSmartGoalCardExportHtml(card, areaTitle) {
       if (!card) return '';
       var parts = [];
@@ -5324,25 +5242,6 @@
     }
 
     /** Word export: learning levels as a professional 2-column table. */
-    function formatLearningLevelsWordHtml(values) {
-      var rows = [
-        ['English – Reading', values.levelReading],
-        ['English – Writing', values.levelWriting],
-        ['Mathematics', values.levelNumeracy],
-        ['Personal and Social Capability', values.levelPersonalSocial]
-      ];
-      var bodyRows = rows.map(function (pair) {
-        if (!wordSectionHasContent(pair[1])) return '';
-        var level = normalizeLearningLevel(pair[1]) || pair[1];
-        return '<tr><td><strong>' + escapeHtml(pair[0]) + '</strong></td><td>' +
-          escapeHtml(String(level).trim()) + '</td></tr>';
-      }).filter(Boolean).join('');
-      if (!bodyRows) return '';
-      return '<table class="word-learning-levels-table" border="1" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;">' +
-        '<thead><tr><th>Subject Area</th><th>Current Working Level</th></tr></thead>' +
-        '<tbody>' + bodyRows + '</tbody></table>';
-    }
-
     function syncStudentPersonalizationFromForm() {
       var form = document.getElementById('planForm');
       if (!form) return;
@@ -5875,45 +5774,6 @@
       return items.filter(wordSectionHasContent).map(function (item) {
         return '<p class="word-para word-bullet">•&nbsp;&nbsp;' + escapeHtml(cleanWordExportText(item)) + '</p>';
       }).join('');
-    }
-
-    /** DIP / semicolon-separated textarea content as paragraphs for Word. */
-    function formatDipAsParagraphsExport(val) {
-      if (!val || !String(val).trim()) return '';
-      var fromLines = wordTextToParagraphsHtml(val);
-      if (fromLines && fromLines.indexOf('</p><p') >= 0) return fromLines;
-      var items = String(val).split(/;\s*/).map(function (s) {
-        return cleanWordExportText(s);
-      }).filter(wordSectionHasContent);
-      if (items.length <= 1) return wordTextToParagraphsHtml(val) || '';
-      return items.map(function (item) {
-        return '<p class="word-para word-bullet">\u2022&nbsp;&nbsp;' + escapeHtml(item) + '</p>';
-      }).join('');
-    }
-
-    /** Word export: long-term + short-term (compiled) goals only — no SMAT breakdown. */
-    function formatIepAreaGoalsWordHtml(goals) {
-      if (!goals || !goals.length) return '';
-      var blocks = goals.map(function (goal) {
-        var card = goal.goalCard;
-        if (!card && goal.generated) {
-          card = parseSmartGoalCardFromStoredText(goal.generated);
-        }
-        if (!card) return '';
-        var longTerm = cleanWordExportText(card.longTermGoal || '');
-        var shortTerm = cleanWordExportText(card.compiledGoal || '');
-        if (!shortTerm) shortTerm = cleanWordExportText(card.specific || '');
-        var rows = [];
-        if (wordSectionHasContent(longTerm)) {
-          rows.push({ label: 'Long Term Goal', value: longTerm, longTerm: true });
-        }
-        if (wordSectionHasContent(shortTerm)) {
-          rows.push({ label: 'Short-Term Goal', value: shortTerm });
-        }
-        if (!rows.length) return '';
-        return buildWordSmartGoalTable(goal.area || 'Learning Goal', rows);
-      }).filter(Boolean);
-      return blocks.length ? blocks.join('') : '';
     }
 
     function switchIepGoalTab(tabKey) {
@@ -7286,35 +7146,259 @@
       return '<div class="whs-logo-footer">' + brandingLogoHtml(branding) + brandingNameHtml(branding) + '</div>';
     }
 
-    function buildPdfSignatureBlock(documentTitle, documentShort) {
+    /* ------------------------------------------------------------------
+     * Exemplar-based document layout (IEP, BSP, Classroom Adjustments).
+     * Structure follows the Victorian Department of Education IEP template
+     * (assess, plan, strategies, monitor and review), the Victorian BSP
+     * template and PAL guidance (understand the behaviour, prevent, teach,
+     * review), the NSW behaviour support toolkit, and one-page profile
+     * practice for the "About the student" panel. Every element carries
+     * data-wd-keep so the generic Word design pass leaves it alone; plain
+     * paragraphs inside cells are still styled by that pass.
+     * ------------------------------------------------------------------ */
+
+    function wdFirstName(values) {
+      var nm = cleanWordExportText(values.name || '');
+      return nm ? nm.split(/\s+/)[0] : 'the student';
+    }
+
+    /**
+     * Text for a table cell. Lines are joined with <br> rather than wrapped in <p>,
+     * because word processors add paragraph spacing inside cells that makes rows tall.
+     */
+    function wdCellParas(text) {
+      if (!wordSectionHasContent(text)) return '';
+      return cleanWordExportText(text, { preserveLineBreaks: true }).split(/\n+/).map(function (line) {
+        return line.replace(/\s+/g, ' ').trim();
+      }).filter(wordSectionHasContent).map(function (line) {
+        return escapeHtml(line.replace(/([^.])\.\.(?!\.)/g, '$1.'));
+      }).join('<br>');
+    }
+
+    /** Bulleted list for a table cell, one item per line. */
+    function wdCellList(items) {
+      return (items || []).map(function (i) { return cleanWordExportText(i); }).filter(wordSectionHasContent)
+        .map(function (i) { return '\u2022&nbsp;&nbsp;' + escapeHtml(i); }).join('<br>');
+    }
+
+    /** Numbered section heading. Returns '' when the body is empty. */
+    function wdSection(counter, title, lead, innerHtml) {
+      innerHtml = String(innerHtml || '').trim();
+      if (!innerHtml) return '';
+      counter.n += 1;
+      var t = WORD_EXPORT_THEME;
+      return '<div class="word-major-section">' +
+        '<h2 data-wd-keep style="font-family:' + t.font + ';font-size:14pt;font-weight:bold;color:' + t.primary +
+        ';line-height:1.2;margin:20pt 0 4pt 0;padding:0 0 3pt 0;border:none;border-bottom:1.5pt solid ' + t.secondary +
+        ';page-break-after:avoid;">' +
+        '<span data-wd-keep style="color:' + t.secondary + ';">' + counter.n + '</span>&nbsp;&nbsp;' + escapeHtml(title) + '</h2>' +
+        (lead ? '<p data-wd-keep style="font-family:' + t.font + ';font-size:9.5pt;font-style:italic;color:' + t.mutedText +
+          ';margin:0 0 8pt 0;line-height:1.3;page-break-after:avoid;">' + escapeHtml(lead) + '</p>' : '') +
+        innerHtml + '</div>';
+    }
+
+    function wdSubhead(text) {
+      var t = WORD_EXPORT_THEME;
+      return '<h3 data-wd-keep style="font-family:' + t.font + ';font-size:10.5pt;font-weight:bold;color:' + t.secondary +
+        ';margin:10pt 0 3pt 0;line-height:1.25;page-break-after:avoid;">' + escapeHtml(text) + '</h3>';
+    }
+
+    function wdLabelCellStyle(width) {
+      var t = WORD_EXPORT_THEME;
+      return 'width:' + width + ';background:' + t.softFill + ';color:' + t.primary + ';font-family:' + t.font +
+        ';font-size:9.5pt;font-weight:bold;padding:5pt 7pt;border:0.75pt solid ' + t.gridBorder + ';vertical-align:top;';
+    }
+
+    function wdValueCellStyle() {
+      var t = WORD_EXPORT_THEME;
+      return 'color:' + t.bodyText + ';font-family:' + t.font + ';font-size:10pt;padding:5pt 7pt;border:0.75pt solid ' +
+        t.gridBorder + ';vertical-align:top;';
+    }
+
+    /**
+     * Label / value table. rows: [{ label, html }] — rows with empty html are dropped.
+     * opts.title adds a full-width coloured title row; opts.labelWidth defaults to 26%.
+     */
+    function wdFactTable(rows, opts) {
+      opts = opts || {};
+      rows = (rows || []).filter(function (r) { return r && r.label && String(r.html || '').trim(); });
+      if (!rows.length) return '';
+      var t = WORD_EXPORT_THEME;
+      var lw = opts.labelWidth || 26;
+      var title = '';
+      if (opts.title) {
+        title = '<thead><tr style="' + wordTableHeaderRowStyle() + '"><th data-wd-keep colspan="2" style="background:' + t.primary +
+          ';color:#ffffff;font-family:' + t.font + ';font-size:10.5pt;font-weight:bold;text-align:left;padding:5pt 7pt;border:0.75pt solid ' +
+          t.primary + ';">' + escapeHtml(opts.title) + '</th></tr></thead>';
+      }
+      return '<table data-wd-keep border="0" cellpadding="0" cellspacing="0" width="100%" style="width:100%;border-collapse:collapse;margin:' +
+        (opts.margin || '4pt 0 10pt 0') + ';">' +
+        title + '<tbody>' +
+        rows.map(function (r) {
+          return '<tr style="' + wordTableRowNoSplitStyle() + '">' +
+            '<td data-wd-keep valign="top" width="' + lw + '%" style="' + wdLabelCellStyle(lw + '%') + '">' + escapeHtml(r.label) + '</td>' +
+            '<td data-wd-keep valign="top" width="' + (100 - lw) + '%" style="' + wdValueCellStyle() + '">' + r.html + '</td></tr>';
+        }).join('') + '</tbody></table>';
+    }
+
+    /** Table with a coloured header row. cols: [{ label, width }]; rows: [[html, ...]]. */
+    function wdGridTable(cols, rows, opts) {
+      opts = opts || {};
+      if (!rows || !rows.length) return '';
       var t = WORD_EXPORT_THEME;
       var th = 'background:' + t.primary + ';color:#ffffff;font-family:' + t.font + ';font-size:9.5pt;font-weight:bold;' +
-        'padding:5pt 7pt;border:0.75pt solid ' + t.primary + ';text-align:left;';
-      var td = 'font-family:' + t.font + ';font-size:10pt;color:' + t.bodyText + ';padding:5pt 7pt;height:30pt;' +
-        'border:0.75pt solid ' + t.gridBorder + ';vertical-align:bottom;';
-      var roles = ['Parent / carer', 'Student', 'Teacher / lead contact', 'Principal or delegate'];
-      /* One outer row that may not split, so the heading, note and table always
-         stay together on one page instead of breaking mid-table. */
-      return '<table data-wd-keep border="0" cellpadding="0" cellspacing="0" width="100%" style="width:100%;border-collapse:collapse;border:none;page-break-inside:avoid;">' +
-        '<tr style="' + wordTableRowNoSplitStyle() + '"><td data-wd-keep style="border:none;padding:0;">' +
-        '<div class="pdf-signature-block">' +
-        '<h2>Agreement and signatures</h2>' +
-        '<p>This document was developed collaboratively. Signing confirms that it has been ' +
-        'reviewed and agreed. It will be reviewed at the date set in the plan, or sooner if needed.</p>' +
-        '<table data-wd-keep border="0" cellpadding="0" cellspacing="0" width="100%" style="width:100%;border-collapse:collapse;margin:6pt 0 0 0;">' +
-        '<colgroup><col width="24%"><col width="30%"><col width="30%"><col width="16%"></colgroup>' +
-        '<thead><tr style="' + wordTableHeaderRowStyle() + '">' +
-        '<th data-wd-keep width="24%" style="' + th + 'width:24%;">Role</th>' +
-        '<th data-wd-keep width="30%" style="' + th + 'width:30%;">Name</th>' +
-        '<th data-wd-keep width="30%" style="' + th + 'width:30%;">Signature</th>' +
-        '<th data-wd-keep width="16%" style="' + th + 'width:16%;">Date</th></tr></thead><tbody>' +
-        roles.map(function (role) {
-          return '<tr style="' + wordTableRowNoSplitStyle() + '">' +
-            '<td data-wd-keep style="' + td + 'background:' + t.softFill + ';font-weight:bold;color:' + t.primary + ';font-size:9.5pt;">' + role + '</td>' +
-            '<td data-wd-keep style="' + td + '">&nbsp;</td><td data-wd-keep style="' + td + '">&nbsp;</td><td data-wd-keep style="' + td + '">&nbsp;</td></tr>';
-        }).join('') +
-        '</tbody></table></div>' +
-        '</td></tr></table>';
+        'text-align:left;padding:5pt 7pt;border:0.75pt solid ' + t.primary + ';vertical-align:top;';
+      return '<table data-wd-keep border="0" cellpadding="0" cellspacing="0" width="100%" style="width:100%;border-collapse:collapse;margin:4pt 0 10pt 0;">' +
+        '<thead><tr style="' + wordTableHeaderRowStyle() + '">' + cols.map(function (c) {
+          return '<th data-wd-keep valign="top" width="' + c.width + '" style="' + th + 'width:' + c.width + ';">' + escapeHtml(c.label) + '</th>';
+        }).join('') + '</tr></thead><tbody>' +
+        rows.map(function (row) {
+          return '<tr style="' + wordTableRowNoSplitStyle() + '">' + row.map(function (cell, i) {
+            var first = i === 0 && opts.firstColLabel;
+            return '<td data-wd-keep valign="top" width="' + cols[i].width + '" style="' +
+              (first ? wdLabelCellStyle(cols[i].width) : wdValueCellStyle() + (opts.rowHeight ? 'height:' + opts.rowHeight + ';' : '')) +
+              '">' + (cell || '&nbsp;') + '</td>';
+          }).join('') + '</tr>';
+        }).join('') + '</tbody></table>';
+    }
+
+    /**
+     * Two-column "one-page profile" panel: what is great about the student and how
+     * best to support them. Either column may be empty.
+     */
+    function wdProfilePanel(leftTitle, leftHtml, rightTitle, rightHtml) {
+      leftHtml = String(leftHtml || '').trim();
+      rightHtml = String(rightHtml || '').trim();
+      if (!leftHtml && !rightHtml) return '';
+      var t = WORD_EXPORT_THEME;
+      function col(title, html, width) {
+        return '<td data-wd-keep valign="top" width="' + width + '" style="width:' + width + ';vertical-align:top;background:' + t.calloutFill +
+          ';border:none;border-top:2.25pt solid ' + t.secondary + ';padding:7pt 9pt 5pt 9pt;">' +
+          '<p data-wd-keep style="margin:0 0 4pt 0;font-family:' + t.font + ';font-size:8.5pt;font-weight:bold;letter-spacing:0.5pt;' +
+          'text-transform:uppercase;color:' + t.secondary + ';">' + escapeHtml(title) + '</p>' + html + '</td>';
+      }
+      var gap = '<td data-wd-keep valign="top" width="2%" style="width:2%;border:none;padding:0;">&nbsp;</td>';
+      var cells = leftHtml && rightHtml
+        ? col(leftTitle, leftHtml, '49%') + gap + col(rightTitle, rightHtml, '49%')
+        : (leftHtml ? col(leftTitle, leftHtml, '100%') : col(rightTitle, rightHtml, '100%'));
+      return '<table data-wd-keep border="0" cellpadding="0" cellspacing="0" width="100%" style="width:100%;border-collapse:collapse;border:none;margin:4pt 0 10pt 0;">' +
+        '<tr style="' + wordTableRowNoSplitStyle() + '">' + cells + '</tr></table>';
+    }
+
+    function wdEnvText(values) {
+      return (values.env || []).map(function (e) { return cleanWordExportText(e); }).filter(wordSectionHasContent);
+    }
+
+    /** Strengths column and "how to support" column shared by all three documents. */
+    function wdAboutPanel(values, extraLeftHtml) {
+      var first = wdFirstName(values);
+      var left = '';
+      if (wordSectionHasContent(values.likesStrengths)) left += wordTextToParagraphsHtml(values.likesStrengths);
+      left += extraLeftHtml || '';
+      var right = '';
+      if (wordSectionHasContent(values.supportsLearningStyles)) right += wordTextToParagraphsHtml(values.supportsLearningStyles);
+      var env = wdEnvText(values);
+      if (env.length) right += wordListToParagraphsHtml(env);
+      return wdProfilePanel('What people like and admire about ' + first, left,
+        'How best to support ' + first, right);
+    }
+
+    function wdParentVoiceTable(values) {
+      return wdFactTable([
+        { label: 'What is working well, and what could be better', html: wordSectionHasContent(values.parentConcerns) ? wdCellParas(values.parentConcerns) : '' },
+        { label: 'Key information from home', html: wordSectionHasContent(values.parentKeyInfo) ? wdCellParas(values.parentKeyInfo) : '' },
+        { label: 'Hopes for the future', html: wordSectionHasContent(values.parentLongTermGoals) ? wdCellParas(values.parentLongTermGoals) : '' }
+      ], { labelWidth: 30 });
+    }
+
+    /** Which of the three documents the teacher chose to produce together. */
+    function wdSelectedDocuments(values) {
+      var sel = {};
+      try { sel = getSelectedDocuments() || {}; } catch (e) { sel = {}; }
+      return {
+        iep: !!(sel.iep || values.includesIep),
+        bsp: !!(sel.bsp || values.includesBsp),
+        classroom: !!(sel.classroom || values.includesAdjustments)
+      };
+    }
+
+    function wdRelatedPlans(values, exportKind) {
+      var sel = wdSelectedDocuments(values);
+      var list = [];
+      if (exportKind !== 'iep' && sel.iep) list.push('Individual Education Plan');
+      if (exportKind !== 'bsp' && sel.bsp) list.push('Behaviour Support Plan');
+      if (exportKind !== 'classroom' && sel.classroom) list.push('Classroom Adjustments');
+      return list.join('; ');
+    }
+
+    /** Review record with the Victorian status key. goals: [{ name, detail }]. */
+    function wdReviewRecord(goals) {
+      if (!goals || !goals.length) return '';
+      var t = WORD_EXPORT_THEME;
+      var box = '\u2610&nbsp;';
+      var status = box + 'Achieved<br>' + box + 'Still working on it<br>' + box + 'No longer relevant';
+      return wdGridTable(
+        [{ label: 'Goal', width: '30%' }, { label: 'Status at review', width: '24%' }, { label: 'Progress and next steps', width: '46%' }],
+        goals.map(function (g) {
+          return ['<b>' + escapeHtml(g.name) + '</b>' +
+            (g.detail ? '<br><span data-wd-keep style="font-size:9pt;color:' + t.mutedText + ';">' + escapeHtml(g.detail) + '</span>' : ''),
+            status, '&nbsp;'];
+        }),
+        { rowHeight: '58pt' }
+      );
+    }
+
+    function wdNextReviewLine() {
+      var t = WORD_EXPORT_THEME;
+      return '<table data-wd-keep border="0" cellpadding="0" cellspacing="0" width="100%" style="width:100%;border-collapse:collapse;margin:2pt 0 6pt 0;">' +
+        '<tr style="' + wordTableRowNoSplitStyle() + '"><td data-wd-keep valign="top" width="26%" style="' + wdLabelCellStyle('26%') + '">Next review meeting</td>' +
+        '<td data-wd-keep valign="top" width="74%" style="' + wdValueCellStyle() + 'height:18pt;">&nbsp;</td></tr></table>' +
+        '<p data-wd-keep style="font-family:' + t.font + ';font-size:9pt;color:' + t.mutedText + ';margin:0 0 6pt 0;">' +
+        'Review the plan at least once a term with the student, family and support team, or sooner if needs change.</p>';
+    }
+
+    function wdLearningLevelsTable(values) {
+      var rows = [
+        ['English: Reading', values.levelReading],
+        ['English: Writing', values.levelWriting],
+        ['Mathematics', values.levelNumeracy],
+        ['Personal and Social Capability', values.levelPersonalSocial]
+      ].filter(function (r) { return wordSectionHasContent(r[1]); }).map(function (r) {
+        return [escapeHtml(r[0]), wdCellParas(normalizeLearningLevel(r[1]) || r[1])];
+      });
+      return wdGridTable([{ label: 'Learning area', width: '40%' }, { label: 'Current working level', width: '60%' }], rows, { firstColLabel: true });
+    }
+
+    /** IEP goal table for one learning area, in the Victorian long-term / short-term SMART layout. */
+    function wdIepGoalTable(goal) {
+      var card = goal.goalCard;
+      if (!card && goal.generated) card = parseSmartGoalCardFromStoredText(goal.generated);
+      if (!card) return '';
+      function cell(v) { return wdCellParas(v); }
+      var shortTerm = card.compiledGoal || card.specific || '';
+      return wdFactTable([
+        { label: 'Current level of achievement', html: cell(card.currentLevelAchievement || goal.currentLevel) },
+        { label: 'Evidence used', html: (card.currentLevelAchievement || '').indexOf(goal.assessment || '\u0000') >= 0 ? '' : cell(goal.assessment) },
+        { label: 'Long-term goal (this year)', html: cell(card.longTermGoal) },
+        { label: 'Short-term goal (this term)', html: cell(shortTerm) },
+        { label: 'How we will know (success criteria)', html: cell(card.measurable) },
+        { label: 'By when', html: cell(card.timeBound) }
+      ], { title: goal.area || 'Learning goal', labelWidth: 28, margin: '6pt 0 12pt 0' });
+    }
+
+    /** BSP goal: behaviour, replacement behaviour and SMART goal for one target behaviour. */
+    function wdBspGoalTable(g, index, values) {
+      if (!g) return '';
+      function cell(v) { return wdCellParas(v); }
+      var narrative = buildGoalParagraphConcise(g, values.name, values.studentGender);
+      return wdFactTable([
+        { label: 'Behaviour and triggers', html: cell(g.behavioursTriggers) },
+        { label: 'Replacement behaviour to teach', html: cell(g.targetReplacement) },
+        { label: 'Goal', html: cell(narrative || g.specific) },
+        { label: 'How we will know (success criteria)', html: cell(g.measurable) },
+        { label: 'What helps (student voice)', html: cell(g.studentVoice) },
+        { label: 'By when', html: cell(g.timebound) }
+      ], { title: 'Goal ' + (index + 1), labelWidth: 28, margin: '6pt 0 12pt 0' });
     }
 
     var genProgressManualUrls = [];
@@ -7396,7 +7480,11 @@
         '<tr style="' + wordTableRowNoSplitStyle() + '">' + cellPair(ageLabel, formatWordDateOfBirthDisplay(values).replace(/^Age /, '')) +
           cellPair(opts.showIepDate ? 'IEP meeting' : 'Plan date', planDate) + '</tr>';
       if (opts.showLeadContact && values.leadContact) html += wideRow('Lead contact', values.leadContact);
-      if (opts.showAttendees && values.attendees) html += wideRow('Present', values.attendees);
+      if (opts.showAttendees && values.attendees) html += wideRow('Support group', values.attendees);
+      if (opts.relatedPlans) html += wideRow('Related plans', opts.relatedPlans);
+      (opts.extraRows || []).forEach(function (r) {
+        if (wordSectionHasContent(r.text)) html += wideRow(r.label, r.text);
+      });
       html += '</tbody></table>';
       return html;
     }
@@ -7407,37 +7495,6 @@
       if (t === '—' || t === '-' || t === '–') return false;
       if (t.toLowerCase() === 'none selected') return false;
       return true;
-    }
-
-    function wordListHasContent(items) {
-      if (!items || !items.length) return false;
-      for (var i = 0; i < items.length; i++) {
-        if (wordSectionHasContent(items[i])) return true;
-      }
-      return false;
-    }
-
-    function wordLearningLevelsHasContent(values) {
-      return wordSectionHasContent(values.levelReading) ||
-        wordSectionHasContent(values.levelWriting) ||
-        wordSectionHasContent(values.levelNumeracy) ||
-        wordSectionHasContent(values.levelPersonalSocial);
-    }
-
-    function wordFunctionalNeedsHasContent(values) {
-      return (values.fnNeeds && values.fnNeeds.length > 0) ||
-        wordSectionHasContent(values.functionalNeedsOther) ||
-        wordSectionHasContent(values.functionalNeedsElaboration);
-    }
-
-    /** Major Word export section — omitted entirely when body is empty. */
-    function buildWordMajorSectionH2(title, innerHtml) {
-      innerHtml = String(innerHtml || '').trim();
-      if (!innerHtml || innerHtml === '<p>—</p>' || innerHtml === '<p>-</p>') return '';
-      return '<div class="word-major-section">' +
-        '<h2>' + escapeHtml(title) + '</h2>' +
-        '<div class="word-narrative">' + innerHtml + '</div>' +
-        '</div>';
     }
 
     function buildWordConfidentialFooter() {
@@ -7476,88 +7533,6 @@
         '</td>' +
         (right ? '<td data-wd-keep width="32%" style="' + rule + 'width:32%;text-align:right;">' + right + '</td>' : '') +
         '</tr></table>';
-    }
-
-    function buildWordCalloutPanel(title, innerHtml) {
-      innerHtml = String(innerHtml || '').trim();
-      if (!innerHtml) return '';
-      var t = WORD_EXPORT_THEME;
-      return '<table class="word-callout-panel" data-wd-keep border="0" cellpadding="0" cellspacing="0" width="100%" style="width:100%;border-collapse:collapse;border:none;margin:16pt 0 14pt 0;">' +
-        '<tr><td data-wd-keep style="border:none;border-left:3pt solid ' + t.secondary + ';background:' + t.calloutFill + ';padding:10pt 12pt 6pt 12pt;vertical-align:top;">' +
-        (title ? '<h2 data-wd-keep style="margin:0 0 6pt 0;font-family:' + t.font + ';font-size:13.5pt;font-weight:bold;color:' + t.primary + ';border:none;">' + escapeHtml(title) + '</h2>' : '') +
-        innerHtml +
-        '</td></tr></table>';
-    }
-
-    function buildWordStudentVoiceSections(values) {
-      var inner = '';
-      if (wordSectionHasContent(values.likesStrengths)) {
-        inner += '<h3>Student Strengths</h3>' + wordTextToParagraphsHtml(values.likesStrengths);
-      }
-      if (wordSectionHasContent(values.challenges)) {
-        inner += '<h3>Challenges at School</h3>' + wordTextToParagraphsHtml(values.challenges);
-      }
-      if (wordSectionHasContent(values.supportsLearningStyles)) {
-        inner += '<h3>Supports and Learning Preferences</h3>' +
-          wordTextToParagraphsHtml(values.supportsLearningStyles);
-      }
-      var envText = (values.env && values.env.length)
-        ? values.env.map(function (e) { return cleanWordExportText(e); }).filter(wordSectionHasContent).join('; ')
-        : '';
-      if (wordSectionHasContent(envText)) {
-        inner += '<h3>Environments for Success</h3>' + wordTextToParagraphsHtml(envText);
-      }
-      if (wordSectionHasContent(values.triggers)) {
-        inner += '<h3>Triggers and Warning Signs</h3>' + wordTextToParagraphsHtml(values.triggers);
-      }
-      if (wordSectionHasContent(values.profileSupportServices)) {
-        inner += '<h3>Support Services</h3>' + wordTextToParagraphsHtml(values.profileSupportServices);
-      }
-      if (!inner) return '';
-      return buildWordCalloutPanel('Student Voice', inner);
-    }
-
-    function buildWordParentVoiceSection(values) {
-      var body = '';
-      if (wordSectionHasContent(values.parentConcerns)) {
-        body += '<h3>What is Working Well / Could Be Improved</h3>' +
-          wordTextToParagraphsHtml(values.parentConcerns);
-      }
-      if (wordSectionHasContent(values.parentKeyInfo)) {
-        body += '<h3>Key Information from Parent/Carer</h3>' +
-          wordTextToParagraphsHtml(values.parentKeyInfo);
-      }
-      if (wordSectionHasContent(values.parentLongTermGoals)) {
-        body += '<h3>Long-Term Goals (Parent/Carer)</h3>' +
-          wordTextToParagraphsHtml(values.parentLongTermGoals);
-      }
-      if (!body) return '';
-      return '<div class="word-major-section"><h2>Parent Voice</h2><div class="word-narrative">' + body + '</div></div>';
-    }
-
-    function buildWordMeetingOverviewBlock(values) {
-      var body = '';
-      if (wordSectionHasContent(values.meetingPurpose)) {
-        body += '<h3>Purpose of this BSP/IEP</h3>' + wordTextToParagraphsHtml(values.meetingPurpose);
-      }
-      if (wordSectionHasContent(values.meetingObserved)) {
-        body += '<h3>What is Being Observed</h3>' + wordTextToParagraphsHtml(values.meetingObserved);
-      }
-      if (!body) return '';
-      return '<div class="word-major-section"><h2>Meeting Overview</h2><div class="word-narrative">' + body + '</div></div>';
-    }
-
-    function buildWordFunctionalNeedsBlock(values) {
-      if (!wordFunctionalNeedsHasContent(values)) {
-        return '';
-      }
-      var html = '';
-      if (values.fnNeeds && values.fnNeeds.length) {
-        html += '<p class="word-para">' + escapeHtml(values.fnNeeds.join(', ')) + '</p>';
-      }
-      html += wordTextToParagraphsHtml(values.functionalNeedsOther);
-      html += wordTextToParagraphsHtml(values.functionalNeedsElaboration);
-      return html;
     }
 
     function normalizeWordExportHtml(html) {
@@ -7679,7 +7654,7 @@
           if (isLabel) el.setAttribute('width', '24%');
         } else if ((tag === 'td' || tag === 'th') && kind === 'layout') {
           add(el, 'border:none;');
-        } else if (tag === 'div' && /word-major-section|word-narrative|word-doc|pdf-signature-block/.test(el.className)) {
+        } else if (tag === 'div' && /word-major-section|word-narrative|word-doc/.test(el.className)) {
           add(el, 'margin:0;padding:0;border:none;background:transparent;');
         }
       });
@@ -8139,89 +8114,126 @@
      * @param {'iep'|'bsp'|'classroom'} exportKind
      */
     function buildDocExportWordHtml(values, exportKind) {
-      var meetingOverviewWordBlock = buildWordMeetingOverviewBlock(values);
-      var wordStudentVoice = buildWordStudentVoiceSections(values);
-      var wordParentVoice = buildWordParentVoiceSection(values);
+      var first = wdFirstName(values);
+      var counter = { n: 0 };
+      var detailsOpts = { showAge: true };
+      if (exportKind === 'iep') {
+        detailsOpts.showIepDate = true;
+        detailsOpts.showLeadContact = true;
+        detailsOpts.showAttendees = true;
+      } else if (exportKind === 'bsp') {
+        detailsOpts.showDateCreated = true;
+        detailsOpts.showLeadContact = true;
+        detailsOpts.showAttendees = true;
+      }
+      detailsOpts.relatedPlans = wdRelatedPlans(values, exportKind);
+      detailsOpts.extraRows = [
+        { label: 'Purpose of this plan', text: values.meetingPurpose },
+        { label: 'What we are noticing', text: values.meetingObserved }
+      ];
+      var opening = buildWordReportHeader(values, exportKind) +
+        buildWordStudentDetailsBlock(values, detailsOpts);
 
       if (exportKind === 'iep') {
-        var wordSignatureIep = buildPdfSignatureBlock('Individual Education Plan (IEP)', 'IEP');
-        var iepGoalsHtml = formatIepAreaGoalsWordHtml(values.iepAreaGoals);
+        var iepGoals = (values.iepAreaGoals || []).map(function (goal) {
+          return { goal: goal, html: wdIepGoalTable(goal) };
+        }).filter(function (g) { return g.html; });
         var iepSupportsText = values.iepSupports || values.profileSupportServices || '';
-        return '<div class="word-doc">' +
-          buildWordReportHeader(values, exportKind) +
-          buildWordStudentDetailsBlock(values, {
-            showAge: true, showIepDate: true, showLeadContact: true, showAttendees: true
-          }) +
-          meetingOverviewWordBlock +
-          wordStudentVoice +
-          wordParentVoice +
-          (wordLearningLevelsHasContent(values)
-            ? buildWordMajorSectionH2('Learning Levels', formatLearningLevelsWordHtml(values))
+
+        var about = wdAboutPanel(values) +
+          (wordSectionHasContent(values.challenges)
+            ? wdSubhead('Barriers to learning') + wordTextToParagraphsHtml(values.challenges) : '') +
+          (wordSectionHasContent(values.triggers)
+            ? wdSubhead('Things that make learning harder') + wordTextToParagraphsHtml(values.triggers) : '');
+        var family = wdParentVoiceTable(values);
+        var levels = wdLearningLevelsTable(values);
+        var goalsHtml = iepGoals.map(function (g) { return g.html; }).join('');
+        var supports = '';
+        if (wordSectionHasContent(iepSupportsText)) {
+          supports += wdSubhead('Supports and services') + wordTextToParagraphsHtml(iepSupportsText);
+        }
+        if (wdSelectedDocuments(values).classroom) {
+          supports += '<p class="word-para">Day-to-day teaching adjustments are listed in ' + escapeHtml(first) +
+            '’s Classroom Adjustments document.</p>';
+        }
+        var review = (wordSectionHasContent(values.monitoring)
+          ? wdSubhead('How progress will be monitored') + wordTextToParagraphsHtml(values.monitoring) : '') +
+          (iepGoals.length
+            ? wdSubhead('Review record') + wdReviewRecord(iepGoals.map(function (g) {
+              return { name: g.goal.area || 'Learning goal', detail: '' };
+            }))
             : '') +
-          (wordSectionHasContent(iepSupportsText)
-            ? buildWordMajorSectionH2('Support Services', wordTextToParagraphsHtml(iepSupportsText))
-            : '') +
-          (iepGoalsHtml ? buildWordMajorSectionH2('Learning Goals', iepGoalsHtml) : '') +
-          (wordSectionHasContent(values.monitoring)
-            ? buildWordMajorSectionH2('Ongoing Monitoring', wordTextToParagraphsHtml(values.monitoring))
-            : '') +
-          wordSignatureIep +
+          wdNextReviewLine();
+
+        return '<div class="word-doc">' + opening +
+          wdSection(counter, 'About ' + first, 'Strengths, interests and what helps, from ' + first + ', family and staff.', about) +
+          wdSection(counter, 'Family voice', 'What the family told the support group.', family) +
+          wdSection(counter, 'Current learning', 'Where ' + first + ' is working now, against the Victorian Curriculum.', levels) +
+          wdSection(counter, 'Goals', 'Long-term goals for the year, broken into short-term SMART goals for this term.', goalsHtml) +
+          wdSection(counter, 'Strategies and supports', '', supports) +
+          wdSection(counter, 'Monitoring and review', 'How the team will track progress and decide next steps.', review) +
           buildWordConfidentialFooter() +
           '</div>';
       }
 
       if (exportKind === 'bsp') {
-        var bspGoalsWord = values.bspGoals.map(function (g, i) {
-          return formatBspSmartGoalWordHtml(g, i, values);
-        }).join('');
-        var wordSignatureBsp = buildPdfSignatureBlock('Behaviour Support Plan (BSP)', 'BSP');
-        var bspPositiveList = wordListToParagraphsHtml(values.behavioursPositive);
-        var bspConcernList = wordListToParagraphsHtml(values.behaviours);
-        var bspPbisList = wordListToParagraphsHtml(values.pbisInterventions);
-        return '<div class="word-doc">' +
-          buildWordReportHeader(values, exportKind) +
-          buildWordStudentDetailsBlock(values, {
-            showAge: true, showDateCreated: true, showAttendees: true
-          }) +
-          meetingOverviewWordBlock +
-          wordStudentVoice +
-          wordParentVoice +
-          (bspPositiveList ? buildWordMajorSectionH2('Behaviours Demonstrated Well', bspPositiveList) : '') +
-          (bspConcernList ? buildWordMajorSectionH2('Behaviours of Concern', bspConcernList) : '') +
-          (wordSectionHasContent(values.functionalBehaviour)
-            ? buildWordMajorSectionH2('Functional Behaviour', wordTextToParagraphsHtml(values.functionalBehaviour))
-            : '') +
-          (wordListHasContent(values.interventions)
-            ? buildWordMajorSectionH2('Current Interventions', wordListToParagraphsHtml(values.interventions))
-            : '') +
-          (bspPbisList ? buildWordMajorSectionH2('PBIS Interventions', bspPbisList) : '') +
-          (bspGoalsWord ? buildWordMajorSectionH2('Learning Goals', bspGoalsWord) : '') +
-          wordSignatureBsp +
+        var bspGoals = (values.bspGoals || []).filter(Boolean);
+        var positives = wordListToParagraphsHtml(values.behavioursPositive);
+        var aboutBsp = wdAboutPanel(values, positives
+          ? '<p data-wd-keep style="margin:6pt 0 2pt 0;font-family:' + WORD_EXPORT_THEME.font + ';font-size:9.5pt;font-weight:bold;color:' +
+            WORD_EXPORT_THEME.primary + ';">Behaviours ' + escapeHtml(first) + ' already shows well</p>' + positives
+          : '');
+        var understand = wdFactTable([
+          { label: 'Behaviours of concern', html: wdCellList(values.behaviours) },
+          { label: 'Triggers and warning signs', html: wdCellParas(values.triggers) },
+          { label: 'Likely function (what the behaviour achieves)', html: wordSectionHasContent(values.functionalBehaviour)
+            ? wdCellList(String(values.functionalBehaviour).split(/;\s*/)) : '' },
+          { label: 'Barriers at school', html: wdCellParas(values.challenges) }
+        ], { labelWidth: 28 });
+        var prevent = wdFactTable([
+          { label: 'Positive behaviour supports', html: wdCellList(values.pbisInterventions) },
+          { label: 'Programs and services', html: wdCellList(values.interventions) },
+          { label: 'Services involved', html: wdCellParas(values.profileSupportServices) }
+        ], { labelWidth: 28 });
+        var teach = bspGoals.map(function (g, i) { return wdBspGoalTable(g, i, values); }).join('');
+        var reviewBsp = wdReviewRecord(bspGoals.map(function (g, i) {
+          return { name: 'Goal ' + (i + 1), detail: cleanWordExportText(g.targetReplacement || g.specific || '') };
+        })) + wdNextReviewLine();
+
+        return '<div class="word-doc">' + opening +
+          wdSection(counter, 'About ' + first, 'Strengths and what helps, so the plan builds on what already works.', aboutBsp) +
+          wdSection(counter, 'Family voice', 'What the family told the support group.', wdParentVoiceTable(values)) +
+          wdSection(counter, 'Understanding the behaviour', 'What the behaviour looks like, when it happens and what it may be communicating.', understand) +
+          wdSection(counter, 'Prevent: proactive supports', 'What staff do every day to make the behaviour less likely.', prevent) +
+          wdSection(counter, 'Teach: goals and replacement behaviours', 'The skills ' + first + ' will learn to meet the same need in a safer way.', teach) +
+          wdSection(counter, 'Monitoring and review', 'How the team will track progress and decide next steps.', reviewBsp) +
           buildWordConfidentialFooter() +
           '</div>';
       }
 
       if (exportKind === 'classroom') {
-        var classroomDipHtml = getDipFnOrderFromValues(values).filter(function (d) {
+        var dipRows = getDipFnOrderFromValues(values).filter(function (d) {
           return values.fnNeeds.indexOf(d.fn) >= 0;
         }).map(function (d) {
-          var paras = formatDipAsParagraphsExport(d.val);
-          if (!paras) return '';
-          return '<h3>' + escapeHtml(d.name) + '</h3>' + paras;
-        }).filter(Boolean).join('');
-        var wordSignatureClassroom = buildPdfSignatureBlock('Classroom Adjustments', 'Classroom Adjustments');
-        var fnBlock = buildWordFunctionalNeedsBlock(values);
-        return '<div class="word-doc">' +
-          buildWordReportHeader(values, exportKind) +
-          buildWordStudentDetailsBlock(values, { showAge: true }) +
-          meetingOverviewWordBlock +
-          wordStudentVoice +
-          wordParentVoice +
-          (fnBlock ? buildWordMajorSectionH2('Functional Needs', fnBlock) : '') +
-          (classroomDipHtml
-            ? buildWordMajorSectionH2('Differentiated Instruction (DIP)', classroomDipHtml)
-            : '') +
-          wordSignatureClassroom +
+          var items = String(d.val || '').split(/\n+|;\s*/).filter(wordSectionHasContent);
+          if (!items.length) return null;
+          return [escapeHtml(d.name), items.length > 1 ? wdCellList(items) : wdCellParas(items[0])];
+        }).filter(Boolean);
+        var aboutClass = wdAboutPanel(values) +
+          (wordSectionHasContent(values.triggers)
+            ? wdSubhead('Things that make learning harder') + wordTextToParagraphsHtml(values.triggers) : '');
+        var needs = '';
+        if (values.fnNeeds && values.fnNeeds.length) needs += wordListToParagraphsHtml(values.fnNeeds);
+        needs += wordTextToParagraphsHtml(values.functionalNeedsOther);
+        needs += wordTextToParagraphsHtml(values.functionalNeedsElaboration);
+        var adjustments = wdGridTable(
+          [{ label: 'Area of need', width: '28%' }, { label: 'Adjustments in class', width: '72%' }],
+          dipRows, { firstColLabel: true });
+
+        return '<div class="word-doc">' + opening +
+          wdSection(counter, 'About ' + first, 'A quick picture for any teacher working with ' + first + '.', aboutClass) +
+          wdSection(counter, 'Areas of need', 'Functional areas where ' + first + ' needs adjustments to take part on the same basis as peers.', needs) +
+          wdSection(counter, 'Adjustments in class', 'Agreed adjustments for every class. Keep a record of what you provide.', adjustments) +
           buildWordConfidentialFooter() +
           '</div>';
       }
@@ -8300,7 +8312,10 @@
             measurable: g.measurable,
             achievable: g.achievable,
             relevant: g.relevant,
-            timebound: g.timebound
+            timebound: g.timebound,
+            behavioursTriggers: g.behavioursTriggers,
+            studentVoice: g.studentVoice,
+            targetReplacement: g.targetReplacement
           };
         }),
         fnNeeds: (src.fnNeeds || []).slice(),
@@ -8427,8 +8442,15 @@
           measurable: measEl && !isFieldSkippedForGeneration(measEl, modeOpt) ? (measEl.value || '').trim() : '',
           achievable: achEl && !isFieldSkippedForGeneration(achEl, modeOpt) ? (achEl.value || '').trim() : '',
           relevant: relEl && !isFieldSkippedForGeneration(relEl, modeOpt) ? (relEl.value || '').trim() : '',
-          timebound: timeEl && !isFieldSkippedForGeneration(timeEl, modeOpt) ? (timeEl.value || '').trim() : ''
+          timebound: timeEl && !isFieldSkippedForGeneration(timeEl, modeOpt) ? (timeEl.value || '').trim() : '',
+          behavioursTriggers: readBspText('behavioursTriggers'),
+          studentVoice: readBspText('studentVoice'),
+          targetReplacement: readBspText('targetReplacement')
         };
+        function readBspText(field) {
+          var el = getFormField(form, 'bsp' + n + '_' + field);
+          return el && !isFieldSkippedForGeneration(el, modeOpt) ? (el.value || '').trim() : '';
+        }
       }
 
       var functionalBehaviourSelected = checked('functionalBehaviour');
