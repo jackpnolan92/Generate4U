@@ -129,11 +129,11 @@
     }
 
     :root {
-      /* Wangaratta High School-inspired palette (green / gold / navy) */
-      --primary: #0a7a3e;         /* WHS green */
+      /* Generate4U palette (green / gold / navy) */
+      --primary: #0a7a3e;         /* green */
       --primary-light: #0ea85a;   /* lighter green */
-      --primary-dark: #0b2e4a;    /* WHS navy */
-      --accent: #f2b705;          /* WHS gold */
+      --primary-dark: #0b2e4a;    /* navy */
+      --accent: #f2b705;          /* gold */
       --accent-hover: #d99a00;    /* deeper gold */
       --bg: #f8fafc;
       --card: #ffffff;
@@ -1766,6 +1766,7 @@
       align-items: center;
       gap: 0.75rem;
     }
+    .btn-letterhead.btn-letterhead--unset { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(242, 183, 5, 0.35); }
     .whs-output-footer img { height: 56px; width: auto; display: block; }
     .whs-output-footer .brand {
       font-weight: 700;
@@ -2091,7 +2092,7 @@
     <div class="launchpad__inner">
       <div class="launchpad__scroll">
       <div class="launchpad__brand">
-        <span class="launchpad__logo" aria-hidden="true">WHS</span>
+        <span class="launchpad__logo" aria-hidden="true">G4U</span>
       </div>
       <h2 id="launchpadTitle" class="launchpad__title">What are we creating today?</h2>
       <p class="launchpad__subtitle">Choose a plan to open the guided form. You can change your selection anytime with <strong>Start Over</strong>.</p>
@@ -2135,7 +2136,7 @@
   <div class="container">
     <header class="app-page-header no-print">
       <div class="app-page-header__brand">
-        <h1>WHS IEP/BSP Generator</h1>
+        <h1>Generate4U IEP &amp; BSP Planner</h1>
         <p class="launchpad-badge" id="launchpadBadge" hidden></p>
         <p class="subtitle">Complete the form across tabs, then use <strong>Export Full Suite</strong> to download your Word documents.</p>
       </div>
@@ -5004,13 +5005,16 @@
 
     // Executive IEP palette — shared across Word export HTML/CSS.
     var WORD_EXPORT_THEME = {
-      primary: '#1A365D',
-      secondary: '#2C7A7B',
-      bodyText: '#2D3748',
-      softFill: '#F7FAFC',
-      calloutFill: '#EDF2F7',
-      gridBorder: '#E2E8F0',
-      footerMuted: '#94A3B8'
+      primary: '#17365D',      // navy: titles, headings, table headers
+      secondary: '#2B6470',    // teal: accents, sub-headings, rules
+      bodyText: '#1F2933',
+      mutedText: '#5B6875',
+      softFill: '#EEF2F6',     // label cells
+      calloutFill: '#F3F6F9',  // student voice panel
+      gridBorder: '#C5CFDB',
+      rule: '#B8C4D2',
+      footerMuted: '#6B7785',
+      font: 'Calibri,Carlito,Arial,sans-serif'
     };
 
     /** Layout geometry — mirrors docx spacing (twips) and A4 margin standards. */
@@ -5878,9 +5882,8 @@
     /** Checkbox/list items as plain paragraphs for Word (not bordered lists). */
     function wordListToParagraphsHtml(items) {
       if (!items || !items.length) return '';
-      return items.filter(wordSectionHasContent).map(function (item, index) {
-        var style = index === 0 ? wordParagraphSpacingStyle('margin-top:0;') : wordParagraphSpacingStyle();
-        return '<p class="word-para" style="' + style + '">' + escapeHtml(cleanWordExportText(item)) + '</p>';
+      return items.filter(wordSectionHasContent).map(function (item) {
+        return '<p class="word-para word-bullet">•&nbsp;&nbsp;' + escapeHtml(cleanWordExportText(item)) + '</p>';
       }).join('');
     }
 
@@ -5893,9 +5896,8 @@
         return cleanWordExportText(s);
       }).filter(wordSectionHasContent);
       if (items.length <= 1) return wordTextToParagraphsHtml(val) || '';
-      return items.map(function (item, index) {
-        var style = index === 0 ? wordParagraphSpacingStyle('margin-top:0;') : wordParagraphSpacingStyle();
-        return '<p class="word-para" style="' + style + '">' + escapeHtml(item) + '</p>';
+      return items.map(function (item) {
+        return '<p class="word-para word-bullet">\u2022&nbsp;&nbsp;' + escapeHtml(item) + '</p>';
       }).join('');
     }
 
@@ -6676,15 +6678,16 @@
       if (k === 'she') return 'she / her / her';
       return 'they / them / their';
     }
-    const WHS_LOGO_DATA_URI = "data:image/png;base64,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";
     /* —— School letterhead ——————————————————————————————————————————————
        The school name and logo printed on generated documents. Stored in
-       localStorage so each school sets its own once; defaults to the constants
-       above, so an existing user who never opens the dialog sees no change.
+       localStorage so each school sets its own once. Until a school does, the
+       documents carry no school name or logo, so the planner can be shared with
+       any school without printing someone else's letterhead.
        Logos are held as data URIs — the CSP allows img-src data:, and a data
        URI keeps the app working offline and with no file paths to go stale. */
     var BRANDING_KEY = 'generate4u.branding.v1';
-    var DEFAULT_SCHOOL_NAME = 'Wangaratta High School';
+    var DEFAULT_SCHOOL_NAME = '';
+    var DEFAULT_SCHOOL_LOGO = '';
     /* Guard against a pathological logo filling localStorage and breaking the
        autosave draft, which shares the same quota. */
     var MAX_LOGO_BYTES = 400000;
@@ -6703,7 +6706,7 @@
      * @returns {{ name: string, logo: string }}
      */
     function getSchoolBranding() {
-      var fallback = { name: DEFAULT_SCHOOL_NAME, logo: WHS_LOGO_DATA_URI };
+      var fallback = { name: DEFAULT_SCHOOL_NAME, logo: DEFAULT_SCHOOL_LOGO };
       var s = brandingStorage();
       if (!s) return fallback;
       try {
@@ -6743,6 +6746,29 @@
 
     window.getSchoolBranding = getSchoolBranding;
 
+    /** True once this computer has a saved school name or logo. */
+    function hasSchoolBranding() {
+      var b = getSchoolBranding();
+      return !!(b.name || b.logo);
+    }
+
+    /* Nudge a school that hasn't set its letterhead yet, without blocking anything. */
+    function refreshLetterheadButton() {
+      var btn = document.getElementById('letterheadBtn');
+      if (!btn) return;
+      var set = hasSchoolBranding();
+      btn.textContent = set ? 'Letterhead' : 'Set your letterhead';
+      btn.classList.toggle('btn-letterhead--unset', !set);
+    }
+
+    /* Letterhead markup for documents: nothing at all when no letterhead is set. */
+    function brandingLogoHtml(b) {
+      return b.logo ? '<img src="' + b.logo + '" alt="' + escapeHtml(b.name || 'School') + ' logo">' : '';
+    }
+    function brandingNameHtml(b) {
+      return b.name ? '<div class="brand">' + escapeHtml(b.name) + '</div>' : '';
+    }
+
     /* Dialog wiring. pendingLogo holds an uploaded image until Save is pressed,
        so Cancel really does discard it. */
     var pendingLogo = null;
@@ -6755,8 +6781,11 @@
     function refreshLetterheadPreview(name, logo) {
       var img = document.getElementById('letterheadPreview');
       var label = document.getElementById('letterheadPreviewName');
-      if (img) img.src = logo;
-      if (label) label.textContent = name;
+      if (img) {
+        img.hidden = !logo;
+        if (logo) img.src = logo; else img.removeAttribute('src');
+      }
+      if (label) label.textContent = name || 'No school name set';
     }
 
     function openLetterheadDialog() {
@@ -6790,6 +6819,7 @@
       if (!openBtn || !dialog) return;
 
       openBtn.addEventListener('click', openLetterheadDialog);
+      refreshLetterheadButton();
       if (cancelBtn) cancelBtn.addEventListener('click', closeLetterheadDialog);
 
       /* Click the backdrop, or press Escape, to dismiss. */
@@ -6843,6 +6873,7 @@
           var logo = pendingLogo || current.logo;
           if (saveSchoolBranding(name, logo)) {
             letterheadStatus('Saved. New documents will use this letterhead.');
+            refreshLetterheadButton();
             window.setTimeout(closeLetterheadDialog, 900);
           } else {
             letterheadStatus('Could not save — this browser is blocking local storage.');
@@ -6856,8 +6887,9 @@
           pendingLogo = null;
           if (nameInput) nameInput.value = DEFAULT_SCHOOL_NAME;
           if (fileInput) fileInput.value = '';
-          refreshLetterheadPreview(DEFAULT_SCHOOL_NAME, WHS_LOGO_DATA_URI);
-          letterheadStatus('Reset to the built-in default.');
+          refreshLetterheadPreview(DEFAULT_SCHOOL_NAME, DEFAULT_SCHOOL_LOGO);
+          refreshLetterheadButton();
+          letterheadStatus('Letterhead removed. Documents will have no school name or logo.');
         });
       }
     }
@@ -7151,63 +7183,22 @@
     }
 
     // Shared professional Word export CSS for IEP, BSP, and Classroom Adjustments.
+    /* Base styles for the exported Word (.doc) files. Almost all of the design is
+       applied as inline styles by applyWordDocumentDesign(), because Word,
+       LibreOffice, Pages and Google Docs all honour inline styles but disagree
+       about class and descendant selectors. This block only sets the page,
+       the running header/footer, and sensible defaults. */
     var WORD_EXPORT_PROFESSIONAL_CSS =
-        'body{margin:0;padding:0;background:#fff;font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.25;color:#2D3748;}' +
-        '@page WordSection1{size:A4 portrait;margin-top:2.54cm;margin-right:2.54cm;margin-bottom:2.54cm;margin-left:2.54cm;mso-header-margin:1.27cm;mso-footer-margin:1.27cm;}' +
-        'div.WordSection1{page:WordSection1;margin:0;padding:0;}' +
-        '.word-doc{font-family:Calibri,Arial,sans-serif !important;font-size:11pt;line-height:1.25;color:#2D3748;padding:0;max-width:100%;margin:0;}' +
-        '.word-doc p,.word-doc li,.word-doc td,.word-doc th{line-height:1.25;}' +
-        '.word-doc p.word-para{border:none !important;background:transparent !important;padding:0;}' +
-        '.word-doc td.word-goal-value p.word-para:last-child{margin-bottom:0 !important;}' +
-        '.word-doc table thead{display:table-header-group;}' +
-        '.word-doc table tr{page-break-inside:avoid !important;mso-pagination:widow-orphan;}' +
-        '.word-doc table thead tr{mso-table-header:yes;}' +
-        '.word-doc table.word-goal-table{page-break-inside:auto;mso-table-header:yes;}' +
-        '.word-doc td.word-goal-value p.word-table-cell-para:last-child{margin-bottom:0 !important;}' +
-        '.word-doc .word-narrative,.word-doc .word-section,.word-doc .section{border:none !important;background:transparent !important;box-shadow:none !important;padding:0;margin:0 0 20px 0;}' +
-        '.word-doc h1{font-family:Calibri,Arial,sans-serif;font-size:16pt;font-weight:bold;color:#1A365D;margin:0 0 12px 0;line-height:1.25;border:none;padding:0;}' +
-        '.word-doc h2{font-family:Calibri,Arial,sans-serif;font-size:13pt;font-weight:bold;color:#1A365D;margin:0 0 8px 0;line-height:1.25;page-break-after:avoid;}' +
-        '.word-doc h3{font-family:Calibri,Arial,sans-serif;font-size:11pt;font-weight:bold;color:#2C7A7B;margin:10px 0 6px 0;line-height:1.25;}' +
-        '.word-doc .word-major-section{margin-bottom:20px;border:none;background:transparent;}' +
-        '.word-doc .word-report-header{margin-bottom:18px !important;border-bottom:3pt solid #2C7A7B;padding-bottom:12px;}' +
-        '.word-doc table{width:100%;border-collapse:collapse;margin:14px 0;font-size:11pt;line-height:1.25;border:1px solid #E2E8F0;}' +
-        '.word-doc th,.word-doc td{border:1px solid #E2E8F0;padding:8pt;text-align:left;vertical-align:top;line-height:1.25;color:#2D3748;}' +
-        '.word-doc th{background:#F7FAFC;color:#1A365D;font-weight:bold;}' +
-        '.word-doc .word-profile-header{margin:0 0 20px 0;border-top:3pt solid #2C7A7B;padding-top:10pt;}' +
-        '.word-doc .word-profile-accent-bar{width:3pt;background:#2C7A7B;}' +
-        '.word-doc table.word-profile-metadata{width:100%;border:none !important;margin:0;}' +
-        '.word-doc table.word-profile-metadata td{border:none !important;padding:7pt 10pt;vertical-align:middle;line-height:1.25;}' +
-        '.word-doc td.word-profile-label{font-weight:bold;color:#1A365D;font-size:10pt;width:18%;white-space:nowrap;}' +
-        '.word-doc td.word-profile-value{color:#2D3748;font-size:11pt;width:32%;}' +
-        '.word-doc table.word-goal-table{border:1px solid #E2E8F0;margin:14px 0 18px 0;}' +
-        '.word-doc table.word-goal-table th{background:#1A365D;color:#ffffff;font-weight:bold;border:1px solid #E2E8F0;padding:12pt 10pt;line-height:1.25;}' +
-        '.word-doc table.word-goal-table td{border:1px solid #E2E8F0;padding:12pt 10pt;color:#2D3748;line-height:1.25;}' +
-        '.word-doc table.word-goal-table td.goal-label{background:#F7FAFC;color:#1A365D;font-weight:bold;}' +
-        '.word-doc table.word-goal-table tr.goal-long-term-row td.goal-long-term-label{font-weight:bold;background:#F7FAFC;color:#1A365D;}' +
-        '.word-doc table.word-callout-panel{width:100%;border:none !important;border-collapse:collapse;margin:0 0 20px 0;background:#EDF2F7;}' +
-        '.word-doc table.word-callout-panel td{border:none !important;border-left:3.5pt solid #1A365D !important;background:#EDF2F7;padding:14pt 16pt;vertical-align:top;}' +
-        '.word-doc table.word-details-grid-table{width:100%;border:none !important;margin:0 0 14px 0;border:1px solid #E2E8F0 !important;}' +
-        '.word-doc table.word-details-grid-table td{padding:8pt;vertical-align:top;}' +
-        '.word-doc td.word-details-label-cell{width:34%;font-weight:700;background:#F7FAFC;color:#1A365D;border-right:1px solid #E2E8F0;}' +
-        '.word-doc td.word-details-value-cell{background:#fff;color:#2D3748;}' +
-        '.word-doc .word-confidential-footer{margin-top:32px;padding-top:14px;font-family:Calibri,Arial,sans-serif;font-size:9pt;color:#94a3b8;text-align:center;line-height:1.25;}' +
-        '.word-doc .table-adjustments th,.word-doc .table-adjustments td{padding:10px 12px;}' +
-        '.word-doc .learning-levels-table td,.word-doc .word-learning-levels-table td,.word-doc .word-learning-levels-table th{padding:8pt;}' +
-        '.word-doc .learning-levels-table td:first-child,.word-doc .word-learning-levels-table td:first-child{font-weight:bold;background:#F7FAFC;color:#1A365D;}' +
-        '.word-doc ul{margin:0.35em 0 0.85em 1.25em;line-height:1.25;padding-left:1.1em;color:#2D3748;}' +
-        '.word-doc .dip-bullets{list-style:disc;padding-left:1.25em;margin:0.35em 0;line-height:1.25;}' +
-        '.word-doc .word-report-header{background:transparent;width:100%;padding:0;margin:0 0 14px 0;box-sizing:border-box;}' +
-        '.word-doc .word-report-header .word-report-title{font-size:24pt;font-weight:bold;color:#1A365D;line-height:1.2;text-transform:uppercase;letter-spacing:0.02em;}' +
-        '.word-doc .word-report-header .word-report-student{margin-top:8px;font-size:11pt;color:#2C7A7B;line-height:1.25;font-weight:600;}' +
-        '.word-doc .word-goal-block{margin:0 0 1.1rem 0;line-height:1.25;}' +
-        '.word-mso-header,.word-mso-header p,.word-mso-header td{font-family:Calibri,Arial,sans-serif;font-size:10pt;line-height:1.25;color:#2D3748;margin:0;}' +
-        '.word-mso-header .hdr-doc-type{font-weight:bold;font-size:11pt;color:#1A365D;}' +
-        '.word-mso-footer,.word-mso-footer p,.word-mso-footer td{font-family:Calibri,Arial,sans-serif;font-size:9pt;line-height:1.25;color:#94A3B8;margin:0;}' +
-        '.pdf-signature-block{margin-top:28px;padding-top:16px;border-top:2px solid #E2E8F0;line-height:1.25;}' +
-        '.pdf-signature-block h2{font-size:13pt;margin:0 0 8px 0;color:#1A365D;font-weight:bold;}.pdf-signature-block .sig-intro{font-size:9.5pt;color:#64748b;margin:0 0 14px 0;line-height:1.25;}' +
-        '.pdf-signature-row{display:flex;align-items:flex-end;gap:12px;margin-bottom:20px;font-size:10pt;}' +
-        '.pdf-signature-row .sig-role{flex:0 0 32%;font-weight:600;color:#2D3748;}.pdf-signature-row .sig-line{flex:1;border-bottom:1px solid #2C7A7B;min-height:1.4em;}' +
-        '';
+        '@page WordSection1{size:595.3pt 841.9pt;margin:2cm 2cm 2cm 2cm;' +
+          'mso-header-margin:1cm;mso-footer-margin:1cm;mso-header:wdHeader;mso-footer:wdFooter;}' +
+        'div.WordSection1{page:WordSection1;}' +
+        'body{margin:0;padding:0;background:#fff;font-family:Calibri,Carlito,Arial,sans-serif;font-size:10.5pt;line-height:1.35;color:#1F2933;}' +
+        'p,li,td,th{font-family:Calibri,Carlito,Arial,sans-serif;}' +
+        'table{border-collapse:collapse;}' +
+        'h2,h3{page-break-after:avoid;mso-pagination:widow-orphan;}' +
+        'tr{page-break-inside:avoid;}' +
+        'thead{display:table-header-group;}' +
+        'p.MsoHeader,p.MsoFooter{margin:0;font-family:Calibri,Carlito,Arial,sans-serif;font-size:8.5pt;color:#6B7785;}';
 
     function getWordDocumentStyles() {
       return WORD_EXPORT_PROFESSIONAL_CSS;
@@ -7215,12 +7206,15 @@
 
     /** Microsoft Word repeating header (student name + document type on every printed page). */
     function buildWordMsoPageHeader(studentName, documentType) {
+      var t = WORD_EXPORT_THEME;
       var name = escapeHtml(studentName || 'Student');
       var docType = escapeHtml(documentType || 'Student Document');
-      return '<div style="mso-element:header" id="word-doc-header" class="word-mso-header">' +
-        '<table width="100%" cellpadding="0" cellspacing="0" style="border:none;border-collapse:collapse;width:100%;">' +
-        '<tr style="' + wordTableRowNoSplitStyle() + '"><td style="border:none;padding:0 0 4px 0;width:55%;"><strong>Student:</strong> ' + name + '</td>' +
-        '<td style="border:none;padding:0 0 4px 0;width:45%;text-align:right;"><span class="hdr-doc-type">' + docType + '</span></td></tr>' +
+      var cell = 'border:none;border-bottom:0.75pt solid ' + t.rule + ';padding:0 0 3pt 0;font-family:' + t.font +
+        ';font-size:8.5pt;color:' + t.footerMuted + ';';
+      return '<div style="mso-element:header" id="wdHeader">' +
+        '<table data-wd-keep width="100%" border="0" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;border:none;">' +
+        '<tr><td data-wd-keep style="' + cell + 'width:60%;"><p class="MsoHeader" style="margin:0;"><b style="color:' + t.primary + ';">' + name + '</b></p></td>' +
+        '<td data-wd-keep style="' + cell + 'width:40%;text-align:right;"><p class="MsoHeader" style="margin:0;text-align:right;">' + docType + '</p></td></tr>' +
         '</table></div>';
     }
 
@@ -7234,16 +7228,15 @@
 
     /** Repeating footer — confidential marker (left) and plan pagination (right). */
     function buildWordMsoPageFooter() {
-      var muted = WORD_EXPORT_THEME.footerMuted;
-      var fontPt = WORD_EXPORT_LAYOUT.footerFontPt;
-      var cellBase = 'border:none;padding:0;font-size:' + fontPt + 'pt;color:' + muted + ';font-family:Calibri,Arial,sans-serif;line-height:1.25;';
-      return '<div style="mso-element:footer" id="word-doc-footer" class="word-mso-footer">' +
-        '<table width="100%" cellpadding="0" cellspacing="0" style="border:none;border-collapse:collapse;width:100%;">' +
-        '<tr style="' + wordTableRowNoSplitStyle() + '">' +
-        '<td style="' + cellBase + 'width:50%;text-align:left;vertical-align:bottom;">Confidential — Student Support Data</td>' +
-        '<td style="' + cellBase + 'width:50%;text-align:right;vertical-align:bottom;">Individualized Support Plan | Page ' +
+      var t = WORD_EXPORT_THEME;
+      var cell = 'border:none;border-top:0.75pt solid ' + t.rule + ';padding:3pt 0 0 0;font-family:' + t.font +
+        ';font-size:8.5pt;color:' + t.footerMuted + ';vertical-align:top;';
+      return '<div style="mso-element:footer" id="wdFooter">' +
+        '<table data-wd-keep width="100%" border="0" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;border:none;">' +
+        '<tr><td data-wd-keep style="' + cell + 'width:65%;"><p class="MsoFooter" style="margin:0;">Confidential: student support document</p></td>' +
+        '<td data-wd-keep style="' + cell + 'width:35%;text-align:right;"><p class="MsoFooter" style="margin:0;text-align:right;">Page ' +
         buildWordMsoPageNumberField('PAGE') + ' of ' + buildWordMsoPageNumberField('NUMPAGES') +
-        '</td></tr></table></div>';
+        '</p></td></tr></table></div>';
     }
 
     function mergeHtmlTrProtectionStyle(attrs, styleToAdd) {
@@ -7299,36 +7292,39 @@
 
     function buildPdfLogoFooter() {
       var branding = getSchoolBranding();
-      return '<div class="whs-logo-footer">' +
-        '<img src="' + branding.logo + '" alt="' + escapeHtml(branding.name) + ' logo">' +
-        '<div class="brand">' + escapeHtml(branding.name) + '</div></div>';
+      if (!branding.name && !branding.logo) return '';
+      return '<div class="whs-logo-footer">' + brandingLogoHtml(branding) + brandingNameHtml(branding) + '</div>';
     }
 
     function buildPdfSignatureBlock(documentTitle, documentShort) {
-      return '<div class="pdf-signature-block">' +
-        '<h2>Agreement &amp; signatures — ' + documentTitle + '</h2>' +
-        '<p class="sig-intro">This document has been developed collaboratively. Sign below to indicate review and agreement.</p>' +
-        '<table class="signature-table" border="0" cellpadding="8" cellspacing="0" style="width:100%;border-collapse:collapse;border:none;margin-top:8px;">' +
-          '<tbody><tr>' +
-            '<td style="border:none;vertical-align:bottom;width:33.33%;padding:0 10px 0 0;">' +
-              '<div style="height:60px;"></div>' +
-              '<div style="border-bottom:1px solid #334155;height:1px;"></div>' +
-              '<p class="word-para" style="margin:6px 0 0 0;font-weight:600;">Parent/Guardian Signature</p>' +
-            '</td>' +
-            '<td style="border:none;vertical-align:bottom;width:33.33%;padding:0 10px;">' +
-              '<div style="height:60px;"></div>' +
-              '<div style="border-bottom:1px solid #334155;height:1px;"></div>' +
-              '<p class="word-para" style="margin:6px 0 0 0;font-weight:600;">Teacher Signature</p>' +
-            '</td>' +
-            '<td style="border:none;vertical-align:bottom;width:33.33%;padding:0 0 0 10px;">' +
-              '<div style="height:60px;"></div>' +
-              '<div style="border-bottom:1px solid #334155;height:1px;"></div>' +
-              '<p class="word-para" style="margin:6px 0 0 0;font-weight:600;">Principal Signature</p>' +
-            '</td>' +
-          '</tr></tbody>' +
-        '</table>' +
-        buildPdfLogoFooter() +
-        '</div>';
+      var t = WORD_EXPORT_THEME;
+      var th = 'background:' + t.primary + ';color:#ffffff;font-family:' + t.font + ';font-size:9.5pt;font-weight:bold;' +
+        'padding:5pt 7pt;border:0.75pt solid ' + t.primary + ';text-align:left;';
+      var td = 'font-family:' + t.font + ';font-size:10pt;color:' + t.bodyText + ';padding:5pt 7pt;height:30pt;' +
+        'border:0.75pt solid ' + t.gridBorder + ';vertical-align:bottom;';
+      var roles = ['Parent / carer', 'Student', 'Teacher / lead contact', 'Principal or delegate'];
+      /* One outer row that may not split, so the heading, note and table always
+         stay together on one page instead of breaking mid-table. */
+      return '<table data-wd-keep border="0" cellpadding="0" cellspacing="0" width="100%" style="width:100%;border-collapse:collapse;border:none;page-break-inside:avoid;">' +
+        '<tr style="' + wordTableRowNoSplitStyle() + '"><td data-wd-keep style="border:none;padding:0;">' +
+        '<div class="pdf-signature-block">' +
+        '<h2>Agreement and signatures</h2>' +
+        '<p>This document was developed collaboratively. Signing confirms that it has been ' +
+        'reviewed and agreed. It will be reviewed at the date set in the plan, or sooner if needed.</p>' +
+        '<table data-wd-keep border="0" cellpadding="0" cellspacing="0" width="100%" style="width:100%;border-collapse:collapse;margin:6pt 0 0 0;">' +
+        '<colgroup><col width="24%"><col width="30%"><col width="30%"><col width="16%"></colgroup>' +
+        '<thead><tr style="' + wordTableHeaderRowStyle() + '">' +
+        '<th data-wd-keep width="24%" style="' + th + 'width:24%;">Role</th>' +
+        '<th data-wd-keep width="30%" style="' + th + 'width:30%;">Name</th>' +
+        '<th data-wd-keep width="30%" style="' + th + 'width:30%;">Signature</th>' +
+        '<th data-wd-keep width="16%" style="' + th + 'width:16%;">Date</th></tr></thead><tbody>' +
+        roles.map(function (role) {
+          return '<tr style="' + wordTableRowNoSplitStyle() + '">' +
+            '<td data-wd-keep style="' + td + 'background:' + t.softFill + ';font-weight:bold;color:' + t.primary + ';font-size:9.5pt;">' + role + '</td>' +
+            '<td data-wd-keep style="' + td + '">&nbsp;</td><td data-wd-keep style="' + td + '">&nbsp;</td><td data-wd-keep style="' + td + '">&nbsp;</td></tr>';
+        }).join('') +
+        '</tbody></table></div>' +
+        '</td></tr></table>';
     }
 
     var genProgressManualUrls = [];
@@ -7385,52 +7381,33 @@
 
     function buildWordStudentDetailsBlock(values, opts) {
       opts = opts || {};
-      var yearLevel = values.yearLevelLabel || '—';
-      var planDate = '—';
-      if (opts.showIepDate) planDate = values.iepDate || values.dateCreated || '—';
-      else if (opts.showDateCreated) planDate = values.dateCreated || values.iepDate || '—';
-      else planDate = values.dateCreated || values.iepDate || '—';
+      var t = WORD_EXPORT_THEME;
+      var planDate;
+      if (opts.showIepDate) planDate = values.iepDate || values.dateCreated || '';
+      else planDate = values.dateCreated || values.iepDate || '';
       planDate = formatWordProfileDate(planDate);
-      var dobDisplay = formatWordDateOfBirthDisplay(values);
-      var theme = WORD_EXPORT_THEME;
-
-      var html = '<div class="word-profile-header" style="margin:0 0 20px 0;border-top:3pt solid ' + theme.secondary + ';padding-top:10pt;">' +
-        '<table width="100%" border="0" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;border:none;">' +
-        '<tr>' +
-        '<td class="word-profile-accent-bar" width="4" style="width:3pt;background:' + theme.secondary + ';border:none;padding:0;">&nbsp;</td>' +
-        '<td style="border:none;padding:0 0 0 12pt;vertical-align:top;">' +
-        '<table class="word-profile-metadata word-protected-table" border="0" cellpadding="0" cellspacing="0" style="width:100%;border:none;border-collapse:collapse;">' +
+      var ageLabel = values.dateOfBirth && String(values.dateOfBirth).trim() ? 'Date of birth' : 'Age';
+      var label = 'width:17%;background:' + t.softFill + ';color:' + t.primary + ';font-family:' + t.font +
+        ';font-size:9.5pt;font-weight:bold;padding:5pt 7pt;border:0.75pt solid ' + t.gridBorder + ';vertical-align:top;';
+      var value = 'width:33%;color:' + t.bodyText + ';font-family:' + t.font +
+        ';font-size:10.5pt;padding:5pt 7pt;border:0.75pt solid ' + t.gridBorder + ';vertical-align:top;';
+      function cellPair(l, v) {
+        return '<td data-wd-keep width="17%" style="' + label + '">' + escapeHtml(l) + '</td>' +
+          '<td data-wd-keep width="33%" style="' + value + '">' + escapeHtml(v || '—') + '</td>';
+      }
+      function wideRow(l, v) {
+        return '<tr style="' + wordTableRowNoSplitStyle() + '"><td data-wd-keep width="17%" style="' + label + '">' + escapeHtml(l) + '</td>' +
+          '<td data-wd-keep colspan="3" width="83%" style="' + value + 'width:83%;">' + escapeHtml(cleanWordExportText(v) || '—') + '</td></tr>';
+      }
+      var html = '<table data-wd-keep border="0" cellpadding="0" cellspacing="0" width="100%" style="width:100%;border-collapse:collapse;margin:0 0 14pt 0;">' +
+        '<colgroup><col width="17%"><col width="33%"><col width="17%"><col width="33%"></colgroup>' +
         '<tbody>' +
-        '<tr style="' + wordTableRowNoSplitStyle() + '">' +
-        buildWordProfileMetadataCell('Student Name', values.name || '—') +
-        buildWordProfileMetadataCell('Date of Birth', dobDisplay) +
-        '</tr>' +
-        '<tr style="' + wordTableRowNoSplitStyle() + '">' +
-        buildWordProfileMetadataCell('Year Level', yearLevel) +
-        buildWordProfileMetadataCell('Plan Date', planDate) +
-        '</tr>' +
-        '</tbody></table>';
-
-      if (opts.showLeadContact && values.leadContact) {
-        html += '<table class="word-details-grid-table" border="0" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;margin-top:10px;">' +
-          '<tbody><tr>' +
-          '<td class="word-details-label-cell"><strong>Lead IEP Contact</strong></td>' +
-          '<td class="word-details-value-cell" colspan="3">' +
-          (wordTextToParagraphsHtml(values.leadContact) ||
-            '<p class="word-para">' + escapeHtml(cleanWordExportText(values.leadContact)) + '</p>') +
-          '</td></tr></tbody></table>';
-      }
-      if (opts.showAttendees && values.attendees) {
-        html += '<table class="word-details-grid-table" border="0" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;margin-top:8px;">' +
-          '<tbody><tr>' +
-          '<td class="word-details-label-cell"><strong>Attendees</strong></td>' +
-          '<td class="word-details-value-cell" colspan="3">' +
-          (wordTextToParagraphsHtml(values.attendees) ||
-            '<p class="word-para">' + escapeHtml(cleanWordExportText(values.attendees)) + '</p>') +
-          '</td></tr></tbody></table>';
-      }
-
-      html += '</td></tr></table></div>';
+        '<tr style="' + wordTableRowNoSplitStyle() + '">' + cellPair('Student', values.name) + cellPair('Year level', values.yearLevelLabel) + '</tr>' +
+        '<tr style="' + wordTableRowNoSplitStyle() + '">' + cellPair(ageLabel, formatWordDateOfBirthDisplay(values).replace(/^Age /, '')) +
+          cellPair(opts.showIepDate ? 'IEP meeting' : 'Plan date', planDate) + '</tr>';
+      if (opts.showLeadContact && values.leadContact) html += wideRow('Lead contact', values.leadContact);
+      if (opts.showAttendees && values.attendees) html += wideRow('Present', values.attendees);
+      html += '</tbody></table>';
       return html;
     }
 
@@ -7474,30 +7451,51 @@
     }
 
     function buildWordConfidentialFooter() {
-      return '<div class="word-confidential-footer">Confidential - Student Support Document</div>';
+      var t = WORD_EXPORT_THEME;
+      return '<p data-wd-keep style="margin:18pt 0 0 0;padding:6pt 0 0 0;border-top:0.75pt solid ' + t.rule + ';font-family:' + t.font +
+        ';font-size:8.5pt;line-height:1.3;color:' + t.footerMuted + ';">Confidential. This document contains personal and health information about a student. ' +
+        'Store it in the school’s records system and share it only with staff and family members who need it.</p>';
     }
 
     function buildWordReportHeader(values, exportKind) {
-      var title = 'STUDENT DOCUMENT';
-      if (exportKind === 'iep') title = 'INDIVIDUAL EDUCATION PLAN';
-      if (exportKind === 'bsp') title = 'BEHAVIOUR SUPPORT PLAN';
-      if (exportKind === 'classroom') title = 'CLASSROOM ADJUSTMENTS';
-
-      return '' +
-        '<div class="word-report-header">' +
-        '<div class="word-report-title">' + escapeHtml(title) + '</div>' +
-        '<div class="word-report-student"><strong>Student:</strong> ' + escapeHtml(values.name || '—') + '</div>' +
-        '</div>';
+      var t = WORD_EXPORT_THEME;
+      var titles = { iep: 'Individual Education Plan', bsp: 'Behaviour Support Plan', classroom: 'Classroom Adjustments' };
+      var kickers = { iep: 'Student support plan', bsp: 'Student support plan', classroom: 'Information for teaching staff' };
+      var title = titles[exportKind] || 'Student Support Document';
+      var kicker = kickers[exportKind] || 'Student support';
+      var subtitleParts = [values.name || 'Student'];
+      if (values.yearLevelLabel && values.yearLevelLabel !== '—') subtitleParts.push(values.yearLevelLabel);
+      var branding = typeof getSchoolBranding === 'function' ? getSchoolBranding() : { name: '', logo: '' };
+      var rule = 'border:none;border-bottom:2.25pt solid ' + t.secondary + ';padding:0 0 8pt 0;vertical-align:bottom;';
+      var right = '';
+      if (branding.logo) {
+        right += '<img data-wd-keep src="' + branding.logo + '" alt="' + escapeHtml(branding.name || 'School') + ' logo" style="height:52pt;width:auto;">';
+      }
+      if (branding.name) {
+        right += '<p data-wd-keep style="margin:3pt 0 0 0;text-align:right;font-family:' + t.font + ';font-size:9pt;font-weight:bold;color:' + t.primary + ';">' +
+          escapeHtml(branding.name) + '</p>';
+      }
+      return '<table data-wd-keep border="0" cellpadding="0" cellspacing="0" width="100%" style="width:100%;border-collapse:collapse;border:none;margin:0 0 12pt 0;">' +
+        '<tr><td data-wd-keep style="' + rule + '">' +
+        '<p data-wd-keep style="margin:0 0 3pt 0;font-family:' + t.font + ';font-size:8.5pt;font-weight:bold;letter-spacing:1pt;text-transform:uppercase;color:' + t.secondary + ';">' +
+          escapeHtml(kicker) + '</p>' +
+        '<p data-wd-keep style="margin:0;font-family:' + t.font + ';font-size:22pt;line-height:1.1;font-weight:bold;color:' + t.primary + ';">' +
+          escapeHtml(title) + '</p>' +
+        '<p data-wd-keep style="margin:4pt 0 0 0;font-family:' + t.font + ';font-size:11pt;color:' + t.mutedText + ';">' +
+          subtitleParts.map(escapeHtml).join(' &middot; ') + '</p>' +
+        '</td>' +
+        (right ? '<td data-wd-keep width="32%" style="' + rule + 'width:32%;text-align:right;">' + right + '</td>' : '') +
+        '</tr></table>';
     }
 
     function buildWordCalloutPanel(title, innerHtml) {
       innerHtml = String(innerHtml || '').trim();
       if (!innerHtml) return '';
-      var theme = WORD_EXPORT_THEME;
-      return '<table class="word-callout-panel word-protected-table" border="0" cellpadding="0" cellspacing="0" style="width:100%;border:none;border-collapse:collapse;margin:0 0 20px 0;background:' + theme.calloutFill + ';">' +
-        '<tr style="' + wordTableRowNoSplitStyle() + '"><td style="border:none;border-left:3.5pt solid ' + theme.primary + ' !important;background:' + theme.calloutFill + ';padding:14pt 16pt;vertical-align:top;">' +
-        (title ? '<h2 style="margin:0 0 10px 0;font-size:13pt;font-weight:bold;color:' + theme.primary + ';">' + escapeHtml(title) + '</h2>' : '') +
-        '<div class="word-narrative">' + innerHtml + '</div>' +
+      var t = WORD_EXPORT_THEME;
+      return '<table class="word-callout-panel" data-wd-keep border="0" cellpadding="0" cellspacing="0" width="100%" style="width:100%;border-collapse:collapse;border:none;margin:16pt 0 14pt 0;">' +
+        '<tr><td data-wd-keep style="border:none;border-left:3pt solid ' + t.secondary + ';background:' + t.calloutFill + ';padding:10pt 12pt 6pt 12pt;vertical-align:top;">' +
+        (title ? '<h2 data-wd-keep style="margin:0 0 6pt 0;font-family:' + t.font + ';font-size:13.5pt;font-weight:bold;color:' + t.primary + ';border:none;">' + escapeHtml(title) + '</h2>' : '') +
+        innerHtml +
         '</td></tr></table>';
     }
 
@@ -7576,7 +7574,7 @@
       var out = String(html || '');
       out = out.replace(/<div\s+class="word-section"[^>]*>/gi, '<div class="word-narrative">');
       out = out.replace(/(<[^>]+)\sstyle="([^"]*)"/gi, function (match, tagStart, styleContent) {
-        if (/word-callout-panel|word-profile-header|word-profile-accent|word-profile-metadata|word-profile-label|word-profile-value|word-goal-table/i.test(tagStart)) {
+        if (/data-wd-keep|word-callout-panel|word-profile-header|word-profile-accent|word-profile-metadata|word-profile-label|word-profile-value|word-goal-table/i.test(tagStart)) {
           return match;
         }
         if (/(?:border|background|box-shadow)/i.test(styleContent)) {
@@ -7604,7 +7602,7 @@
     function ensureWordTableBorders(html) {
       return String(html || '').replace(/<table(\s[^>]*)?>/gi, function (match, attrs) {
         attrs = attrs || '';
-        if (/word-details-grid-table|word-profile-metadata|word-callout-panel|word-goal-table/i.test(attrs)) {
+        if (/data-wd-keep|word-details-grid-table|word-profile-metadata|word-callout-panel|word-goal-table/i.test(attrs)) {
           return '<table' + attrs + '>';
         }
         var extra = '';
@@ -7622,6 +7620,82 @@
       return base + '.doc';
     }
 
+    /**
+     * Apply the document design as inline styles. Inline styles are the one thing
+     * Word, LibreOffice, Pages and Google Docs all respect when opening an HTML
+     * .doc file, so the documents look the same wherever a school opens them.
+     * Elements marked data-wd-keep were styled by their builder and are left alone.
+     */
+    function applyWordDocumentDesign(html) {
+      if (typeof DOMParser === 'undefined') return html;
+      var t = WORD_EXPORT_THEME;
+      var F = 'font-family:' + t.font + ';';
+      var doc = new DOMParser().parseFromString('<div id="wd-root">' + html + '</div>', 'text/html');
+      var root = doc.getElementById('wd-root');
+      if (!root) return html;
+      function add(el, css) {
+        var cur = (el.getAttribute('style') || '').trim();
+        if (cur && cur.charAt(cur.length - 1) !== ';') cur += ';';
+        el.setAttribute('style', cur + css);
+      }
+      function tableKind(table) {
+        if (!table) return null;
+        if (table.hasAttribute('data-wd-keep')) return 'keep';
+        if (table.classList.contains('word-callout-panel')) return 'callout';
+        if (table.getAttribute('border') === '1' || /word-goal-table|learning-levels|table-adjustments/.test(table.className)) return 'data';
+        return 'layout';
+      }
+      Array.prototype.forEach.call(root.querySelectorAll('*'), function (el) {
+        if (el.hasAttribute('data-wd-keep')) return;
+        var tag = el.tagName.toLowerCase();
+        var table = el.closest('table');
+        var kind = tableKind(table);
+        var cell = el.closest('td,th');
+        if (tag === 'h2') {
+          var inPanel = kind === 'callout';
+          add(el, F + 'font-size:13.5pt;font-weight:bold;color:' + t.primary + ';line-height:1.2;margin-left:0;text-indent:0;' +
+            (inPanel ? 'margin:0 0 6pt 0;border:none;padding:0;'
+              : 'margin:18pt 0 6pt 0;padding:0 0 3pt 0;border:none;border-bottom:1pt solid ' + t.rule + ';') +
+            'page-break-after:avoid;');
+        } else if (tag === 'h3') {
+          add(el, F + 'font-size:10.5pt;font-weight:bold;color:' + t.secondary + ';margin:10pt 0 3pt 0;margin-left:0;text-indent:0;line-height:1.25;page-break-after:avoid;');
+        } else if (tag === 'p') {
+          var bullet = el.classList.contains('word-bullet');
+          if (cell) {
+            add(el, F + 'font-size:10pt;color:' + t.bodyText + ';line-height:1.35;margin:0 0 3pt 0;mso-margin-top-alt:0;mso-margin-bottom-alt:3pt;');
+          } else {
+            add(el, F + 'font-size:10.5pt;color:' + t.bodyText + ';line-height:1.35;' +
+              (bullet ? 'margin:0 0 3pt 14pt;text-indent:-10pt;mso-margin-top-alt:0;mso-margin-bottom-alt:3pt;'
+                : 'margin:0 0 6pt 0;mso-margin-top-alt:0;mso-margin-bottom-alt:6pt;'));
+          }
+        } else if (tag === 'table') {
+          if (kind === 'data') {
+            el.setAttribute('border', '1');
+            el.setAttribute('cellpadding', '0');
+            el.setAttribute('cellspacing', '0');
+            el.setAttribute('width', '100%');
+            add(el, 'width:100%;border-collapse:collapse;border:0.75pt solid ' + t.gridBorder + ';margin:6pt 0 12pt 0;');
+          } else if (kind === 'layout') {
+            add(el, 'border:none;border-collapse:collapse;');
+          }
+        } else if (tag === 'th' && kind === 'data') {
+          add(el, F + 'background:' + t.primary + ';color:#ffffff;font-size:9.5pt;font-weight:bold;text-align:left;' +
+            'padding:5pt 7pt;border:0.75pt solid ' + t.primary + ';vertical-align:top;');
+        } else if (tag === 'td' && kind === 'data') {
+          var isLabel = el.classList.contains('goal-label') ||
+            (/learning-levels/.test(table.className) && !el.previousElementSibling);
+          add(el, F + 'font-size:10pt;color:' + t.bodyText + ';padding:5pt 7pt;border:0.75pt solid ' + t.gridBorder + ';vertical-align:top;' +
+            (isLabel ? 'background:' + t.softFill + ';color:' + t.primary + ';font-weight:bold;font-size:9.5pt;width:24%;' : ''));
+          if (isLabel) el.setAttribute('width', '24%');
+        } else if ((tag === 'td' || tag === 'th') && kind === 'layout') {
+          add(el, 'border:none;');
+        } else if (tag === 'div' && /word-major-section|word-narrative|word-doc|pdf-signature-block/.test(el.className)) {
+          add(el, 'margin:0;padding:0;border:none;background:transparent;');
+        }
+      });
+      return root.innerHTML;
+    }
+
     /** Full .doc HTML string (UTF-8 BOM added when creating the Blob). */
     function buildWordDocumentContentString(htmlContent, styleText, exportMeta) {
       exportMeta = exportMeta || {};
@@ -7632,14 +7706,19 @@
       body = ensureWordTableBorders(body);
       body = sanitizeWordTableCellNewlines(body);
       body = applyWordTablePaginationProtections(body);
+      body = applyWordDocumentDesign(body);
       var studentName = exportMeta.studentName || 'Student';
       var documentType = exportMeta.documentType || 'Student Document';
       var msoHeader = buildWordMsoPageHeader(studentName, documentType);
       var msoFooter = buildWordMsoPageFooter();
-      var wrappedBody = '<div class="WordSection1">' + body + '</div>';
-      return '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word">' +
-        '<head><meta charset="utf-8"><meta name="ProgId" content="Word.Document">' +
-        '<style>' + styles + '</style></head><body>' + msoHeader + msoFooter + wrappedBody + '</body></html>';
+      var headerFooterHolder = '<table style="margin-left:50in;mso-hide:all;" border="0" cellpadding="0" cellspacing="0">' +
+        '<tr><td>' + msoHeader + msoFooter + '</td></tr></table>';
+      var wrappedBody = '<div class="WordSection1">' + body + headerFooterHolder + '</div>';
+      return '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">' +
+        '<head><meta charset="utf-8"><meta name="ProgId" content="Word.Document"><meta name="Generator" content="Generate4U">' +
+        '<title>' + escapeHtml(documentType + ' \u2013 ' + studentName) + '</title>' +
+        '<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->' +
+        '<style>' + styles + '</style></head><body>' + wrappedBody + '</body></html>';
     }
 
     function createWordBlobFromContentString(contentString) {
@@ -8703,8 +8782,9 @@
       }
       if (selectedDocs.iep) {
         previewSections += '<div id="doc-section-iep" class="doc-section output" style="margin-top:1.5rem">' + iep +
-          '<div class="whs-output-footer"><div class="brand">' + escapeHtml(iepBranding.name) + '</div>' +
-          '<img src="' + iepBranding.logo + '" alt="' + escapeHtml(iepBranding.name) + ' logo"></div></div>';
+          ((iepBranding.name || iepBranding.logo)
+            ? '<div class="whs-output-footer">' + brandingNameHtml(iepBranding) + brandingLogoHtml(iepBranding) + '</div>'
+            : '') + '</div>';
       }
       if (selectedDocs.classroom) {
         previewSections += '<div id="doc-section-classroom" class="doc-section panel-card" style="margin-top:1.5rem">' +
