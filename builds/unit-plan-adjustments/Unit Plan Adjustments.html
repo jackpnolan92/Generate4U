@@ -1,0 +1,1735 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!--
+    Unit Plan Adjustments: a free, offline tool for Victorian schools (part of Generate4U).
+
+    Privacy: this page is completely self-contained. The student details and the unit plan
+    you load are processed inside this browser and never leave the device. The policy below
+    stops the page from making any network connection at all. Nothing is saved in the browser.
+    The only output is the Word document you choose to download.
+  -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="color-scheme" content="light" />
+  <title>Unit Plan Adjustments</title>
+  <style>
+:root {
+  --bg: #f6f5fb; --card: #ffffff; --text: #1e1b2e; --text-2: #3f3a55; --muted: #6b6684;
+  --border: #e4e1ef; --border-strong: #cbc6dc; --accent: #6d28d9; --accent-hover: #5b21b6;
+  --accent-soft: #f3efff; --accent-ring: rgba(109, 40, 217, 0.3);
+  --ok-bg: #ecfdf5; --ok-border: #a7f3d0; --warn-bg: #fffbeb; --warn-border: #fde68a; --warn-text: #78350f;
+  --radius: 16px; --radius-sm: 10px; --tap: 44px;
+  --shadow: 0 1px 2px rgba(30, 27, 46, 0.05), 0 1px 3px rgba(30, 27, 46, 0.07);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+[hidden] { display: none !important; }
+.app { max-width: 1080px; margin: 0 auto; padding: 18px 16px 28px; }
+.top { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; justify-content: space-between; margin: 4px 0 16px; }
+h1 { margin: 0; font-size: clamp(1.6rem, 3.5vw, 2.1rem); letter-spacing: -0.02em; color: var(--accent-hover); }
+h2 { margin: 0 0 4px; font-size: 1.25rem; }
+h3 { margin: 0 0 6px; font-size: 1.02rem; }
+.lead { margin: 4px 0 0; color: var(--text-2); max-width: 48rem; }
+.privacy-pill { margin: 0; background: var(--ok-bg); border: 1px solid var(--ok-border); color: #065f46; border-radius: 999px; padding: 6px 14px; font-size: 0.85rem; font-weight: 600; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; }
+.sub { margin: 0 0 16px; color: var(--text-2); }
+.hint { color: var(--muted); font-size: 0.88rem; margin: 4px 0 0; }
+
+/* Steps */
+.steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; padding: 0; list-style: none; }
+.steps button { font: inherit; font-size: 0.9rem; font-weight: 600; border: 1px solid var(--border-strong); background: #fff; color: var(--text-2); border-radius: 999px; padding: 7px 14px; cursor: pointer; min-height: 38px; }
+.steps button .n { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; align-items: center; justify-content: center; background: var(--accent-soft); color: var(--accent-hover); margin-right: 6px; font-size: 0.8rem; }
+.steps button[aria-current="step"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+.steps button[aria-current="step"] .n { background: #fff; color: var(--accent); }
+.steps button:disabled { opacity: 0.45; cursor: not-allowed; }
+.steps button.done .n { background: #d1fae5; color: #065f46; }
+
+/* Forms */
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px 18px; }
+.field label, .field .lbl { display: block; font-weight: 600; font-size: 0.92rem; color: var(--text-2); margin-bottom: 4px; }
+.req { color: #b91c1c; }
+input[type=text], select, textarea { font: inherit; font-size: 0.95rem; color: var(--text); background: #fbfaff; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 8px 10px; width: 100%; }
+select, input[type=text] { min-height: 42px; }
+textarea { resize: vertical; min-height: 70px; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); }
+.field.bad input { border-color: #dc2626; box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.2); }
+.err-text { color: #b91c1c; font-size: 0.85rem; margin: 4px 0 0; }
+
+.domain { border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin: 0 0 12px; background: #fff; }
+.domain.on { border-color: #c9b8f5; background: #fcfbff; }
+.domain-head { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
+.domain-head h3 { margin: 0; }
+.domain-head .q { color: var(--muted); font-size: 0.88rem; margin: 2px 0 0; font-weight: 400; }
+.domain-head select { width: auto; min-width: 230px; }
+.checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 2px 16px; margin-top: 10px; }
+.check { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; cursor: pointer; font-size: 0.93rem; }
+.check input { width: 19px; height: 19px; margin: 2px 0 0; flex: 0 0 auto; accent-color: var(--accent); }
+details.dipbox { margin-top: 8px; }
+details.dipbox summary { cursor: pointer; color: var(--accent-hover); font-weight: 600; font-size: 0.9rem; padding: 4px 0; }
+details.dipbox textarea { margin-top: 6px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--border-strong); background: #fff; border-radius: 999px; padding: 7px 14px; cursor: pointer; font-size: 0.92rem; min-height: 40px; }
+.chip input { accent-color: var(--accent); width: 17px; height: 17px; margin: 0; }
+.chip:has(input:checked) { background: var(--accent-soft); border-color: #b9a6f0; color: var(--accent-hover); font-weight: 600; }
+.chip.small { padding: 3px 10px; min-height: 30px; font-size: 0.82rem; }
+
+.nav { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; margin-top: 18px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap); padding: 8px 18px; font: inherit; font-weight: 600; border-radius: var(--radius-sm); cursor: pointer; border: 1px solid transparent; }
+.btn:focus-visible { outline: 3px solid var(--accent-ring); outline-offset: 2px; }
+.btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-secondary { background: #fff; color: var(--text-2); border-color: var(--border-strong); }
+.btn-secondary:hover { background: var(--accent-soft); }
+.btn-plain { background: transparent; color: var(--muted); padding: 8px 6px; }
+.btn-plain:hover { color: var(--accent-hover); text-decoration: underline; }
+.btn-small { min-height: 34px; padding: 4px 12px; font-size: 0.85rem; background: #fff; border: 1px solid var(--border-strong); color: var(--text-2); border-radius: 8px; cursor: pointer; font-weight: 600; }
+.btn-small:hover { background: var(--accent-soft); }
+
+.drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 160px; border: 2px dashed var(--border-strong); border-radius: var(--radius); background: var(--accent-soft); cursor: pointer; text-align: center; padding: 18px; position: relative; }
+.drop:hover, .drop.over { border-color: var(--accent); background: #ebe3ff; }
+.drop input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.drop:focus-within { outline: 3px solid var(--accent-ring); outline-offset: 2px; }
+.drop-big { font-size: 1.15rem; font-weight: 700; color: var(--accent-hover); }
+.drop-small { color: var(--muted); }
+.or { text-align: center; color: var(--muted); margin: 12px 0; font-size: 0.9rem; }
+.msg { margin: 12px 0 0; font-size: 0.92rem; border-radius: var(--radius-sm); padding: 10px 14px; }
+.msg:empty { display: none; }
+.msg.ok { background: var(--ok-bg); border: 1px solid var(--ok-border); color: #065f46; }
+.msg.warn { background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-text); }
+.msg.err { background: #fef2f2; border: 1px solid #fecaca; color: #7f1d1d; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-top: 12px; }
+.row .field { flex: 1 1 220px; }
+
+/* Review */
+.summary-box { background: var(--accent-soft); border: 1px solid #ddd2fb; border-radius: var(--radius); padding: 14px 16px; margin-bottom: 14px; }
+.summary-box p { margin: 2px 0; font-size: 0.93rem; }
+.lesson { border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 12px; background: #fff; }
+.lesson.off { opacity: 0.55; }
+.lesson-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: flex-start; }
+.lesson-head h3 { margin: 0; font-size: 1rem; }
+.lesson-head .check { padding: 0; font-weight: 600; font-size: 0.88rem; }
+.acts { margin: 8px 0 6px; }
+.acts .lbl { font-size: 0.8rem; color: var(--muted); font-weight: 600; margin: 0 0 4px; }
+.adj { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.9rem; }
+.adj th { text-align: left; background: #f3efff; color: var(--accent-hover); font-weight: 700; padding: 7px 8px; border: 1px solid var(--border); }
+.adj td { padding: 6px 8px; border: 1px solid var(--border); vertical-align: top; }
+.adj td.c { width: 34px; text-align: center; }
+.adj td.c input { width: 17px; height: 17px; accent-color: var(--accent); }
+.adj tr.x td { color: var(--muted); text-decoration: line-through; }
+.adj td.dom { width: 22%; font-weight: 600; color: var(--text-2); }
+.adj td.why { width: 24%; color: var(--muted); font-size: 0.84rem; }
+.tag { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #e0f2fe; color: #075985; margin-left: 4px; vertical-align: 1px; }
+.add-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.add-row select { width: auto; flex: 0 0 auto; min-height: 36px; padding: 4px 8px; }
+.add-row input { flex: 1 1 240px; min-height: 36px; padding: 4px 10px; }
+.opts { display: flex; flex-wrap: wrap; gap: 14px 24px; margin: 8px 0 14px; }
+.opts .field { min-width: 240px; }
+.dl-bar { position: sticky; bottom: 0; background: rgba(246, 245, 251, 0.96); padding: 12px 0 4px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; border-top: 1px solid var(--border); margin-top: 8px; }
+.reuse { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: -4px 0 14px; }
+.reuse label.btn-small { display: inline-flex; align-items: center; }
+.next-box { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; background: var(--ok-bg); border: 1px solid var(--ok-border); border-radius: var(--radius); padding: 14px 16px; margin-top: 12px; }
+.next-box p { margin: 2px 0 0; }
+.ends { font-size: 0.82rem; color: var(--muted); margin: 6px 0 0; }
+.ends b { color: var(--text-2); font-weight: 600; }
+.notice { font-size: 0.85rem; color: var(--text-2); background: var(--warn-bg); border: 1px solid var(--warn-border); border-radius: var(--radius-sm); padding: 10px 14px; margin: 0 0 14px; }
+details.about { margin-top: 18px; }
+details.about summary { cursor: pointer; font-weight: 700; color: var(--accent-hover); }
+details.about li { margin-bottom: 6px; font-size: 0.9rem; color: var(--text-2); }
+.foot { margin-top: 24px; color: var(--muted); font-size: 0.8rem; text-align: center; }
+.busy { position: fixed; inset: 0; background: rgba(30, 27, 46, 0.35); display: flex; align-items: center; justify-content: center; z-index: 10; }
+.busy-box { background: #fff; border-radius: var(--radius); padding: 18px 24px; display: flex; gap: 12px; align-items: center; font-weight: 600; }
+.spinner { width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--accent-soft); border-top-color: var(--accent); animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (max-width: 640px) {
+  .card { padding: 14px; }
+  .domain-head select { min-width: 0; width: 100%; }
+  .adj td.why { display: none; }
+}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div>
+      <h1>Unit Plan Adjustments</h1>
+      <p class="lead">Answer a few questions about a student, load your unit plan, and get the same plan back with a DIP adjustment table for every lesson.</p>
+    </div>
+    <p class="privacy-pill" title="Everything happens inside this browser. Nothing is uploaded or saved.">Works offline &middot; nothing leaves this device</p>
+  </header>
+
+  <ol class="steps" id="steps" aria-label="Steps">
+    <li><button type="button" data-go="0"><span class="n">1</span>Student</button></li>
+    <li><button type="button" data-go="1"><span class="n">2</span>Needs (DIP)</button></li>
+    <li><button type="button" data-go="2"><span class="n">3</span>Learning preferences</button></li>
+    <li><button type="button" data-go="3"><span class="n">4</span>Unit plan</button></li>
+    <li><button type="button" data-go="4"><span class="n">5</span>Review &amp; download</button></li>
+  </ol>
+
+  <form id="form" autocomplete="off" onsubmit="return false">
+
+  <!-- STEP 1 -->
+  <section class="card step" data-step="0">
+    <h2>About the student</h2>
+    <p class="sub">The name is only used inside the tables in your downloaded document. It is not saved anywhere.</p>
+    <div class="reuse">
+      <label class="btn-small" for="answers-file">Load saved answers</label>
+      <input type="file" id="answers-file" accept=".json,application/json" hidden />
+      <span class="hint">Saved this student's answers before? Load them to reuse them with another unit plan.</span>
+    </div>
+    <div id="answers-msg" class="msg" role="status"></div>
+    <div class="grid">
+      <div class="field" id="f-name">
+        <label for="s-name">Student name <span class="req">*</span></label>
+        <input type="text" id="s-name" autocomplete="off" autocapitalize="words" spellcheck="false" />
+        <p class="err-text" id="name-err" hidden>Please enter the student's name.</p>
+      </div>
+      <div class="field">
+        <label for="s-year">Year level</label>
+        <select id="s-year">
+          <option value="">Choose&hellip;</option>
+          <option>Foundation</option><option>Year 1</option><option>Year 2</option><option>Year 3</option><option>Year 4</option><option>Year 5</option><option>Year 6</option><option>Year 7</option><option>Year 8</option><option>Year 9</option><option>Year 10</option><option>Year 11</option><option>Year 12</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="s-level">Overall level of adjustment (NCCD)</label>
+        <select id="s-level">
+          <option value="">Not sure / not yet decided</option>
+          <option value="QDTP">Quality differentiated teaching practice</option>
+          <option value="Supplementary">Supplementary</option>
+          <option value="Substantial">Substantial</option>
+          <option value="Extensive">Extensive</option>
+        </select>
+        <p class="hint">Used to set the starting level for each area on the next page.</p>
+      </div>
+      <div class="field">
+        <label for="s-es">Adult support in class</label>
+        <select id="s-es">
+          <option value="none">No extra adult support</option>
+          <option value="shared">Shared Education Support (ES) staff</option>
+          <option value="one">1:1 Education Support (ES) staff</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="s-subject">Subject or unit (optional)</label>
+        <input type="text" id="s-subject" autocomplete="off" placeholder="e.g. Year 8 Science: Cells" />
+      </div>
+    </div>
+    <div class="nav"><span></span><button type="button" class="btn btn-primary" data-next>Next: needs</button></div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section class="card step" data-step="1" hidden>
+    <h2>What does <span class="sname">the student</span> need?</h2>
+    <p class="sub">These are the six areas of the Disability Inclusion Profile (DIP). For each area, choose how much adjustment is needed and tick what applies. Leave an area on "No adjustment needed" if it doesn't apply. If you already have the student's DIP, you can paste its adjustments under each area.</p>
+    <div id="domains"></div>
+    <div class="nav"><button type="button" class="btn btn-secondary" data-back>Back</button><button type="button" class="btn btn-primary" data-next>Next: learning preferences</button></div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section class="card step" data-step="2" hidden>
+    <h2>How does <span class="sname">the student</span> learn best?</h2>
+    <p class="sub">Tick everything that helps. These shape the suggestions in each lesson.</p>
+    <div class="chips" id="prefs"></div>
+    <div class="grid" style="margin-top:18px">
+      <div class="field">
+        <label for="p-interests">Interests</label>
+        <input type="text" id="p-interests" autocomplete="off" placeholder="e.g. AFL, Minecraft, horses" />
+        <p class="hint">Separate with commas. Used to suggest examples that will engage the student.</p>
+      </div>
+      <div class="field">
+        <label for="p-strengths">Strengths</label>
+        <input type="text" id="p-strengths" autocomplete="off" placeholder="e.g. creative ideas, kind to peers, strong verbal memory" />
+      </div>
+      <div class="field">
+        <label for="p-helps">What helps when they're stuck or upset</label>
+        <input type="text" id="p-helps" autocomplete="off" placeholder="e.g. quiet reminder, short walk, drawing" />
+      </div>
+      <div class="field">
+        <label for="p-avoid">Things to avoid</label>
+        <input type="text" id="p-avoid" autocomplete="off" placeholder="e.g. reading aloud in front of class, sudden changes" />
+      </div>
+    </div>
+    <div class="nav"><button type="button" class="btn btn-secondary" data-back>Back</button><button type="button" class="btn btn-primary" data-next>Next: unit plan</button></div>
+  </section>
+
+  <!-- STEP 4 -->
+  <section class="card step" data-step="3" hidden>
+    <h2>Load your unit plan</h2>
+    <p class="sub">Choose your unit plan as a Word document. The program finds each lesson (for example "Lesson 1", "Session 2" or a lesson table) and adds a table of adjustments for <span class="sname">the student</span> to it.</p>
+    <label id="drop" class="drop" for="file">
+      <input id="file" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+      <span class="drop-big">Drop your unit plan here</span>
+      <span class="drop-small">or click to choose a Word file (.docx)</span>
+    </label>
+    <p class="hint"><strong>Google Doc?</strong> In Google Docs choose File &rarr; Download &rarr; Microsoft Word (.docx), then load that file. <strong>Older .doc or a PDF?</strong> Open it in Word and Save As Word Document (.docx).</p>
+    <p class="or">or</p>
+    <details id="paste-box">
+      <summary class="btn-small" style="display:inline-flex;align-items:center">Paste the unit plan as text instead</summary>
+      <textarea id="paste" rows="10" style="margin-top:10px" placeholder="Paste your unit plan here. Start each lesson on its own line, e.g.&#10;Lesson 1: Introduction to cells&#10;Students watch a short video, then discuss..."></textarea>
+      <div class="row"><button type="button" class="btn btn-secondary" id="use-paste">Use this text</button></div>
+    </details>
+    <div id="load-msg" class="msg" role="status"></div>
+
+    <div id="detect" hidden>
+      <div class="row">
+        <div class="field">
+          <label for="set-pick">Lessons found</label>
+          <select id="set-pick"></select>
+        </div>
+        <div class="field">
+          <label for="marker-word">Lessons start with the word</label>
+          <input type="text" id="marker-word" autocomplete="off" placeholder="Automatic (Lesson, Session, Week, Day...)" />
+        </div>
+        <button type="button" class="btn btn-secondary" id="rescan">Look again</button>
+      </div>
+      <ul id="lesson-list" class="hint" style="margin:10px 0 0;padding-left:20px"></ul>
+    </div>
+    <div class="nav"><button type="button" class="btn btn-secondary" data-back>Back</button><button type="button" class="btn btn-primary" id="to-review" disabled>Next: review adjustments</button></div>
+  </section>
+
+  <!-- STEP 5 -->
+  <section class="card step" data-step="4" hidden>
+    <h2>Review adjustments</h2>
+    <p class="sub">Each lesson has adjustments picked from <span class="sname">the student</span>'s needs, learning preferences and what happens in that lesson. Untick anything that doesn't fit, add your own, or change the lesson activities to update the suggestions.</p>
+    <p class="notice">These are suggestions from built-in rules, not a decision about the student. Please check them against the student's DIP, IEP and Student Support Group advice before use.</p>
+    <div id="summary" class="summary-box"></div>
+    <div class="opts">
+      <div class="field">
+        <label for="o-place">Where to put each lesson's table</label>
+        <select id="o-place">
+          <option value="end">At the end of the lesson</option>
+          <option value="start">Straight under the lesson heading</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="o-summary">Student profile table</label>
+        <select id="o-summary">
+          <option value="yes">Add one before the first lesson</option>
+          <option value="no">Don't add</option>
+        </select>
+      </div>
+    </div>
+    <div id="lessons"></div>
+    <div class="dl-bar">
+      <button type="button" class="btn btn-primary" id="download">Download adjusted unit plan (.docx)</button>
+      <button type="button" class="btn btn-secondary" data-back>Back</button>
+      <button type="button" class="btn btn-secondary" id="save-answers">Save student answers</button>
+      <span id="dl-msg" class="hint" role="status"></span>
+    </div>
+    <div id="next-student" class="next-box" hidden>
+      <div>
+        <strong>Another student in this class?</strong>
+        <p class="hint">Add their adjustments to the same unit plan. Their tables go straight after <span id="done-names"></span> at the end of each lesson, so one document covers the whole class.</p>
+      </div>
+      <button type="button" class="btn btn-primary" id="add-student">Add another student</button>
+    </div>
+  </section>
+  </form>
+
+  <details class="about">
+    <summary>How it works and privacy</summary>
+    <ul>
+      <li><strong>Fully offline.</strong> This is a single file. It never connects to the internet: a security policy inside the file blocks every network request. There is no AI service involved; suggestions come from built-in rules.</li>
+      <li><strong>Nothing is saved.</strong> No cookies, browser storage or form history. Close the tab and everything is gone. The downloaded document is the only copy, so store it on your school's approved system.</li>
+      <li><strong>Your document stays the same.</strong> Only new tables are added. Your text, formatting, headers and images are kept as they are.</li>
+      <li><strong>How suggestions are picked.</strong> For each lesson the program looks for activities in the lesson text (writing, reading, group work, a test, a practical, a video and so on). It then matches them with the needs you ticked in each DIP area, and with the student's learning preferences. Areas with a higher level of need get more adjustments. Adjustments you pasted from the DIP are added to lessons where they fit, and to the student profile table.</li>
+      <li><strong>Saved answers.</strong> "Save student answers" downloads a small file with the answers for one student, so you can reuse them for their other subjects. It contains student information: keep it on the school's approved system, like the student's DIP.</li>
+      <li><strong>More than one student.</strong> After downloading, press "Add another student". Their tables are added after the first student's at the end of each lesson, in the same document.</li>
+      <li><strong>Lesson detection.</strong> Lessons are found from lines or table rows starting with Lesson, Session, Day, Class, Period or Week followed by a number. If your plan uses another word, type it in "Lessons start with the word".</li>
+    </ul>
+  </details>
+  <p class="foot">Unit Plan Adjustments v1.2 &middot; part of Generate4U &middot; free for Victorian schools &middot; uses fflate (MIT licence) to read and write Word files</p>
+</div>
+<div class="busy" id="busy" hidden><div class="busy-box"><div class="spinner"></div><span id="busy-text">Working&hellip;</span></div></div>
+
+<script>
+/* fflate 0.8.2, MIT licence, (c) 2023 Arjun Barrett. Used to read and write .docx (zip) files. */
+!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define.amd?define(f):(typeof self!='undefined'?self:this).fflate=f()}(function(){var _e={};"use strict";var t=(typeof module!='undefined'&&typeof exports=='object'?function(_f){"use strict";var e,t=";var __w=require('worker_threads');__w.parentPort.on('message',function(m){onmessage({data:m})}),postMessage=function(m,t){__w.parentPort.postMessage(m,t)},close=process.exit;self=global";try{e=require("worker_threads").Worker}catch(e){}exports.default=e?function(r,n,o,a,s){var u=!1,i=new e(r+t,{eval:!0}).on("error",(function(e){return s(e,null)})).on("message",(function(e){return s(null,e)})).on("exit",(function(e){e&&!u&&s(Error("exited with code "+e),null)}));return i.postMessage(o,a),i.terminate=function(){return u=!0,e.prototype.terminate.call(i)},i}:function(e,t,r,n,o){setImmediate((function(){return o(Error("async operations unsupported - update to Node 12+ (or Node 10-11 with the --experimental-worker CLI flag)"),null)}));var a=function(){};return{terminate:a,postMessage:a}};return _f}:function(_f){"use strict";var e={};_f.default=function(r,t,s,a,n){var o=new Worker(e[t]||(e[t]=URL.createObjectURL(new Blob([r+';addEventListener("error",function(e){e=e.error;postMessage({$e$:[e.message,e.code,e.stack]})})'],{type:"text/javascript"}))));return o.onmessage=function(e){var r=e.data,t=r.$e$;if(t){var s=Error(t[0]);s.code=t[1],s.stack=t[2],n(s,null)}else n(null,r)},o.postMessage(s,a),o};return _f})({}),n=Uint8Array,r=Uint16Array,e=Int32Array,i=new n([0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0,0,0,0]),o=new n([0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13,0,0]),s=new n([16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]),a=function(t,n){for(var i=new r(31),o=0;o<31;++o)i[o]=n+=1<<t[o-1];var s=new e(i[30]);for(o=1;o<30;++o)for(var a=i[o];a<i[o+1];++a)s[a]=a-i[o]<<5|o;return{b:i,r:s}},u=a(i,2),h=u.b,f=u.r;h[28]=258,f[258]=28;for(var l=a(o,0),c=l.b,p=l.r,v=new r(32768),d=0;d<32768;++d){var g=(43690&d)>>1|(21845&d)<<1;v[d]=((65280&(g=(61680&(g=(52428&g)>>2|(13107&g)<<2))>>4|(3855&g)<<4))>>8|(255&g)<<8)>>1}var y=function(t,n,e){for(var i=t.length,o=0,s=new r(n);o<i;++o)t[o]&&++s[t[o]-1];var a,u=new r(n);for(o=1;o<n;++o)u[o]=u[o-1]+s[o-1]<<1;if(e){a=new r(1<<n);var h=15-n;for(o=0;o<i;++o)if(t[o])for(var f=o<<4|t[o],l=n-t[o],c=u[t[o]-1]++<<l,p=c|(1<<l)-1;c<=p;++c)a[v[c]>>h]=f}else for(a=new r(i),o=0;o<i;++o)t[o]&&(a[o]=v[u[t[o]-1]++]>>15-t[o]);return a},m=new n(288);for(d=0;d<144;++d)m[d]=8;for(d=144;d<256;++d)m[d]=9;for(d=256;d<280;++d)m[d]=7;for(d=280;d<288;++d)m[d]=8;var b=new n(32);for(d=0;d<32;++d)b[d]=5;var w=y(m,9,0),x=y(m,9,1),z=y(b,5,0),k=y(b,5,1),M=function(t){for(var n=t[0],r=1;r<t.length;++r)t[r]>n&&(n=t[r]);return n},S=function(t,n,r){var e=n/8|0;return(t[e]|t[e+1]<<8)>>(7&n)&r},A=function(t,n){var r=n/8|0;return(t[r]|t[r+1]<<8|t[r+2]<<16)>>(7&n)},T=function(t){return(t+7)/8|0},D=function(t,r,e){return(null==r||r<0)&&(r=0),(null==e||e>t.length)&&(e=t.length),new n(t.subarray(r,e))};_e.FlateErrorCode={UnexpectedEOF:0,InvalidBlockType:1,InvalidLengthLiteral:2,InvalidDistance:3,StreamFinished:4,NoStreamHandler:5,InvalidHeader:6,NoCallback:7,InvalidUTF8:8,ExtraFieldTooLong:9,InvalidDate:10,FilenameTooLong:11,StreamFinishing:12,InvalidZipData:13,UnknownCompressionMethod:14};var C=["unexpected EOF","invalid block type","invalid length/literal","invalid distance","stream finished","no stream handler",,"no callback","invalid UTF-8 data","extra field too long","date not in range 1980-2099","filename too long","stream finishing","invalid zip data"],I=function(t,n,r){var e=Error(n||C[t]);if(e.code=t,Error.captureStackTrace&&Error.captureStackTrace(e,I),!r)throw e;return e},U=function(t,r,e,a){var u=t.length,f=a?a.length:0;if(!u||r.f&&!r.l)return e||new n(0);var l=!e,p=l||2!=r.i,v=r.i;l&&(e=new n(3*u));var d=function(t){var r=e.length;if(t>r){var i=new n(Math.max(2*r,t));i.set(e),e=i}},g=r.f||0,m=r.p||0,b=r.b||0,w=r.l,z=r.d,C=r.m,U=r.n,F=8*u;do{if(!w){g=S(t,m,1);var E=S(t,m+1,3);if(m+=3,!E){var Z=t[(J=T(m)+4)-4]|t[J-3]<<8,q=J+Z;if(q>u){v&&I(0);break}p&&d(b+Z),e.set(t.subarray(J,q),b),r.b=b+=Z,r.p=m=8*q,r.f=g;continue}if(1==E)w=x,z=k,C=9,U=5;else if(2==E){var O=S(t,m,31)+257,G=S(t,m+10,15)+4,L=O+S(t,m+5,31)+1;m+=14;for(var H=new n(L),j=new n(19),N=0;N<G;++N)j[s[N]]=S(t,m+3*N,7);m+=3*G;var P=M(j),B=(1<<P)-1,Y=y(j,P,1);for(N=0;N<L;){var J,K=Y[S(t,m,B)];if(m+=15&K,(J=K>>4)<16)H[N++]=J;else{var Q=0,R=0;for(16==J?(R=3+S(t,m,3),m+=2,Q=H[N-1]):17==J?(R=3+S(t,m,7),m+=3):18==J&&(R=11+S(t,m,127),m+=7);R--;)H[N++]=Q}}var V=H.subarray(0,O),W=H.subarray(O);C=M(V),U=M(W),w=y(V,C,1),z=y(W,U,1)}else I(1);if(m>F){v&&I(0);break}}p&&d(b+131072);for(var X=(1<<C)-1,$=(1<<U)-1,_=m;;_=m){var tt=(Q=w[A(t,m)&X])>>4;if((m+=15&Q)>F){v&&I(0);break}if(Q||I(2),tt<256)e[b++]=tt;else{if(256==tt){_=m,w=null;break}var nt=tt-254;tt>264&&(nt=S(t,m,(1<<(it=i[N=tt-257]))-1)+h[N],m+=it);var rt=z[A(t,m)&$],et=rt>>4;if(rt||I(3),m+=15&rt,W=c[et],et>3){var it=o[et];W+=A(t,m)&(1<<it)-1,m+=it}if(m>F){v&&I(0);break}p&&d(b+131072);var ot=b+nt;if(b<W){var st=f-W,at=Math.min(W,ot);for(st+b<0&&I(3);b<at;++b)e[b]=a[st+b]}for(;b<ot;++b)e[b]=e[b-W]}}r.l=w,r.p=_,r.b=b,r.f=g,w&&(g=1,r.m=C,r.d=z,r.n=U)}while(!g);return b!=e.length&&l?D(e,0,b):e.subarray(0,b)},F=function(t,n,r){var e=n/8|0;t[e]|=r<<=7&n,t[e+1]|=r>>8},E=function(t,n,r){var e=n/8|0;t[e]|=r<<=7&n,t[e+1]|=r>>8,t[e+2]|=r>>16},Z=function(t,e){for(var i=[],o=0;o<t.length;++o)t[o]&&i.push({s:o,f:t[o]});var s=i.length,a=i.slice();if(!s)return{t:N,l:0};if(1==s){var u=new n(i[0].s+1);return u[i[0].s]=1,{t:u,l:1}}i.sort((function(t,n){return t.f-n.f})),i.push({s:-1,f:25001});var h=i[0],f=i[1],l=0,c=1,p=2;for(i[0]={s:-1,f:h.f+f.f,l:h,r:f};c!=s-1;)h=i[i[l].f<i[p].f?l++:p++],f=i[l!=c&&i[l].f<i[p].f?l++:p++],i[c++]={s:-1,f:h.f+f.f,l:h,r:f};var v=a[0].s;for(o=1;o<s;++o)a[o].s>v&&(v=a[o].s);var d=new r(v+1),g=q(i[c-1],d,0);if(g>e){o=0;var y=0,m=g-e,b=1<<m;for(a.sort((function(t,n){return d[n.s]-d[t.s]||t.f-n.f}));o<s;++o){var w=a[o].s;if(!(d[w]>e))break;y+=b-(1<<g-d[w]),d[w]=e}for(y>>=m;y>0;){var x=a[o].s;d[x]<e?y-=1<<e-d[x]++-1:++o}for(;o>=0&&y;--o){var z=a[o].s;d[z]==e&&(--d[z],++y)}g=e}return{t:new n(d),l:g}},q=function(t,n,r){return-1==t.s?Math.max(q(t.l,n,r+1),q(t.r,n,r+1)):n[t.s]=r},O=function(t){for(var n=t.length;n&&!t[--n];);for(var e=new r(++n),i=0,o=t[0],s=1,a=function(t){e[i++]=t},u=1;u<=n;++u)if(t[u]==o&&u!=n)++s;else{if(!o&&s>2){for(;s>138;s-=138)a(32754);s>2&&(a(s>10?s-11<<5|28690:s-3<<5|12305),s=0)}else if(s>3){for(a(o),--s;s>6;s-=6)a(8304);s>2&&(a(s-3<<5|8208),s=0)}for(;s--;)a(o);s=1,o=t[u]}return{c:e.subarray(0,i),n:n}},G=function(t,n){for(var r=0,e=0;e<n.length;++e)r+=t[e]*n[e];return r},L=function(t,n,r){var e=r.length,i=T(n+2);t[i]=255&e,t[i+1]=e>>8,t[i+2]=255^t[i],t[i+3]=255^t[i+1];for(var o=0;o<e;++o)t[i+o+4]=r[o];return 8*(i+4+e)},H=function(t,n,e,a,u,h,f,l,c,p,v){F(n,v++,e),++u[256];for(var d=Z(u,15),g=d.t,x=d.l,k=Z(h,15),M=k.t,S=k.l,A=O(g),T=A.c,D=A.n,C=O(M),I=C.c,U=C.n,q=new r(19),H=0;H<T.length;++H)++q[31&T[H]];for(H=0;H<I.length;++H)++q[31&I[H]];for(var j=Z(q,7),N=j.t,P=j.l,B=19;B>4&&!N[s[B-1]];--B);var Y,J,K,Q,R=p+5<<3,V=G(u,m)+G(h,b)+f,W=G(u,g)+G(h,M)+f+14+3*B+G(q,N)+2*q[16]+3*q[17]+7*q[18];if(c>=0&&R<=V&&R<=W)return L(n,v,t.subarray(c,c+p));if(F(n,v,1+(W<V)),v+=2,W<V){Y=y(g,x,0),J=g,K=y(M,S,0),Q=M;var X=y(N,P,0);for(F(n,v,D-257),F(n,v+5,U-1),F(n,v+10,B-4),v+=14,H=0;H<B;++H)F(n,v+3*H,N[s[H]]);v+=3*B;for(var $=[T,I],_=0;_<2;++_){var tt=$[_];for(H=0;H<tt.length;++H)F(n,v,X[rt=31&tt[H]]),v+=N[rt],rt>15&&(F(n,v,tt[H]>>5&127),v+=tt[H]>>12)}}else Y=w,J=m,K=z,Q=b;for(H=0;H<l;++H){var nt=a[H];if(nt>255){var rt;E(n,v,Y[257+(rt=nt>>18&31)]),v+=J[rt+257],rt>7&&(F(n,v,nt>>23&31),v+=i[rt]);var et=31&nt;E(n,v,K[et]),v+=Q[et],et>3&&(E(n,v,nt>>5&8191),v+=o[et])}else E(n,v,Y[nt]),v+=J[nt]}return E(n,v,Y[256]),v+J[256]},j=new e([65540,131080,131088,131104,262176,1048704,1048832,2114560,2117632]),N=new n(0),P=function(t,s,a,u,h,l){var c=l.z||t.length,v=new n(u+c+5*(1+Math.ceil(c/7e3))+h),d=v.subarray(u,v.length-h),g=l.l,y=7&(l.r||0);if(s){y&&(d[0]=l.r>>3);for(var m=j[s-1],b=m>>13,w=8191&m,x=(1<<a)-1,z=l.p||new r(32768),k=l.h||new r(x+1),M=Math.ceil(a/3),S=2*M,A=function(n){return(t[n]^t[n+1]<<M^t[n+2]<<S)&x},C=new e(25e3),I=new r(288),U=new r(32),F=0,E=0,Z=l.i||0,q=0,O=l.w||0,G=0;Z+2<c;++Z){var N=A(Z),P=32767&Z,B=k[N];if(z[P]=B,k[N]=P,O<=Z){var Y=c-Z;if((F>7e3||q>24576)&&(Y>423||!g)){y=H(t,d,0,C,I,U,E,q,G,Z-G,y),q=F=E=0,G=Z;for(var J=0;J<286;++J)I[J]=0;for(J=0;J<30;++J)U[J]=0}var K=2,Q=0,R=w,V=P-B&32767;if(Y>2&&N==A(Z-V))for(var W=Math.min(b,Y)-1,X=Math.min(32767,Z),$=Math.min(258,Y);V<=X&&--R&&P!=B;){if(t[Z+K]==t[Z+K-V]){for(var _=0;_<$&&t[Z+_]==t[Z+_-V];++_);if(_>K){if(K=_,Q=V,_>W)break;var tt=Math.min(V,_-2),nt=0;for(J=0;J<tt;++J){var rt=Z-V+J&32767,et=rt-z[rt]&32767;et>nt&&(nt=et,B=rt)}}}V+=(P=B)-(B=z[P])&32767}if(Q){C[q++]=268435456|f[K]<<18|p[Q];var it=31&f[K],ot=31&p[Q];E+=i[it]+o[ot],++I[257+it],++U[ot],O=Z+K,++F}else C[q++]=t[Z],++I[t[Z]]}}for(Z=Math.max(Z,O);Z<c;++Z)C[q++]=t[Z],++I[t[Z]];y=H(t,d,g,C,I,U,E,q,G,Z-G,y),g||(l.r=7&y|d[y/8|0]<<3,y-=7,l.h=k,l.p=z,l.i=Z,l.w=O)}else{for(Z=l.w||0;Z<c+g;Z+=65535){var st=Z+65535;st>=c&&(d[y/8|0]=g,st=c),y=L(d,y+1,t.subarray(Z,st))}l.i=c}return D(v,0,u+T(y)+h)},B=function(){for(var t=new Int32Array(256),n=0;n<256;++n){for(var r=n,e=9;--e;)r=(1&r&&-306674912)^r>>>1;t[n]=r}return t}(),Y=function(){var t=-1;return{p:function(n){for(var r=t,e=0;e<n.length;++e)r=B[255&r^n[e]]^r>>>8;t=r},d:function(){return~t}}},J=function(){var t=1,n=0;return{p:function(r){for(var e=t,i=n,o=0|r.length,s=0;s!=o;){for(var a=Math.min(s+2655,o);s<a;++s)i+=e+=r[s];e=(65535&e)+15*(e>>16),i=(65535&i)+15*(i>>16)}t=e,n=i},d:function(){return(255&(t%=65521))<<24|(65280&t)<<8|(255&(n%=65521))<<8|n>>8}}},K=function(t,r,e,i,o){if(!o&&(o={l:1},r.dictionary)){var s=r.dictionary.subarray(-32768),a=new n(s.length+t.length);a.set(s),a.set(t,s.length),t=a,o.w=s.length}return P(t,null==r.level?6:r.level,null==r.mem?o.l?Math.ceil(1.5*Math.max(8,Math.min(13,Math.log(t.length)))):20:12+r.mem,e,i,o)},Q=function(t,n){var r={};for(var e in t)r[e]=t[e];for(var e in n)r[e]=n[e];return r},R=function(t,n,r){for(var e=t(),i=""+t,o=i.slice(i.indexOf("[")+1,i.lastIndexOf("]")).replace(/\s+/g,"").split(","),s=0;s<e.length;++s){var a=e[s],u=o[s];if("function"==typeof a){n+=";"+u+"=";var h=""+a;if(a.prototype)if(-1!=h.indexOf("[native code]")){var f=h.indexOf(" ",8)+1;n+=h.slice(f,h.indexOf("(",f))}else for(var l in n+=h,a.prototype)n+=";"+u+".prototype."+l+"="+a.prototype[l];else n+=h}else r[u]=a}return n},V=[],W=function(t){var n=[];for(var r in t)t[r].buffer&&n.push((t[r]=new t[r].constructor(t[r])).buffer);return n},X=function(n,r,e,i){if(!V[e]){for(var o="",s={},a=n.length-1,u=0;u<a;++u)o=R(n[u],o,s);V[e]={c:R(n[a],o,s),e:s}}var h=Q({},V[e].e);return(0,t.default)(V[e].c+";onmessage=function(e){for(var k in e.data)self[k]=e.data[k];onmessage="+r+"}",e,h,W(h),i)},$=function(){return[n,r,e,i,o,s,h,c,x,k,v,C,y,M,S,A,T,D,I,U,Tt,it,ot]},_=function(){return[n,r,e,i,o,s,f,p,w,m,z,b,v,j,N,y,F,E,Z,q,O,G,L,H,T,D,P,K,kt,it]},tt=function(){return[pt,gt,ct,Y,B]},nt=function(){return[vt,dt]},rt=function(){return[yt,ct,J]},et=function(){return[mt]},it=function(t){return postMessage(t,[t.buffer])},ot=function(t){return t&&{out:t.size&&new n(t.size),dictionary:t.dictionary}},st=function(t,n,r,e,i,o){var s=X(r,e,i,(function(t,n){s.terminate(),o(t,n)}));return s.postMessage([t,n],n.consume?[t.buffer]:[]),function(){s.terminate()}},at=function(t){return t.ondata=function(t,n){return postMessage([t,n],[t.buffer])},function(n){n.data.length?(t.push(n.data[0],n.data[1]),postMessage([n.data[0].length])):t.flush()}},ut=function(t,n,r,e,i,o,s){var a,u=X(t,e,i,(function(t,r){t?(u.terminate(),n.ondata.call(n,t)):Array.isArray(r)?1==r.length?(n.queuedSize-=r[0],n.ondrain&&n.ondrain(r[0])):(r[1]&&u.terminate(),n.ondata.call(n,t,r[0],r[1])):s(r)}));u.postMessage(r),n.queuedSize=0,n.push=function(t,r){n.ondata||I(5),a&&n.ondata(I(4,0,1),null,!!r),n.queuedSize+=t.length,u.postMessage([t,a=r],[t.buffer])},n.terminate=function(){u.terminate()},o&&(n.flush=function(){u.postMessage([])})},ht=function(t,n){return t[n]|t[n+1]<<8},ft=function(t,n){return(t[n]|t[n+1]<<8|t[n+2]<<16|t[n+3]<<24)>>>0},lt=function(t,n){return ft(t,n)+4294967296*ft(t,n+4)},ct=function(t,n,r){for(;r;++n)t[n]=r,r>>>=8},pt=function(t,n){var r=n.filename;if(t[0]=31,t[1]=139,t[2]=8,t[8]=n.level<2?4:9==n.level?2:0,t[9]=3,0!=n.mtime&&ct(t,4,Math.floor(new Date(n.mtime||Date.now())/1e3)),r){t[3]=8;for(var e=0;e<=r.length;++e)t[e+10]=r.charCodeAt(e)}},vt=function(t){31==t[0]&&139==t[1]&&8==t[2]||I(6,"invalid gzip data");var n=t[3],r=10;4&n&&(r+=2+(t[10]|t[11]<<8));for(var e=(n>>3&1)+(n>>4&1);e>0;e-=!t[r++]);return r+(2&n)},dt=function(t){var n=t.length;return(t[n-4]|t[n-3]<<8|t[n-2]<<16|t[n-1]<<24)>>>0},gt=function(t){return 10+(t.filename?t.filename.length+1:0)},yt=function(t,n){var r=n.level,e=0==r?0:r<6?1:9==r?3:2;if(t[0]=120,t[1]=e<<6|(n.dictionary&&32),t[1]|=31-(t[0]<<8|t[1])%31,n.dictionary){var i=J();i.p(n.dictionary),ct(t,2,i.d())}},mt=function(t,n){return(8!=(15&t[0])||t[0]>>4>7||(t[0]<<8|t[1])%31)&&I(6,"invalid zlib data"),(t[1]>>5&1)==+!n&&I(6,"invalid zlib data: "+(32&t[1]?"need":"unexpected")+" dictionary"),2+(t[1]>>3&4)};function bt(t,n){return"function"==typeof t&&(n=t,t={}),this.ondata=n,t}var wt=function(){function t(t,r){if("function"==typeof t&&(r=t,t={}),this.ondata=r,this.o=t||{},this.s={l:0,i:32768,w:32768,z:32768},this.b=new n(98304),this.o.dictionary){var e=this.o.dictionary.subarray(-32768);this.b.set(e,32768-e.length),this.s.i=32768-e.length}}return t.prototype.p=function(t,n){this.ondata(K(t,this.o,0,0,this.s),n)},t.prototype.push=function(t,r){this.ondata||I(5),this.s.l&&I(4);var e=t.length+this.s.z;if(e>this.b.length){if(e>2*this.b.length-32768){var i=new n(-32768&e);i.set(this.b.subarray(0,this.s.z)),this.b=i}var o=this.b.length-this.s.z;this.b.set(t.subarray(0,o),this.s.z),this.s.z=this.b.length,this.p(this.b,!1),this.b.set(this.b.subarray(-32768)),this.b.set(t.subarray(o),32768),this.s.z=t.length-o+32768,this.s.i=32766,this.s.w=32768}else this.b.set(t,this.s.z),this.s.z+=t.length;this.s.l=1&r,(this.s.z>this.s.w+8191||r)&&(this.p(this.b,r||!1),this.s.w=this.s.i,this.s.i-=2)},t.prototype.flush=function(){this.ondata||I(5),this.s.l&&I(4),this.p(this.b,!1),this.s.w=this.s.i,this.s.i-=2},t}();_e.Deflate=wt;var xt=function(){return function(t,n){ut([_,function(){return[at,wt]}],this,bt.call(this,t,n),(function(t){var n=new wt(t.data);onmessage=at(n)}),6,1)}}();function zt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),st(t,n,[_],(function(t){return it(kt(t.data[0],t.data[1]))}),0,r)}function kt(t,n){return K(t,n||{},0,0)}_e.AsyncDeflate=xt,_e.deflate=zt,_e.deflateSync=kt;var Mt=function(){function t(t,r){"function"==typeof t&&(r=t,t={}),this.ondata=r;var e=t&&t.dictionary&&t.dictionary.subarray(-32768);this.s={i:0,b:e?e.length:0},this.o=new n(32768),this.p=new n(0),e&&this.o.set(e)}return t.prototype.e=function(t){if(this.ondata||I(5),this.d&&I(4),this.p.length){if(t.length){var r=new n(this.p.length+t.length);r.set(this.p),r.set(t,this.p.length),this.p=r}}else this.p=t},t.prototype.c=function(t){this.s.i=+(this.d=t||!1);var n=this.s.b,r=U(this.p,this.s,this.o);this.ondata(D(r,n,this.s.b),this.d),this.o=D(r,this.s.b-32768),this.s.b=this.o.length,this.p=D(this.p,this.s.p/8|0),this.s.p&=7},t.prototype.push=function(t,n){this.e(t),this.c(n)},t}();_e.Inflate=Mt;var St=function(){return function(t,n){ut([$,function(){return[at,Mt]}],this,bt.call(this,t,n),(function(t){var n=new Mt(t.data);onmessage=at(n)}),7,0)}}();function At(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),st(t,n,[$],(function(t){return it(Tt(t.data[0],ot(t.data[1])))}),1,r)}function Tt(t,n){return U(t,{i:2},n&&n.out,n&&n.dictionary)}_e.AsyncInflate=St,_e.inflate=At,_e.inflateSync=Tt;var Dt=function(){function t(t,n){this.c=Y(),this.l=0,this.v=1,wt.call(this,t,n)}return t.prototype.push=function(t,n){this.c.p(t),this.l+=t.length,wt.prototype.push.call(this,t,n)},t.prototype.p=function(t,n){var r=K(t,this.o,this.v&&gt(this.o),n&&8,this.s);this.v&&(pt(r,this.o),this.v=0),n&&(ct(r,r.length-8,this.c.d()),ct(r,r.length-4,this.l)),this.ondata(r,n)},t.prototype.flush=function(){wt.prototype.flush.call(this)},t}();_e.Gzip=Dt,_e.Compress=Dt;var Ct=function(){return function(t,n){ut([_,tt,function(){return[at,wt,Dt]}],this,bt.call(this,t,n),(function(t){var n=new Dt(t.data);onmessage=at(n)}),8,1)}}();function It(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),st(t,n,[_,tt,function(){return[Ut]}],(function(t){return it(Ut(t.data[0],t.data[1]))}),2,r)}function Ut(t,n){n||(n={});var r=Y(),e=t.length;r.p(t);var i=K(t,n,gt(n),8),o=i.length;return pt(i,n),ct(i,o-8,r.d()),ct(i,o-4,e),i}_e.AsyncGzip=Ct,_e.AsyncCompress=Ct,_e.gzip=It,_e.compress=It,_e.gzipSync=Ut,_e.compressSync=Ut;var Ft=function(){function t(t,n){this.v=1,this.r=0,Mt.call(this,t,n)}return t.prototype.push=function(t,r){if(Mt.prototype.e.call(this,t),this.r+=t.length,this.v){var e=this.p.subarray(this.v-1),i=e.length>3?vt(e):4;if(i>e.length){if(!r)return}else this.v>1&&this.onmember&&this.onmember(this.r-e.length);this.p=e.subarray(i),this.v=0}Mt.prototype.c.call(this,r),!this.s.f||this.s.l||r||(this.v=T(this.s.p)+9,this.s={i:0},this.o=new n(0),this.push(new n(0),r))},t}();_e.Gunzip=Ft;var Et=function(){return function(t,n){var r=this;ut([$,nt,function(){return[at,Mt,Ft]}],this,bt.call(this,t,n),(function(t){var n=new Ft(t.data);n.onmember=function(t){return postMessage(t)},onmessage=at(n)}),9,0,(function(t){return r.onmember&&r.onmember(t)}))}}();function Zt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),st(t,n,[$,nt,function(){return[qt]}],(function(t){return it(qt(t.data[0],t.data[1]))}),3,r)}function qt(t,r){var e=vt(t);return e+8>t.length&&I(6,"invalid gzip data"),U(t.subarray(e,-8),{i:2},r&&r.out||new n(dt(t)),r&&r.dictionary)}_e.AsyncGunzip=Et,_e.gunzip=Zt,_e.gunzipSync=qt;var Ot=function(){function t(t,n){this.c=J(),this.v=1,wt.call(this,t,n)}return t.prototype.push=function(t,n){this.c.p(t),wt.prototype.push.call(this,t,n)},t.prototype.p=function(t,n){var r=K(t,this.o,this.v&&(this.o.dictionary?6:2),n&&4,this.s);this.v&&(yt(r,this.o),this.v=0),n&&ct(r,r.length-4,this.c.d()),this.ondata(r,n)},t.prototype.flush=function(){wt.prototype.flush.call(this)},t}();_e.Zlib=Ot;var Gt=function(){return function(t,n){ut([_,rt,function(){return[at,wt,Ot]}],this,bt.call(this,t,n),(function(t){var n=new Ot(t.data);onmessage=at(n)}),10,1)}}();function Lt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),st(t,n,[_,rt,function(){return[Ht]}],(function(t){return it(Ht(t.data[0],t.data[1]))}),4,r)}function Ht(t,n){n||(n={});var r=J();r.p(t);var e=K(t,n,n.dictionary?6:2,4);return yt(e,n),ct(e,e.length-4,r.d()),e}_e.AsyncZlib=Gt,_e.zlib=Lt,_e.zlibSync=Ht;var jt=function(){function t(t,n){Mt.call(this,t,n),this.v=t&&t.dictionary?2:1}return t.prototype.push=function(t,n){if(Mt.prototype.e.call(this,t),this.v){if(this.p.length<6&&!n)return;this.p=this.p.subarray(mt(this.p,this.v-1)),this.v=0}n&&(this.p.length<4&&I(6,"invalid zlib data"),this.p=this.p.subarray(0,-4)),Mt.prototype.c.call(this,n)},t}();_e.Unzlib=jt;var Nt=function(){return function(t,n){ut([$,et,function(){return[at,Mt,jt]}],this,bt.call(this,t,n),(function(t){var n=new jt(t.data);onmessage=at(n)}),11,0)}}();function Pt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),st(t,n,[$,et,function(){return[Bt]}],(function(t){return it(Bt(t.data[0],ot(t.data[1])))}),5,r)}function Bt(t,n){return U(t.subarray(mt(t,n&&n.dictionary),-4),{i:2},n&&n.out,n&&n.dictionary)}_e.AsyncUnzlib=Nt,_e.unzlib=Pt,_e.unzlibSync=Bt;var Yt=function(){function t(t,n){this.o=bt.call(this,t,n)||{},this.G=Ft,this.I=Mt,this.Z=jt}return t.prototype.i=function(){var t=this;this.s.ondata=function(n,r){t.ondata(n,r)}},t.prototype.push=function(t,r){if(this.ondata||I(5),this.s)this.s.push(t,r);else{if(this.p&&this.p.length){var e=new n(this.p.length+t.length);e.set(this.p),e.set(t,this.p.length)}else this.p=t;this.p.length>2&&(this.s=31==this.p[0]&&139==this.p[1]&&8==this.p[2]?new this.G(this.o):8!=(15&this.p[0])||this.p[0]>>4>7||(this.p[0]<<8|this.p[1])%31?new this.I(this.o):new this.Z(this.o),this.i(),this.s.push(this.p,r),this.p=null)}},t}();_e.Decompress=Yt;var Jt=function(){function t(t,n){Yt.call(this,t,n),this.queuedSize=0,this.G=Et,this.I=St,this.Z=Nt}return t.prototype.i=function(){var t=this;this.s.ondata=function(n,r,e){t.ondata(n,r,e)},this.s.ondrain=function(n){t.queuedSize-=n,t.ondrain&&t.ondrain(n)}},t.prototype.push=function(t,n){this.queuedSize+=t.length,Yt.prototype.push.call(this,t,n)},t}();function Kt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),31==t[0]&&139==t[1]&&8==t[2]?Zt(t,n,r):8!=(15&t[0])||t[0]>>4>7||(t[0]<<8|t[1])%31?At(t,n,r):Pt(t,n,r)}function Qt(t,n){return 31==t[0]&&139==t[1]&&8==t[2]?qt(t,n):8!=(15&t[0])||t[0]>>4>7||(t[0]<<8|t[1])%31?Tt(t,n):Bt(t,n)}_e.AsyncDecompress=Jt,_e.decompress=Kt,_e.decompressSync=Qt;var Rt=function(t,r,e,i){for(var o in t){var s=t[o],a=r+o,u=i;Array.isArray(s)&&(u=Q(i,s[1]),s=s[0]),s instanceof n?e[a]=[s,u]:(e[a+="/"]=[new n(0),u],Rt(s,a,e,i))}},Vt="undefined"!=typeof TextEncoder&&new TextEncoder,Wt="undefined"!=typeof TextDecoder&&new TextDecoder,Xt=0;try{Wt.decode(N,{stream:!0}),Xt=1}catch(t){}var $t=function(t){for(var n="",r=0;;){var e=t[r++],i=(e>127)+(e>223)+(e>239);if(r+i>t.length)return{s:n,r:D(t,r-1)};i?3==i?(e=((15&e)<<18|(63&t[r++])<<12|(63&t[r++])<<6|63&t[r++])-65536,n+=String.fromCharCode(55296|e>>10,56320|1023&e)):n+=String.fromCharCode(1&i?(31&e)<<6|63&t[r++]:(15&e)<<12|(63&t[r++])<<6|63&t[r++]):n+=String.fromCharCode(e)}},_t=function(){function t(t){this.ondata=t,Xt?this.t=new TextDecoder:this.p=N}return t.prototype.push=function(t,r){if(this.ondata||I(5),r=!!r,this.t)return this.ondata(this.t.decode(t,{stream:!0}),r),void(r&&(this.t.decode().length&&I(8),this.t=null));this.p||I(4);var e=new n(this.p.length+t.length);e.set(this.p),e.set(t,this.p.length);var i=$t(e),o=i.s,s=i.r;r?(s.length&&I(8),this.p=null):this.p=s,this.ondata(o,r)},t}();_e.DecodeUTF8=_t;var tn=function(){function t(t){this.ondata=t}return t.prototype.push=function(t,n){this.ondata||I(5),this.d&&I(4),this.ondata(nn(t),this.d=n||!1)},t}();function nn(t,r){if(r){for(var e=new n(t.length),i=0;i<t.length;++i)e[i]=t.charCodeAt(i);return e}if(Vt)return Vt.encode(t);var o=t.length,s=new n(t.length+(t.length>>1)),a=0,u=function(t){s[a++]=t};for(i=0;i<o;++i){if(a+5>s.length){var h=new n(a+8+(o-i<<1));h.set(s),s=h}var f=t.charCodeAt(i);f<128||r?u(f):f<2048?(u(192|f>>6),u(128|63&f)):f>55295&&f<57344?(u(240|(f=65536+(1047552&f)|1023&t.charCodeAt(++i))>>18),u(128|f>>12&63),u(128|f>>6&63),u(128|63&f)):(u(224|f>>12),u(128|f>>6&63),u(128|63&f))}return D(s,0,a)}function rn(t,n){if(n){for(var r="",e=0;e<t.length;e+=16384)r+=String.fromCharCode.apply(null,t.subarray(e,e+16384));return r}if(Wt)return Wt.decode(t);var i=$t(t),o=i.s;return(r=i.r).length&&I(8),o}_e.EncodeUTF8=tn,_e.strToU8=nn,_e.strFromU8=rn;var en=function(t){return 1==t?3:t<6?2:9==t?1:0},on=function(t,n){return n+30+ht(t,n+26)+ht(t,n+28)},sn=function(t,n,r){var e=ht(t,n+28),i=rn(t.subarray(n+46,n+46+e),!(2048&ht(t,n+8))),o=n+46+e,s=ft(t,n+20),a=r&&4294967295==s?an(t,o):[s,ft(t,n+24),ft(t,n+42)],u=a[0],h=a[1],f=a[2];return[ht(t,n+10),u,h,i,o+ht(t,n+30)+ht(t,n+32),f]},an=function(t,n){for(;1!=ht(t,n);n+=4+ht(t,n+2));return[lt(t,n+12),lt(t,n+4),lt(t,n+20)]},un=function(t){var n=0;if(t)for(var r in t){var e=t[r].length;e>65535&&I(9),n+=e+4}return n},hn=function(t,n,r,e,i,o,s,a){var u=e.length,h=r.extra,f=a&&a.length,l=un(h);ct(t,n,null!=s?33639248:67324752),n+=4,null!=s&&(t[n++]=20,t[n++]=r.os),t[n]=20,n+=2,t[n++]=r.flag<<1|(o<0&&8),t[n++]=i&&8,t[n++]=255&r.compression,t[n++]=r.compression>>8;var c=new Date(null==r.mtime?Date.now():r.mtime),p=c.getFullYear()-1980;if((p<0||p>119)&&I(10),ct(t,n,p<<25|c.getMonth()+1<<21|c.getDate()<<16|c.getHours()<<11|c.getMinutes()<<5|c.getSeconds()>>1),n+=4,-1!=o&&(ct(t,n,r.crc),ct(t,n+4,o<0?-o-2:o),ct(t,n+8,r.size)),ct(t,n+12,u),ct(t,n+14,l),n+=16,null!=s&&(ct(t,n,f),ct(t,n+6,r.attrs),ct(t,n+10,s),n+=14),t.set(e,n),n+=u,l)for(var v in h){var d=h[v],g=d.length;ct(t,n,+v),ct(t,n+2,g),t.set(d,n+4),n+=4+g}return f&&(t.set(a,n),n+=f),n},fn=function(t,n,r,e,i){ct(t,n,101010256),ct(t,n+8,r),ct(t,n+10,r),ct(t,n+12,e),ct(t,n+16,i)},ln=function(){function t(t){this.filename=t,this.c=Y(),this.size=0,this.compression=0}return t.prototype.process=function(t,n){this.ondata(null,t,n)},t.prototype.push=function(t,n){this.ondata||I(5),this.c.p(t),this.size+=t.length,n&&(this.crc=this.c.d()),this.process(t,n||!1)},t}();_e.ZipPassThrough=ln;var cn=function(){function t(t,n){var r=this;n||(n={}),ln.call(this,t),this.d=new wt(n,(function(t,n){r.ondata(null,t,n)})),this.compression=8,this.flag=en(n.level)}return t.prototype.process=function(t,n){try{this.d.push(t,n)}catch(t){this.ondata(t,null,n)}},t.prototype.push=function(t,n){ln.prototype.push.call(this,t,n)},t}();_e.ZipDeflate=cn;var pn=function(){function t(t,n){var r=this;n||(n={}),ln.call(this,t),this.d=new xt(n,(function(t,n,e){r.ondata(t,n,e)})),this.compression=8,this.flag=en(n.level),this.terminate=this.d.terminate}return t.prototype.process=function(t,n){this.d.push(t,n)},t.prototype.push=function(t,n){ln.prototype.push.call(this,t,n)},t}();_e.AsyncZipDeflate=pn;var vn=function(){function t(t){this.ondata=t,this.u=[],this.d=1}return t.prototype.add=function(t){var r=this;if(this.ondata||I(5),2&this.d)this.ondata(I(4+8*(1&this.d),0,1),null,!1);else{var e=nn(t.filename),i=e.length,o=t.comment,s=o&&nn(o),a=i!=t.filename.length||s&&o.length!=s.length,u=i+un(t.extra)+30;i>65535&&this.ondata(I(11,0,1),null,!1);var h=new n(u);hn(h,0,t,e,a,-1);var f=[h],l=function(){for(var t=0,n=f;t<n.length;t++)r.ondata(null,n[t],!1);f=[]},c=this.d;this.d=0;var p=this.u.length,v=Q(t,{f:e,u:a,o:s,t:function(){t.terminate&&t.terminate()},r:function(){if(l(),c){var t=r.u[p+1];t?t.r():r.d=1}c=1}}),d=0;t.ondata=function(e,i,o){if(e)r.ondata(e,i,o),r.terminate();else if(d+=i.length,f.push(i),o){var s=new n(16);ct(s,0,134695760),ct(s,4,t.crc),ct(s,8,d),ct(s,12,t.size),f.push(s),v.c=d,v.b=u+d+16,v.crc=t.crc,v.size=t.size,c&&v.r(),c=1}else c&&l()},this.u.push(v)}},t.prototype.end=function(){var t=this;2&this.d?this.ondata(I(4+8*(1&this.d),0,1),null,!0):(this.d?this.e():this.u.push({r:function(){1&t.d&&(t.u.splice(-1,1),t.e())},t:function(){}}),this.d=3)},t.prototype.e=function(){for(var t=0,r=0,e=0,i=0,o=this.u;i<o.length;i++)e+=46+(h=o[i]).f.length+un(h.extra)+(h.o?h.o.length:0);for(var s=new n(e+22),a=0,u=this.u;a<u.length;a++){var h;hn(s,t,h=u[a],h.f,h.u,-h.c-2,r,h.o),t+=46+h.f.length+un(h.extra)+(h.o?h.o.length:0),r+=h.b}fn(s,t,this.u.length,e,r),this.ondata(null,s,!0),this.d=2},t.prototype.terminate=function(){for(var t=0,n=this.u;t<n.length;t++)n[t].t();this.d=2},t}();function dn(t,r,e){e||(e=r,r={}),"function"!=typeof e&&I(7);var i={};Rt(t,"",i,r);var o=Object.keys(i),s=o.length,a=0,u=0,h=s,f=Array(s),l=[],c=function(){for(var t=0;t<l.length;++t)l[t]()},p=function(t,n){xn((function(){e(t,n)}))};xn((function(){p=e}));var v=function(){var t=new n(u+22),r=a,e=u-a;u=0;for(var i=0;i<h;++i){var o=f[i];try{var s=o.c.length;hn(t,u,o,o.f,o.u,s);var l=30+o.f.length+un(o.extra),c=u+l;t.set(o.c,c),hn(t,a,o,o.f,o.u,s,u,o.m),a+=16+l+(o.m?o.m.length:0),u=c+s}catch(t){return p(t,null)}}fn(t,a,f.length,e,r),p(null,t)};s||v();for(var d=function(t){var n=o[t],r=i[n],e=r[0],h=r[1],d=Y(),g=e.length;d.p(e);var y=nn(n),m=y.length,b=h.comment,w=b&&nn(b),x=w&&w.length,z=un(h.extra),k=0==h.level?0:8,M=function(r,e){if(r)c(),p(r,null);else{var i=e.length;f[t]=Q(h,{size:g,crc:d.d(),c:e,f:y,m:w,u:m!=n.length||w&&b.length!=x,compression:k}),a+=30+m+z+i,u+=76+2*(m+z)+(x||0)+i,--s||v()}};if(m>65535&&M(I(11,0,1),null),k)if(g<16e4)try{M(null,kt(e,h))}catch(t){M(t,null)}else l.push(zt(e,h,M));else M(null,e)},g=0;g<h;++g)d(g);return c}function gn(t,r){r||(r={});var e={},i=[];Rt(t,"",e,r);var o=0,s=0;for(var a in e){var u=e[a],h=u[0],f=u[1],l=0==f.level?0:8,c=(M=nn(a)).length,p=f.comment,v=p&&nn(p),d=v&&v.length,g=un(f.extra);c>65535&&I(11);var y=l?kt(h,f):h,m=y.length,b=Y();b.p(h),i.push(Q(f,{size:h.length,crc:b.d(),c:y,f:M,m:v,u:c!=a.length||v&&p.length!=d,o:o,compression:l})),o+=30+c+g+m,s+=76+2*(c+g)+(d||0)+m}for(var w=new n(s+22),x=o,z=s-o,k=0;k<i.length;++k){var M;hn(w,(M=i[k]).o,M,M.f,M.u,M.c.length);var S=30+M.f.length+un(M.extra);w.set(M.c,M.o+S),hn(w,o,M,M.f,M.u,M.c.length,M.o,M.m),o+=16+S+(M.m?M.m.length:0)}return fn(w,o,i.length,z,x),w}_e.Zip=vn,_e.zip=dn,_e.zipSync=gn;var yn=function(){function t(){}return t.prototype.push=function(t,n){this.ondata(null,t,n)},t.compression=0,t}();_e.UnzipPassThrough=yn;var mn=function(){function t(){var t=this;this.i=new Mt((function(n,r){t.ondata(null,n,r)}))}return t.prototype.push=function(t,n){try{this.i.push(t,n)}catch(t){this.ondata(t,null,n)}},t.compression=8,t}();_e.UnzipInflate=mn;var bn=function(){function t(t,n){var r=this;n<32e4?this.i=new Mt((function(t,n){r.ondata(null,t,n)})):(this.i=new St((function(t,n,e){r.ondata(t,n,e)})),this.terminate=this.i.terminate)}return t.prototype.push=function(t,n){this.i.terminate&&(t=D(t,0)),this.i.push(t,n)},t.compression=8,t}();_e.AsyncUnzipInflate=bn;var wn=function(){function t(t){this.onfile=t,this.k=[],this.o={0:yn},this.p=N}return t.prototype.push=function(t,r){var e=this;if(this.onfile||I(5),this.p||I(4),this.c>0){var i=Math.min(this.c,t.length),o=t.subarray(0,i);if(this.c-=i,this.d?this.d.push(o,!this.c):this.k[0].push(o),(t=t.subarray(i)).length)return this.push(t,r)}else{var s=0,a=0,u=void 0,h=void 0;this.p.length?t.length?((h=new n(this.p.length+t.length)).set(this.p),h.set(t,this.p.length)):h=this.p:h=t;for(var f=h.length,l=this.c,c=l&&this.d,p=function(){var t,n=ft(h,a);if(67324752==n){s=1,u=a,v.d=null,v.c=0;var r=ht(h,a+6),i=ht(h,a+8),o=2048&r,c=8&r,p=ht(h,a+26),d=ht(h,a+28);if(f>a+30+p+d){var g=[];v.k.unshift(g),s=2;var y,m=ft(h,a+18),b=ft(h,a+22),w=rn(h.subarray(a+30,a+=30+p),!o);4294967295==m?(t=c?[-2]:an(h,a),m=t[0],b=t[1]):c&&(m=-1),a+=d,v.c=m;var x={name:w,compression:i,start:function(){if(x.ondata||I(5),m){var t=e.o[i];t||x.ondata(I(14,"unknown compression type "+i,1),null,!1),(y=m<0?new t(w):new t(w,m,b)).ondata=function(t,n,r){x.ondata(t,n,r)};for(var n=0,r=g;n<r.length;n++)y.push(r[n],!1);e.k[0]==g&&e.c?e.d=y:y.push(N,!0)}else x.ondata(null,N,!0)},terminate:function(){y&&y.terminate&&y.terminate()}};m>=0&&(x.size=m,x.originalSize=b),v.onfile(x)}return"break"}if(l){if(134695760==n)return u=a+=12+(-2==l&&8),s=3,v.c=0,"break";if(33639248==n)return u=a-=4,s=3,v.c=0,"break"}},v=this;a<f-4&&"break"!==p();++a);if(this.p=N,l<0){var d=h.subarray(0,s?u-12-(-2==l&&8)-(134695760==ft(h,u-16)&&4):a);c?c.push(d,!!s):this.k[+(2==s)].push(d)}if(2&s)return this.push(h.subarray(a),r);this.p=h.subarray(a)}r&&(this.c&&I(13),this.p=null)},t.prototype.register=function(t){this.o[t.compression]=t},t}();_e.Unzip=wn;var xn="function"==typeof queueMicrotask?queueMicrotask:"function"==typeof setTimeout?setTimeout:function(t){t()};function zn(t,r,e){e||(e=r,r={}),"function"!=typeof e&&I(7);var i=[],o=function(){for(var t=0;t<i.length;++t)i[t]()},s={},a=function(t,n){xn((function(){e(t,n)}))};xn((function(){a=e}));for(var u=t.length-22;101010256!=ft(t,u);--u)if(!u||t.length-u>65558)return a(I(13,0,1),null),o;var h=ht(t,u+8);if(h){var f=h,l=ft(t,u+16),c=4294967295==l||65535==f;if(c){var p=ft(t,u-12);(c=101075792==ft(t,p))&&(f=h=ft(t,p+32),l=ft(t,p+48))}for(var v=r&&r.filter,d=function(r){var e=sn(t,l,c),u=e[0],f=e[1],p=e[2],d=e[3],g=e[4],y=on(t,e[5]);l=g;var m=function(t,n){t?(o(),a(t,null)):(n&&(s[d]=n),--h||a(null,s))};if(!v||v({name:d,size:f,originalSize:p,compression:u}))if(u)if(8==u){var b=t.subarray(y,y+f);if(p<524288||f>.8*p)try{m(null,Tt(b,{out:new n(p)}))}catch(t){m(t,null)}else i.push(At(b,{size:p},m))}else m(I(14,"unknown compression type "+u,1),null);else m(null,D(t,y,y+f));else m(null,null)},g=0;g<f;++g)d()}else a(null,{});return o}function kn(t,r){for(var e={},i=t.length-22;101010256!=ft(t,i);--i)(!i||t.length-i>65558)&&I(13);var o=ht(t,i+8);if(!o)return{};var s=ft(t,i+16),a=4294967295==s||65535==o;if(a){var u=ft(t,i-12);(a=101075792==ft(t,u))&&(o=ft(t,u+32),s=ft(t,u+48))}for(var h=r&&r.filter,f=0;f<o;++f){var l=sn(t,s,a),c=l[0],p=l[1],v=l[2],d=l[3],g=l[4],y=on(t,l[5]);s=g,h&&!h({name:d,size:p,originalSize:v,compression:c})||(c?8==c?e[d]=Tt(t.subarray(y,y+p),{out:new n(v)}):I(14,"unknown compression type "+c):e[d]=D(t,y,y+p))}return e}_e.unzip=zn,_e.unzipSync=kn;return _e});
+</script>
+<script>
+(function () {
+"use strict";
+
+/* ===================================================================== Knowledge base */
+
+var DOMAINS = [
+  { id: "comm", name: "Communication", q: "Understanding others and being understood.",
+    needs: [
+      ["c_recept", "Difficulty understanding spoken instructions"],
+      ["c_expr", "Difficulty expressing ideas or needs verbally"],
+      ["c_vocab", "Limited vocabulary or a language disorder"],
+      ["c_aac", "Uses AAC, signs or visuals to communicate"],
+      ["c_hearing", "Hearing impairment"],
+      ["c_quiet", "Reluctant or unable to speak in front of others"],
+      ["c_eald", "Also learning English (EAL/D)"]
+    ] },
+  { id: "mob", name: "Mobility", q: "Moving around, handling equipment, seeing and accessing spaces.",
+    needs: [
+      ["m_fine", "Fine motor difficulty (handwriting, cutting, small equipment)"],
+      ["m_gross", "Gross motor difficulty, or uses a wheelchair or walking aid"],
+      ["m_vision", "Vision impairment"],
+      ["m_fatigue", "Tires quickly and needs rest breaks"],
+      ["m_access", "Needs physical access planned (rooms, benches, venues)"]
+    ] },
+  { id: "self", name: "Self-care", q: "Health, personal care, safety and sensory needs.",
+    needs: [
+      ["s_medical", "Medical condition (e.g. diabetes, epilepsy, asthma, anaphylaxis)"],
+      ["s_toilet", "Needs toileting support or access"],
+      ["s_eat", "Needs support with eating or drinking"],
+      ["s_sensory", "Sensory sensitivities (noise, light, touch, crowds)"],
+      ["s_safety", "Limited safety awareness"]
+    ] },
+  { id: "learn", name: "Learning and applying knowledge", q: "Reading, writing, numeracy, memory, attention and thinking.",
+    needs: [
+      ["l_read", "Reading or decoding below year level (e.g. dyslexia)"],
+      ["l_write", "Difficulty with written expression or spelling"],
+      ["l_maths", "Difficulty with number and maths (e.g. dyscalculia)"],
+      ["l_memory", "Working memory difficulty"],
+      ["l_process", "Slower processing speed"],
+      ["l_attention", "Difficulty sustaining attention"],
+      ["l_abstract", "Needs concrete examples for abstract ideas"],
+      ["l_level", "Working at a different curriculum level (e.g. intellectual disability)"]
+    ] },
+  { id: "tasks", name: "General tasks and demands", q: "Starting, organising and finishing work, routines and coping with change.",
+    needs: [
+      ["g_start", "Difficulty getting started on tasks"],
+      ["g_steps", "Difficulty following multi-step tasks"],
+      ["g_organise", "Organisation and planning (executive function)"],
+      ["g_time", "Managing time and finishing tasks"],
+      ["g_change", "Difficulty with transitions and changes to routine"],
+      ["g_anxiety", "Anxiety about tasks, tests or new situations"],
+      ["g_stamina", "Low stamina for sustained work"]
+    ] },
+  { id: "inter", name: "Interpersonal interactions and relationships", q: "Working with peers and adults, social skills and regulating emotions.",
+    needs: [
+      ["i_group", "Difficulty working in groups"],
+      ["i_social", "Difficulty with social cues and turn-taking"],
+      ["i_regulate", "Difficulty regulating emotions or managing conflict"],
+      ["i_help", "Doesn't ask adults for help"],
+      ["i_isolated", "Few peer connections or often isolated"]
+    ] }
+];
+
+var PREFS = [
+  ["p_visual", "Visuals, diagrams and colour-coding"],
+  ["p_model", "Seeing a worked example first"],
+  ["p_hands", "Hands-on and concrete materials"],
+  ["p_talk", "Talking ideas through"],
+  ["p_move", "Movement and movement breaks"],
+  ["p_tech", "Technology (laptop, speech-to-text, apps)"],
+  ["p_chunk", "Short, chunked tasks"],
+  ["p_routine", "Predictable routine and a visual schedule"],
+  ["p_small", "Small group with an adult"],
+  ["p_partner", "Working with a trusted partner"],
+  ["p_quiet", "Working alone in a quiet space"],
+  ["p_choice", "Choice in how to show learning"]
+];
+
+var LEVELS = [
+  ["0", "No adjustment needed"],
+  ["1", "Some (supplementary)"],
+  ["2", "Significant (substantial)"],
+  ["3", "High (extensive)"]
+];
+
+/* Lesson activities found in lesson text. */
+var ACTS = [
+  { id: "instruction", label: "Teacher explanation", re: /\b(explicit(ly)? teach\w*|model(s|led|ling|ing)?\b|demonstrat\w*|explain\w*|introduc\w*|mini[- ]lesson|i do\b|direct instruction|teacher[- ]led|tuning in|recap|revis(e|ion|it))/ },
+  { id: "reading", label: "Reading", re: /\b(read(s|ing)?\b|novel|articles?\b|passages?\b|comprehension|picture books?|shared reading|guided reading|texts?\b)/ },
+  { id: "writing", label: "Writing", re: /\b(writ(e|es|ing|ten)\b|paragraphs?\b|essays?\b|draft(s|ing)?\b|journal|recount|narrative|persuasive|text response|exposition|sentences?\b|note[- ]?taking|take notes|annotat\w*|summar(y|ise|ize))/ },
+  { id: "maths", label: "Maths / calculations", re: /\b(calculat\w*|equations?\b|problem[- ]solving|fractions?\b|decimals?\b|graph(s|ing)?\b|data\b|measur\w*|multipl\w*|divi(de|sion)\b|algebra|geometry|percent\w*|place value|times tables?|numbers?\b|arithmetic)/ },
+  { id: "discussion", label: "Class discussion", re: /\b(discuss\w*|think[- ]pair[- ]share|brainstorm\w*|debat\w*|class conversation|share (their )?(ideas|thinking|answers)|questioning|circle time|turn and talk|whole[- ]class)/ },
+  { id: "group", label: "Group or pair work", re: /\b(groups?\b|group work|in pairs|pairs?\b|partners?\b|collaborat\w*|teams?\b|jigsaw|literature circles?)/ },
+  { id: "presentation", label: "Presenting", re: /\b(presentations?\b|present (to|their|it|findings)|oral\b|speech(es)?\b|perform\w*|show and tell|pitch\b|role[- ]play)/ },
+  { id: "practical", label: "Practical / hands-on", re: /\b(experiment\w*|practical\b|hands[- ]on|lab\b|laboratory|build\w*|construct\w*|cooking|prototype|stem challenge|equipment|manipulatives)/ },
+  { id: "video", label: "Video or audio", re: /\b(videos?\b|clips?\b|watch\w*|youtube|films?\b|documentary|clickview|podcast|listen to)/ },
+  { id: "research", label: "Research / inquiry", re: /\b(research\w*|inquiry|investigat\w*|find out|sources?\b)/ },
+  { id: "digital", label: "Computers / devices", re: /\b(laptops?\b|computers?\b|ipads?\b|devices?\b|online\b|google (docs|slides|classroom)|canva\b|coding|chromebooks?\b|typing\b|digital)/ },
+  { id: "art", label: "Drawing / making", re: /\b(draw\w*|paint\w*|sketch\w*|cut(ting)? out|glue\b|craft\w*|collage|poster\w*|colour(ing)? in)/ },
+  { id: "independent", label: "Independent work", re: /\b(independent(ly)?\b|individual(ly)?\b|worksheets?\b|booklets?\b|silent\b|on their own|workbooks?\b|you do\b)/ },
+  { id: "assessment", label: "Test or assessment", re: /\b(tests?\b|quiz\w*|assessments?\b|exam\w*|sacs?\b|summative|rubric|exit tickets?|pre[- ]test|post[- ]test|assessed\b)/ },
+  { id: "physical", label: "Physical activity", re: /\b(pe\b|phys(ical)? ed\w*|sports?\b|oval\b|gym\b|court\b|running\b|warm[- ]up|fitness|ball games?|relay)/ },
+  { id: "excursion", label: "Excursion / outside", re: /\b(excursion|incursion|field ?trip|outdoors?\b|outside\b|visit to|walk to)/ },
+  { id: "homework", label: "Homework", re: /\b(homework|home learning|take[- ]home)/ }
+];
+var ACT_BY_ID = {}; ACTS.forEach(function (a) { ACT_BY_ID[a.id] = a; });
+
+/*
+  Adjustment rules.
+  d: DIP domain id ("pref" = learning preference, "support" = adult support)
+  n: needs (any match) - for "pref" rules these are preference ids
+  a: lesson activities (any match). Leave out for rules that fit any lesson.
+  lv: lowest level of need in that domain for the rule to be used (default 1)
+  every: an "every lesson" adjustment - goes in the student profile table instead of repeating
+  t: the adjustment. {n} = student's first name, {i} = an interest, {act} = matched activity
+*/
+var RULES = [
+  // Communication
+  { d: "comm", n: ["c_recept"], t: "Give instructions one step at a time and ask {n} to tell you the first step back in their own words." },
+  { d: "comm", n: ["c_recept"], t: "Pair spoken instructions with a written or picture task card on {n}'s desk." },
+  { d: "comm", n: ["c_recept", "c_vocab"], a: ["instruction", "video"], t: "Give {n} the key points of the explanation as a printed summary or visual so they don't rely on listening alone." },
+  { d: "comm", n: ["c_recept", "c_expr", "c_vocab", "c_quiet"], a: ["discussion"], t: "Share the discussion question with {n} before the lesson so they have time to prepare an answer." },
+  { d: "comm", n: ["c_expr", "c_quiet"], a: ["discussion", "group"], t: "Let {n} share ideas through sentence starters, a written note, a mini whiteboard or a partner speaking for them." },
+  { d: "comm", n: ["c_expr", "c_quiet", "c_eald"], a: ["presentation"], t: "Offer {n} another way to present: pre-recorded, to the teacher only, to a small group, or alongside a partner." },
+  { d: "comm", n: ["c_vocab", "c_eald"], t: "Pre-teach 3 to 5 key words for this lesson with a picture and a student-friendly definition." },
+  { d: "comm", n: ["c_vocab", "c_eald"], a: ["reading", "research"], t: "Provide a word bank or glossary for the text, with key words highlighted." },
+  { d: "comm", n: ["c_vocab", "c_eald", "c_expr"], a: ["writing"], t: "Give {n} a word bank and sentence starters for the writing task." },
+  { d: "comm", n: ["c_aac"], every: true, t: "Make sure {n}'s AAC device or communication board is with them, charged and ready." },
+  { d: "comm", n: ["c_aac"], t: "Add this lesson's key vocabulary to {n}'s AAC device or communication board before the lesson." },
+  { d: "comm", n: ["c_aac"], a: ["discussion", "group", "presentation"], t: "Plan how {n} will contribute using AAC (e.g. pre-stored answers) and give extra wait time." },
+  { d: "comm", n: ["c_hearing"], every: true, t: "Seat {n} close to the teacher with a clear view of faces, and use the FM or soundfield system." },
+  { d: "comm", n: ["c_hearing"], a: ["video"], t: "Turn on captions for videos and audio, or give {n} a transcript." },
+  { d: "comm", n: ["c_hearing"], a: ["discussion", "group"], t: "Repeat other students' answers during discussion and keep background noise low." },
+  { d: "comm", n: ["c_quiet"], every: true, t: "Never require {n} to speak in front of the class; accept non-verbal answers (thumbs, cards, whiteboard)." },
+  { d: "comm", n: ["c_eald"], t: "Use gestures, visuals and modelling with spoken language; allow {n} to plan ideas in their first language." },
+  { d: "comm", n: [], t: "Check {n} has understood the task before they start (ask them to show or tell you the first step)." },
+
+  // Mobility
+  { d: "mob", n: ["m_fine"], a: ["writing", "assessment", "research"], t: "Reduce handwriting: allow a laptop, speech-to-text or a scribe, and accept dot points." },
+  { d: "mob", n: ["m_fine"], a: ["art", "practical"], t: "Provide adapted equipment (e.g. spring-loaded scissors, pencil grips, pre-cut materials) and extra time for hands-on tasks." },
+  { d: "mob", n: ["m_fine"], a: ["maths"], t: "Use larger squared paper, or let {n} answer on a printed sheet or device instead of copying questions." },
+  { d: "mob", n: ["m_fine", "m_vision"], every: true, t: "Give {n} a printed or digital copy of notes and slides instead of copying from the board." },
+  { d: "mob", n: ["m_gross", "m_access"], every: true, t: "Keep clear pathways and an accessible workspace for {n} in every room used." },
+  { d: "mob", n: ["m_gross", "m_access"], a: ["physical"], t: "Modify the physical activity (role, equipment, rules or distance) so {n} can take part fully." },
+  { d: "mob", n: ["m_gross", "m_access"], a: ["excursion"], t: "Check access at the venue and transport before the excursion, and plan support for {n}." },
+  { d: "mob", n: ["m_gross", "m_access"], a: ["practical"], t: "Set up an accessible practical station at the right height with equipment within reach." },
+  { d: "mob", n: ["m_gross", "m_access"], a: ["group"], t: "Arrange groups so {n} doesn't have to move far, and bring materials to them." },
+  { d: "mob", n: ["m_vision"], t: "Provide enlarged print (18 point or more) or a digital copy {n} can zoom, and seat them close to the board." },
+  { d: "mob", n: ["m_vision"], a: ["video", "instruction"], t: "Describe key visual content aloud and give {n} their own copy of slides or diagrams." },
+  { d: "mob", n: ["m_vision"], a: ["practical", "physical"], t: "Use high-contrast equipment and check the space is clear of trip hazards." },
+  { d: "mob", n: ["m_fatigue"], t: "Plan short rest breaks and agree with {n} which parts of the lesson are essential." },
+  { d: "mob", n: ["m_fatigue"], a: ["physical", "excursion"], t: "Give {n} rest stops and a lower-intensity option during the physical activity." },
+  { d: "mob", n: [], t: "Check the room and materials are set up so {n} can move and work comfortably." },
+
+  // Self-care
+  { d: "self", n: ["s_medical"], every: true, t: "Follow {n}'s health or medical management plan, and make sure relief staff know about it." },
+  { d: "self", n: ["s_medical"], a: ["physical", "excursion"], t: "Bring {n}'s medication and action plan, and brief all staff before the activity." },
+  { d: "self", n: ["s_medical", "s_eat"], a: ["practical"], t: "Check all materials and food against {n}'s health and allergy plan before the practical." },
+  { d: "self", n: ["s_toilet"], every: true, t: "Allow discreet toilet access with an agreed signal or pass, without asking in front of peers." },
+  { d: "self", n: ["s_toilet"], a: ["excursion", "physical"], t: "Plan accessible toilet locations and support for {n} during the activity." },
+  { d: "self", n: ["s_eat"], every: true, t: "Plan support and supervision for {n} during eating and drinking." },
+  { d: "self", n: ["s_sensory"], t: "Offer noise-reducing headphones and a low-sensory place to work." },
+  { d: "self", n: ["s_sensory"], a: ["group", "physical", "practical", "discussion"], t: "Warn {n} before noisy or busy parts of the lesson, and offer a quieter role or space." },
+  { d: "self", n: ["s_sensory"], a: ["excursion"], t: "Prepare {n} for the sights, sounds and crowds of the excursion, and plan a quiet spot." },
+  { d: "self", n: ["s_sensory"], a: ["art"], t: "Offer gloves or tools for messy materials (glue, paint) that {n} may find hard to touch." },
+  { d: "self", n: ["s_safety"], a: ["practical", "physical", "excursion"], t: "Teach the safety rules with visuals before the activity and keep an adult close to {n}." },
+  { d: "self", n: ["s_safety"], every: true, t: "Make sure {n} is supervised during transitions and when moving between spaces." },
+  { d: "self", n: [], t: "Check {n}'s personal care and health needs are planned for in this lesson." },
+
+  // Learning and applying knowledge
+  { d: "learn", n: ["l_read"], a: ["reading", "research"], t: "Give {n} the text at an adjusted reading level, as audio, or read aloud by an adult or peer." },
+  { d: "learn", n: ["l_read"], t: "Use text-to-speech or read written instructions aloud to {n}." },
+  { d: "learn", n: ["l_read"], a: ["reading"], lv: 2, t: "Highlight the key information in the text and reduce how much {n} must read." },
+  { d: "learn", n: ["l_read"], a: ["video"], t: "Read on-screen text and captions aloud, or pause the video so {n} can keep up." },
+  { d: "learn", n: ["l_write"], a: ["writing"], t: "Give {n} a writing scaffold (sentence starters, paragraph frame or graphic organiser)." },
+  { d: "learn", n: ["l_write"], a: ["writing"], lv: 2, t: "Reduce the length of the writing task and focus on one or two success criteria." },
+  { d: "learn", n: ["l_write"], a: ["writing", "research"], t: "Don't penalise spelling in content tasks; allow spell-check or a personal word list." },
+  { d: "learn", n: ["l_write"], a: ["instruction", "video"], t: "Give {n} a cloze or fill-in-the-gap note sheet instead of taking full notes." },
+  { d: "learn", n: ["l_maths"], a: ["maths"], t: "Give {n} concrete materials, a number line, a times-table chart or a calculator so they can focus on the reasoning." },
+  { d: "learn", n: ["l_maths"], a: ["maths"], t: "Reduce the number of questions and put a worked example at the top of the page." },
+  { d: "learn", n: ["l_maths"], a: ["practical", "research"], t: "Prepare any measurements or calculations in the task so {n} isn't held back by the maths." },
+  { d: "learn", n: ["l_memory"], t: "Give {n} a written checklist of the steps to keep on their desk." },
+  { d: "learn", n: ["l_memory"], a: ["instruction"], t: "Start with a short review of the last lesson and give {n} a copy of the key notes." },
+  { d: "learn", n: ["l_memory"], a: ["assessment"], t: "Provide a formula sheet, word bank or memory prompts where it doesn't change what is being assessed." },
+  { d: "learn", n: ["l_process"], t: "Give extra thinking time after questions and extra time to finish tasks." },
+  { d: "learn", n: ["l_process"], a: ["discussion"], t: "Tell {n} the question they will be asked before calling on them." },
+  { d: "learn", n: ["l_attention"], t: "Seat {n} away from distractions and near the teacher; check in after each part of the task." },
+  { d: "learn", n: ["l_attention"], a: ["video", "instruction"], t: "Give {n} a focus question or a short note-taking guide to complete while listening or watching." },
+  { d: "learn", n: ["l_attention"], a: ["independent", "writing", "research"], t: "Break independent work into short timed blocks (e.g. 10 minutes) with a check-in between each." },
+  { d: "learn", n: ["l_abstract"], t: "Start with a concrete, real-life example (link it to {i} where possible) before the abstract idea." },
+  { d: "learn", n: ["l_abstract"], a: ["maths", "practical"], t: "Use objects, models or diagrams to show the idea before moving to symbols." },
+  { d: "learn", n: ["l_level"], lv: 2, t: "Adjust the learning intention to {n}'s curriculum level, keeping the same topic as the class." },
+  { d: "learn", n: ["l_level"], a: ["assessment"], t: "Provide a modified assessment task that matches {n}'s individual learning goals." },
+  { d: "learn", n: ["l_level"], a: ["writing", "reading", "research"], t: "Give {n} a modified version of the task with simplified text and fewer steps." },
+  { d: "learn", n: ["l_read", "l_write", "l_process", "l_level"], a: ["assessment"], t: "Provide extra time (e.g. 25% more), rest breaks and a quiet separate space for the assessment." },
+  { d: "learn", n: ["l_read"], a: ["assessment"], t: "Read the questions aloud to {n} unless reading itself is being assessed." },
+  { d: "learn", n: ["l_write"], a: ["assessment"], t: "Allow a scribe, speech-to-text or a word processor for the assessment." },
+  { d: "learn", n: [], t: "Check {n} understands the learning intention and success criteria at the start of the lesson." },
+
+  // General tasks and demands
+  { d: "tasks", n: ["g_start"], t: "Help {n} get started: do the first step together, then check back within 2 minutes." },
+  { d: "tasks", n: ["g_start"], a: ["writing"], t: "Give {n} a first sentence or a planning template so they can start writing straight away." },
+  { d: "tasks", n: ["g_steps"], t: "Break the task into numbered steps on a task card and give one step at a time." },
+  { d: "tasks", n: ["g_steps", "g_organise"], a: ["practical"], t: "Give {n} a step-by-step procedure with pictures for the practical and tick off each step." },
+  { d: "tasks", n: ["g_organise"], t: "Give {n} a task checklist and keep their materials together in one labelled folder or tray." },
+  { d: "tasks", n: ["g_organise"], a: ["research"], t: "Give {n} a research planner with a clear question and two or three set sources." },
+  { d: "tasks", n: ["g_organise"], a: ["homework", "assessment"], t: "Write the due date and steps in {n}'s planner and share them with home." },
+  { d: "tasks", n: ["g_time"], t: "Use a visual timer and set mini-deadlines during the lesson." },
+  { d: "tasks", n: ["g_time"], a: ["assessment"], t: "Show {n} how long to spend on each section of the assessment, and give time reminders." },
+  { d: "tasks", n: ["g_change"], every: true, t: "Show {n} the lesson plan at the start and give a warning before each change of activity." },
+  { d: "tasks", n: ["g_change"], a: ["excursion", "physical"], t: "Prepare {n} for the change of place using photos, a map or a social story beforehand." },
+  { d: "tasks", n: ["g_change"], a: ["group", "practical"], t: "Tell {n} before the lesson who they will work with and where they will sit." },
+  { d: "tasks", n: ["g_anxiety"], t: "Let {n} know what will happen in the lesson, and agree a signal for asking for a break." },
+  { d: "tasks", n: ["g_anxiety"], a: ["assessment"], t: "Show {n} the assessment format beforehand, practise similar questions and offer a quiet space." },
+  { d: "tasks", n: ["g_anxiety"], a: ["presentation"], t: "Let {n} present to a small group or the teacher, or pre-record it." },
+  { d: "tasks", n: ["g_anxiety"], a: ["excursion"], t: "Share photos and the timetable of the excursion with {n} and family beforehand." },
+  { d: "tasks", n: ["g_stamina"], t: "Break work into short blocks with planned movement breaks, and agree a realistic minimum." },
+  { d: "tasks", n: ["g_stamina"], a: ["writing", "independent"], t: "Set a reduced amount of independent work, focusing on the most important questions." },
+  { d: "tasks", n: ["g_start", "g_organise", "g_stamina", "g_time"], a: ["homework"], t: "Reduce or modify homework and make expectations clear to {n} and family." },
+  { d: "tasks", n: [], t: "Break the main task into smaller steps for {n} and check progress partway through." },
+
+  // Interpersonal
+  { d: "inter", n: ["i_group"], a: ["group"], t: "Choose {n}'s group or partner carefully and give them a clear role with a role card." },
+  { d: "inter", n: ["i_group"], a: ["group"], lv: 2, t: "Offer {n} the option of working with one trusted partner instead of a larger group." },
+  { d: "inter", n: ["i_social"], a: ["group", "discussion", "physical"], t: "Explicitly teach and model turn-taking and the expected behaviour before the activity." },
+  { d: "inter", n: ["i_social"], a: ["discussion"], t: "Use a talking object or turn-taking card so {n} knows when it is their turn." },
+  { d: "inter", n: ["i_regulate"], every: true, t: "Check in with {n} at the start of the lesson and follow their agreed calm-down plan if needed." },
+  { d: "inter", n: ["i_regulate"], a: ["physical", "group"], t: "Supervise closely during games or group work and pre-teach how to handle losing or disagreeing." },
+  { d: "inter", n: ["i_regulate"], a: ["assessment"], t: "Have a plan for if {n} becomes overwhelmed during the assessment (break space, how to return)." },
+  { d: "inter", n: ["i_help"], every: true, t: "Agree a discreet help signal with {n} (e.g. a card on the desk) and check in without waiting to be asked." },
+  { d: "inter", n: ["i_help"], a: ["independent", "writing", "maths"], t: "Check in with {n} early in the independent task, before they get stuck." },
+  { d: "inter", n: ["i_isolated"], a: ["group", "physical"], t: "Pair {n} with a supportive peer and give the pair a clear shared task." },
+  { d: "inter", n: ["i_isolated"], a: ["discussion"], t: "Plan a low-pressure way for {n} to join the discussion, such as sharing with a partner first." },
+  { d: "inter", n: [], t: "Plan who {n} works with and check how they are going with peers during the lesson." },
+
+  // Learning preferences
+  { d: "pref", n: ["p_visual"], t: "Show the lesson steps as a visual on the board or {n}'s desk." },
+  { d: "pref", n: ["p_visual"], a: ["writing"], t: "Give {n} a graphic organiser to plan the writing." },
+  { d: "pref", n: ["p_visual"], a: ["instruction", "reading"], t: "Use diagrams, pictures and colour-coding for key ideas." },
+  { d: "pref", n: ["p_model"], t: "Show {n} a worked example or finished model before they start." },
+  { d: "pref", n: ["p_model"], a: ["writing"], t: "Show {n} a model piece of writing and point out what makes it good." },
+  { d: "pref", n: ["p_hands"], t: "Include a hands-on part (sorting cards, materials, models) so {n} can learn by doing." },
+  { d: "pref", n: ["p_hands"], a: ["maths"], t: "Let {n} use concrete materials to work through the problems." },
+  { d: "pref", n: ["p_talk"], t: "Let {n} talk through their ideas with you or a partner before they write or start." },
+  { d: "pref", n: ["p_talk"], a: ["reading"], t: "Offer an audio version of the text or read it together." },
+  { d: "pref", n: ["p_move"], t: "Build in a movement break or an active job for {n} (e.g. handing out materials)." },
+  { d: "pref", n: ["p_move"], a: ["independent", "writing", "instruction"], t: "Allow {n} to stand or use a different workspace during longer seated parts." },
+  { d: "pref", n: ["p_tech"], a: ["writing", "research", "assessment"], t: "Allow {n} to use a laptop or speech-to-text for this task." },
+  { d: "pref", n: ["p_tech"], t: "Allow {n} to use their device or assistive technology during the lesson." },
+  { d: "pref", n: ["p_chunk"], t: "Chunk the task into short parts with a tick box for each one." },
+  { d: "pref", n: ["p_routine"], t: "Display a visual schedule of the lesson and refer to it as you move through." },
+  { d: "pref", n: ["p_small"], a: ["independent", "writing", "maths", "reading"], t: "Run a short small-group session with {n} during independent work to reteach key points." },
+  { d: "pref", n: ["p_small"], t: "Plan a small-group check-in with {n} during the lesson." },
+  { d: "pref", n: ["p_partner"], t: "Let {n} work with a trusted partner." },
+  { d: "pref", n: ["p_partner"], a: ["independent"], t: "Let {n} check answers with a trusted partner partway through." },
+  { d: "pref", n: ["p_quiet"], t: "Offer {n} a quiet place to work during independent tasks." },
+  { d: "pref", n: ["p_quiet"], a: ["group"], t: "Offer {n} the option of doing part of the group task on their own." },
+  { d: "pref", n: ["p_choice"], a: ["assessment", "writing", "presentation", "research"], t: "Give {n} a choice in how they show their learning (written, spoken, visual or digital)." },
+  { d: "pref", n: ["p_choice"], t: "Offer {n} a choice between two ways to complete the task." },
+  { d: "pref", n: ["interest"], a: ["writing", "maths", "reading", "research", "presentation"], t: "Link the task context or examples to {i} to engage {n}." }
+];
+
+var DOMAIN_NAMES = { pref: "Learning preference", support: "Adult support", dip: "From DIP", custom: "Teacher added" };
+DOMAINS.forEach(function (d) { DOMAIN_NAMES[d.id] = d.name; });
+var DOMAIN_ORDER = ["comm", "mob", "self", "learn", "tasks", "inter", "pref", "support"];
+var NEED_LABEL = {};
+DOMAINS.forEach(function (d) { d.needs.forEach(function (n) { NEED_LABEL[n[0]] = n[1]; }); });
+PREFS.forEach(function (p) { NEED_LABEL[p[0]] = p[1]; });
+NEED_LABEL.interest = "Interests";
+
+/* ===================================================================== Helpers */
+
+function $(id) { return document.getElementById(id); }
+function esc(t) { return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function escXml(t) {
+  return String(t == null ? "" : t)
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "")
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function el(tag, attrs, html) {
+  var e = document.createElement(tag);
+  if (attrs) for (var k in attrs) { if (k === "class") e.className = attrs[k]; else e.setAttribute(k, attrs[k]); }
+  if (html != null) e.innerHTML = html;
+  return e;
+}
+function busy(on, text) { $("busy").hidden = !on; if (text) $("busy-text").textContent = text; }
+function cleanList(s) { return String(s || "").split(/[,;\n]/).map(function (x) { return x.trim(); }).filter(Boolean); }
+function joinNice(arr) {
+  if (arr.length <= 1) return arr.join("");
+  return arr.slice(0, -1).join(", ") + " and " + arr[arr.length - 1];
+}
+function lower(s) { return String(s || "").toLowerCase().replace(/[‘’]/g, "'"); }
+
+/* ===================================================================== Build questionnaire */
+
+function buildDomains() {
+  var box = $("domains");
+  DOMAINS.forEach(function (d) {
+    var sec = el("div", { "class": "domain", id: "dom-" + d.id });
+    var opts = LEVELS.map(function (l) { return '<option value="' + l[0] + '">' + l[1] + "</option>"; }).join("");
+    var checks = d.needs.map(function (n) {
+      return '<label class="check"><input type="checkbox" data-need="' + n[0] + '" data-dom="' + d.id + '"> <span>' + esc(n[1]) + "</span></label>";
+    }).join("");
+    sec.innerHTML =
+      '<div class="domain-head"><div><h3>' + esc(d.name) + '</h3><p class="q">' + esc(d.q) + '</p></div>' +
+      '<select aria-label="Level of adjustment for ' + esc(d.name) + '" data-level="' + d.id + '">' + opts + "</select></div>" +
+      '<div class="checks">' + checks + "</div>" +
+      '<details class="dipbox"><summary>Paste adjustments from the student\'s DIP for this area (optional)</summary>' +
+      '<textarea data-dip="' + d.id + '" rows="3" placeholder="One adjustment per line"></textarea>' +
+      '<p class="hint">Each line is added to the student profile table, and to any lesson where it fits (for example a line about writing goes into lessons with writing).</p></details>';
+    box.appendChild(sec);
+  });
+  box.addEventListener("change", function (e) {
+    var t = e.target;
+    if (t.dataset.need) {
+      var sel = document.querySelector('[data-level="' + t.dataset.dom + '"]');
+      var any = document.querySelectorAll('[data-dom="' + t.dataset.dom + '"]:checked').length > 0;
+      if (any && sel.value === "0") sel.value = defaultLevel();
+    }
+    if (t.dataset.dip !== undefined || t.dataset.need || t.dataset.level) markDomains();
+  });
+  box.addEventListener("input", function (e) {
+    var t = e.target;
+    if (t.dataset.dip && t.value.trim()) {
+      var sel = document.querySelector('[data-level="' + t.dataset.dip + '"]');
+      if (sel.value === "0") sel.value = defaultLevel();
+      markDomains();
+    }
+  });
+}
+function defaultLevel() {
+  var v = $("s-level").value;
+  return v === "Extensive" ? "3" : v === "Substantial" ? "2" : "1";
+}
+function markDomains() {
+  DOMAINS.forEach(function (d) {
+    var on = document.querySelector('[data-level="' + d.id + '"]').value !== "0";
+    $("dom-" + d.id).classList.toggle("on", on);
+  });
+}
+function buildPrefs() {
+  $("prefs").innerHTML = PREFS.map(function (p) {
+    return '<label class="chip"><input type="checkbox" data-pref="' + p[0] + '"> ' + esc(p[1]) + "</label>";
+  }).join("");
+}
+
+/* ===================================================================== Steps */
+
+var current = 0;
+var doc = null;          // loaded unit plan
+var lessons = [];        // [{title, text, acts:Set, rows:[...], on:true, custom:[]}]
+var profileCache = null;
+
+function showStep(i) {
+  if (i > 0 && !checkName()) i = 0;
+  if (i === 4 && !doc) i = 3;
+  current = i;
+  document.querySelectorAll(".step").forEach(function (s) { s.hidden = Number(s.dataset.step) !== i; });
+  document.querySelectorAll("#steps button").forEach(function (b) {
+    var n = Number(b.dataset.go);
+    if (n === i) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+    b.classList.toggle("done", n < i);
+    b.disabled = n === 4 && !doc;
+  });
+  if (i === 4) buildReview();
+  window.scrollTo(0, 0);
+  var h = document.querySelector('.step[data-step="' + i + '"] h2');
+  if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+}
+function checkName() {
+  var ok = $("s-name").value.trim().length > 0;
+  $("f-name").classList.toggle("bad", !ok);
+  $("name-err").hidden = ok;
+  if (!ok && current !== 0) { current = 0; }
+  return ok;
+}
+function firstName() { var n = $("s-name").value.trim(); return n.split(/\s+/)[0] || "the student"; }
+function updateNames() {
+  var n = $("s-name").value.trim() ? firstName() : "the student";
+  document.querySelectorAll(".sname").forEach(function (s) { s.textContent = n; });
+}
+
+/* ===================================================================== Student profile */
+
+function readProfile() {
+  var p = {
+    name: $("s-name").value.trim(), first: firstName(),
+    year: $("s-year").value, level: $("s-level").value, es: $("s-es").value, subject: $("s-subject").value.trim(),
+    levels: {}, needs: {}, dip: {}, prefs: {},
+    interests: cleanList($("p-interests").value), strengths: $("p-strengths").value.trim(),
+    helps: $("p-helps").value.trim(), avoid: $("p-avoid").value.trim()
+  };
+  DOMAINS.forEach(function (d) {
+    p.levels[d.id] = Number(document.querySelector('[data-level="' + d.id + '"]').value);
+    p.dip[d.id] = document.querySelector('[data-dip="' + d.id + '"]').value.split(/\n/).map(function (s) { return s.replace(/^[\s\-•*●▪\d.)]+/, "").trim(); }).filter(Boolean);
+  });
+  document.querySelectorAll("[data-need]").forEach(function (c) { if (c.checked) p.needs[c.dataset.need] = true; });
+  document.querySelectorAll("[data-pref]").forEach(function (c) { if (c.checked) p.prefs[c.dataset.pref] = true; });
+  if (p.interests.length) p.prefs.interest = true;
+  return p;
+}
+
+/* ===================================================================== Rule engine */
+
+function fill(t, p, lessonIdx) {
+  var interest = p.interests.length ? p.interests[lessonIdx % p.interests.length] : "their interests";
+  return t.replace(/\{n\}/g, p.first).replace(/\{i\}/g, interest);
+}
+function detectActs(text) {
+  var s = lower(text), out = [];
+  ACTS.forEach(function (a) { if (a.re.test(s)) out.push(a.id); });
+  return out;
+}
+function ruleApplies(r, p) {
+  if (r.d === "pref") return r.n.some(function (n) { return p.prefs[n]; });
+  var lv = p.levels[r.d] || 0;
+  if (lv < (r.lv || 1)) return false;
+  if (!r.n.length) return true;
+  return r.n.some(function (n) { return p.needs[n]; });
+}
+function matchedNeeds(r, p) {
+  return r.n.filter(function (n) { return r.d === "pref" ? p.prefs[n] : p.needs[n]; });
+}
+function domainHasNeeds(d, p) {
+  var dom = DOMAINS.filter(function (x) { return x.id === d; })[0];
+  return dom.needs.some(function (n) { return p.needs[n[0]]; });
+}
+
+/* "Every lesson" adjustments for the profile table. */
+function everyLesson(p) {
+  var out = [];
+  RULES.forEach(function (r) {
+    if (r.every && ruleApplies(r, p)) out.push({ d: r.d, t: fill(r.t, p, 0) });
+  });
+  return out;
+}
+
+function generateFor(lesson, idx, p) {
+  var acts = lesson.acts;
+  var rows = [];
+  var byDomain = {};
+  RULES.forEach(function (r, ri) {
+    if (r.every) return;
+    if (!ruleApplies(r, p)) return;
+    // generic fallback only when the domain has a level but nothing ticked
+    if (r.d !== "pref" && !r.n.length && domainHasNeeds(r.d, p)) return;
+    var hitActs = r.a ? r.a.filter(function (a) { return acts.indexOf(a) >= 0; }) : [];
+    if (r.a && !hitActs.length) return;
+    var score = (r.a ? 10 : 2) + matchedNeeds(r, p).length + (r.n.length ? 0 : -1);
+    // rotate rules that fit any lesson so tables are not identical every lesson
+    var rot = ((ri * 7 + idx * 13) % 17) / 100;
+    (byDomain[r.d] = byDomain[r.d] || []).push({ r: r, ri: ri, score: score + rot, hitActs: hitActs });
+  });
+  var seen = {};
+  var picked = [];
+  DOMAIN_ORDER.forEach(function (d) {
+    var list = byDomain[d];
+    if (!list) return;
+    list.sort(function (a, b) { return b.score - a.score; });
+    var cap = d === "pref" ? 2 : Math.max(1, p.levels[d] || 1);
+    var taken = 0, generic = 0;
+    for (var i = 0; i < list.length && taken < cap; i++) {
+      var c = list[i];
+      if (!c.r.a && generic >= 1) continue;          // at most one "any lesson" rule per area
+      var text = fill(c.r.t, p, idx);
+      if (seen[text]) continue;
+      seen[text] = 1;
+      var why;
+      if (c.hitActs.length) why = c.hitActs.map(function (a) { return ACT_BY_ID[a].label; }).join(", ");
+      else why = matchedNeeds(c.r, p).map(function (n) { return NEED_LABEL[n]; }).slice(0, 2).join("; ") || "General";
+      picked.push({ d: d, t: text, why: why, on: true, src: "rule", score: c.score, rank: taken });
+      taken++;
+      if (!c.r.a) generic++;
+    }
+  });
+  // keep tables to a manageable length: drop the weakest extra rows first
+  var MAX = 10;
+  if (picked.length > MAX) {
+    var order = picked.slice().sort(function (a, b) { return (a.rank - b.rank) || (b.score - a.score); });
+    var keep = order.slice(0, MAX);
+    picked = picked.filter(function (r) { return keep.indexOf(r) >= 0; });
+  }
+  picked.forEach(function (r) { delete r.score; delete r.rank; rows.push(r); });
+  // Adjustments pasted from the DIP that fit this lesson's activities
+  DOMAINS.forEach(function (d) {
+    (p.dip[d.id] || []).forEach(function (line) {
+      var la = detectActs(line).filter(function (a) { return acts.indexOf(a) >= 0 && a !== "instruction"; });
+      if (la.length && !seen[line]) {
+        seen[line] = 1;
+        rows.push({ d: d.id, t: line, why: "From DIP: " + la.map(function (a) { return ACT_BY_ID[a].label; }).join(", "), on: true, src: "dip" });
+      }
+    });
+  });
+  // Adult support
+  if (p.es !== "none") {
+    var focus = ["assessment", "practical", "writing", "independent", "maths", "reading", "group", "excursion", "physical"].filter(function (a) { return acts.indexOf(a) >= 0; })[0];
+    var who = p.es === "one" ? "1:1 ES staff" : "ES staff";
+    rows.push({ d: "support", t: focus
+      ? who + " to support " + p.first + " during the " + ACT_BY_ID[focus].label.toLowerCase() + " part of this lesson. Teacher to brief ES on the task and the adjustments above."
+      : who + " to support " + p.first + " with the main task of this lesson. Teacher to brief ES on the task and the adjustments above.",
+      why: "In-class support", on: true, src: "rule" });
+  }
+  rows.sort(function (a, b) { return DOMAIN_ORDER.indexOf(a.d) - DOMAIN_ORDER.indexOf(b.d); });
+  return rows;
+}
+
+/* ===================================================================== Word (.docx) reading */
+
+var W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+var NUMWORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20 };
+var AUTO_WORDS = ["lesson", "session", "day", "class", "period", "week"];
+
+function kids(e, name) {
+  var out = [];
+  for (var c = e.firstChild; c; c = c.nextSibling) if (c.nodeType === 1 && c.namespaceURI === W && c.localName === name) out.push(c);
+  return out;
+}
+function kid(e, name) { return kids(e, name)[0] || null; }
+function wattr(e, name) { return e ? (e.getAttributeNS(W, name) || e.getAttribute("w:" + name)) : null; }
+function textOf(e) {
+  var out = "";
+  var walker = e.ownerDocument.createTreeWalker(e, 1, null);
+  var n = e;
+  while (n) {
+    if (n.namespaceURI === W) {
+      if (n.localName === "t") out += n.textContent;
+      else if (n.localName === "tab") out += " ";
+      else if (n.localName === "br" || n.localName === "cr") out += " ";
+      else if (n.localName === "p" && n !== e) out += "\n";
+    }
+    n = walker.nextNode();
+  }
+  return out;
+}
+
+function parseZip(u8) {
+  var files;
+  try { files = fflate.unzipSync(u8); }
+  catch (e) { throw new Error("This file couldn't be opened as a Word document. If it's an older .doc file, open it in Word and choose Save As → Word Document (.docx)."); }
+  var ct = files["[Content_Types].xml"] ? fflate.strFromU8(files["[Content_Types].xml"]) : "";
+  var m = ct.match(/PartName="\/([^"]+)"\s+ContentType="application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document\.main\+xml"/) ||
+          ct.match(/ContentType="application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document\.main\+xml"\s+PartName="\/([^"]+)"/) ||
+          ct.match(/PartName="\/([^"]+)"\s+ContentType="application\/vnd\.ms-word\.document\.macroEnabled\.main\+xml"/);
+  var path = m ? m[1] : "word/document.xml";
+  if (!files[path]) throw new Error("This doesn't look like a Word document (no document text inside).");
+  var xml = fflate.strFromU8(files[path]);
+  var dom = new DOMParser().parseFromString(xml, "application/xml");
+  if (dom.getElementsByTagName("parsererror").length) throw new Error("The Word document couldn't be read. Try opening it in Word and saving it again.");
+  var styles = {};
+  var sp = path.replace(/[^\/]+$/, "") + "styles.xml";
+  if (files[sp]) {
+    var sdom = new DOMParser().parseFromString(fflate.strFromU8(files[sp]), "application/xml");
+    var all = sdom.getElementsByTagNameNS(W, "style");
+    for (var i = 0; i < all.length; i++) {
+      var s = all[i], id = wattr(s, "styleId"), nm = kid(s, "name"), name = nm ? lower(wattr(nm, "val")) : "";
+      var ppr = kid(s, "pPr"), ol = ppr ? kid(ppr, "outlineLvl") : null;
+      var lvl = null, hm = name.match(/^heading\s*(\d)/);
+      if (hm) lvl = Number(hm[1]); else if (name === "title") lvl = 0; else if (ol) lvl = Number(wattr(ol, "val")) + 1;
+      styles[id] = lvl;
+    }
+  }
+  return { files: files, path: path, dom: dom, styles: styles };
+}
+
+function headingLevel(p, styles) {
+  var ppr = kid(p, "pPr");
+  if (!ppr) return null;
+  var ol = kid(ppr, "outlineLvl");
+  if (ol) { var v = Number(wattr(ol, "val")); if (v < 9) return v + 1; }
+  var ps = kid(ppr, "pStyle");
+  if (!ps) return null;
+  var id = wattr(ps, "val");
+  if (styles[id] != null) return styles[id];
+  var m = lower(id).match(/^heading\s*(\d)/);
+  if (m) return Number(m[1]);
+  if (lower(id) === "title") return 0;
+  return null;
+}
+
+function bodyNodes(body) {
+  var out = [];
+  (function walk(parent) {
+    for (var c = parent.firstChild; c; c = c.nextSibling) {
+      if (c.nodeType !== 1 || c.namespaceURI !== W) continue;
+      if (c.localName === "sdt") { var sc = kid(c, "sdtContent"); if (sc) walk(sc); }
+      else if (c.localName === "p" || c.localName === "tbl") out.push(c);
+    }
+  })(body);
+  return out;
+}
+
+var NUMALT = "\\d{1,2}|" + Object.keys(NUMWORDS).join("|");
+function markerRe(word) {
+  var w = word ? word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "s?" : "(?:lesson|session|day|class|period|week)s?|l(?=\\d)";
+  // optional "Week 2 -" / "Term 3," in front of the lesson word, e.g. "Week 1 – Lesson 2"
+  var pre = word ? "" : "(?:(?:week|wk|term)\\s*\\d{1,2}\\s*[,:;\\-\\u2013\\u2014.|/]?\\s*)?";
+  return new RegExp("^\\s*" + pre + "(" + w + ")\\s*(?:no\\.?|number|#)?\\s*[:\\-\\u2013\\u2014.#]?\\s*(" + NUMALT + ")\\b", "i");
+}
+function normWord(w) { w = lower(w).replace(/s$/, ""); return w === "l" ? "lesson" : w; }
+function numOf(s) { s = lower(s); return NUMWORDS[s] || Number(s) || 0; }
+/* Tables this program added earlier (so a plan can be run again for another student). */
+function isOurTable(t) {
+  var pr = kid(t, "tblPr"), cap = pr ? kid(pr, "tblCaption") : null;
+  if (cap && /unit plan adjustments/i.test(wattr(cap, "val") || "")) return true;
+  var r = kid(t, "tr");
+  return !!r && /^(adjustments for |student adjustment profile)/i.test(textOf(r).trim());
+}
+function isOurRow(r) {
+  var c = kid(r, "tc"), t = c ? kids(c, "tbl")[0] : null;
+  return !!t && isOurTable(t);
+}
+function boldShort(p) {
+  var t = textOf(p).trim();
+  if (!t || t.length > 80 || /[.!?]$/.test(t)) return false;
+  var runs = p.getElementsByTagNameNS(W, "r"), any = false;
+  for (var i = 0; i < runs.length; i++) {
+    var tt = runs[i].getElementsByTagNameNS(W, "t");
+    if (!tt.length || !tt[0].textContent.trim()) continue;
+    any = true;
+    var rp = kid(runs[i], "rPr"), b = rp ? kid(rp, "b") : null;
+    if (!b || /^(0|false)$/.test(wattr(b, "val") || "")) return false;
+  }
+  return any;
+}
+var END_RE = /^(appendix|appendices|assessment( task| rubric| criteria)?s?|rubric|marking (guide|rubric)|resources|teacher reflection|reflection|evaluation|unit (review|reflection|evaluation|assessment)|references|bibliography|glossary)\b/i;
+
+/* Find the lessons in the document. Returns candidate sets, best first. */
+function findLessonSets(d, word) {
+  var body = d.dom.getElementsByTagNameNS(W, "body")[0];
+  var nodes = bodyNodes(body);
+  var re = markerRe(word);
+  var raw = [];   // every marker found, in document order
+  nodes.forEach(function (n, ni) {
+    if (n.localName === "p") {
+      var t = textOf(n), m = t.match(re);
+      if (m && t.trim().length < 200) raw.push({ kind: "para", node: n, ni: ni, ri: 0, word: normWord(m[1]), num: numOf(m[2]), title: t.trim(), cl: "para" });
+      return;
+    }
+    if (isOurTable(n)) return;
+    var rows = kids(n, "tr"), marks = [];
+    var head = rows[0] ? kids(rows[0], "tc") : [];
+    var headTxt = head.length ? lower(textOf(head[0])).trim() : "";
+    var headWord = word ? (headTxt.indexOf(lower(word)) === 0 ? lower(word) : null) : ((headTxt.match(/^(lesson|session|day|class|period)s?\b/) || [])[1] || null);
+    rows.forEach(function (r, ri) {
+      if (isOurRow(r)) return;
+      var cells = kids(r, "tc"), best = null;
+      var rk = function (w) { var i = AUTO_WORDS.indexOf(w); return i < 0 ? 0 : i; };
+      // a row can hold "Week 1" and "Lesson 2" side by side: keep the most specific word
+      for (var ci = 0; ci < cells.length && ci < 3; ci++) {
+        var ct = textOf(cells[ci]).trim(), m2 = ct.match(re), cand = null;
+        if (m2) cand = { ri: ri, word: normWord(m2[1]), num: numOf(m2[2]), title: rowTitle(cells.slice(ci)) };
+        else if (ci === 0 && headWord && ri > 0 && /^\d{1,2}\b/.test(ct)) cand = { ri: ri, word: normWord(headWord), num: Number(ct.match(/^\d+/)[0]), title: cap(normWord(headWord)) + " " + rowTitle(cells) };
+        if (cand && (!best || rk(cand.word) < rk(best.word))) best = cand;
+      }
+      if (best) marks.push(best);
+    });
+    if (!marks.length) {
+      // a lesson heading deeper inside the table (e.g. one big cell per lesson)
+      var ps = n.getElementsByTagNameNS(W, "p");
+      for (var k = 0; k < ps.length; k++) {
+        var pt = textOf(ps[k]), m3 = pt.match(re);
+        if (m3 && pt.trim().length < 200) marks.push({ ri: -1, word: normWord(m3[1]), num: numOf(m3[2]), title: pt.trim() });
+      }
+      if (marks.length > 1) marks = [];
+    }
+    if (marks.length === 1) raw.push({ kind: "tbl", node: n, ni: ni, ri: 0, word: marks[0].word, num: marks[0].num, title: marks[0].title, cl: "tblper" });
+    else marks.forEach(function (mk) { raw.push({ kind: "row", node: rows[mk.ri], table: n, ri: mk.ri, ni: ni, word: mk.word, num: mk.num, title: mk.title, cl: "rows" + ni }); });
+  });
+
+  // group by word; inside a word, group into clusters (body headings / each table / one-table-per-lesson)
+  var byWord = {};
+  raw.forEach(function (it) { (byWord[it.word] = byWord[it.word] || []).push(it); });
+  var sets = [];
+  Object.keys(byWord).forEach(function (w) {
+    var items = byWord[w];
+    rangesFor(items, nodes, d.styles);
+    var clusters = {};
+    items.forEach(function (it) { (clusters[it.cl] = clusters[it.cl] || []).push(it); });
+    var keys = Object.keys(clusters);
+    var avg = function (arr) { return arr.reduce(function (a, it) { return a + it.text.length; }, 0) / arr.length; };
+    // Drop "overview" clusters: a short list of lessons that are described in full elsewhere.
+    var drop = {};
+    keys.forEach(function (k) {
+      var mine = clusters[k], others = [];
+      keys.forEach(function (o) { if (o !== k) others = others.concat(clusters[o]); });
+      if (!others.length || mine.length < 2) return;
+      var nums = {}; others.forEach(function (it) { nums[it.num] = 1; });
+      var overlap = mine.filter(function (it) { return nums[it.num]; }).length / mine.length;
+      if (overlap >= 0.6 && avg(others) > 2 * avg(mine)) drop[k] = 1;
+    });
+    var kept = items.filter(function (it) { return !drop[it.cl]; });
+    if (kept.length !== items.length) rangesFor(kept, nodes, d.styles);
+    sets.push(makeSet(w, "all", kept, nodes));
+    if (keys.length > 1) keys.forEach(function (k) {
+      var only = clusters[k].slice();
+      rangesFor(only, nodes, d.styles);
+      sets.push(makeSet(w, k, only, nodes));
+    });
+  });
+  var rank = function (w) { var i = AUTO_WORDS.indexOf(w); return i < 0 ? 0 : i; };
+  sets.sort(function (a, b) { return (rank(a.word) - rank(b.word)) || ((a.part === "all" ? 0 : 1) - (b.part === "all" ? 0 : 1)) || (b.textLen - a.textLen); });
+  return { sets: sets, nodes: nodes };
+}
+function makeSet(w, part, items, nodes) {
+  var s = { key: w + "|" + part, word: w, part: part, items: items };
+  s.textLen = items.reduce(function (a, it) { return a + it.text.length; }, 0);
+  var plural = items.length === 1 ? w : w + "s";
+  var where;
+  if (part === "all") {
+    var kinds = {};
+    items.forEach(function (it) { kinds[it.kind] = 1; });
+    var tables = {}; items.forEach(function (it) { if (it.kind !== "para") tables[it.ni] = 1; });
+    var nt = Object.keys(tables).length;
+    where = kinds.para && nt ? "headings and tables" : kinds.para ? "headings in the document" : kinds.tbl && !kinds.row ? "one table per " + w : nt > 1 ? "rows across " + nt + " tables" : "rows of a table";
+  } else if (part === "para") where = "headings only";
+  else if (part === "tblper") where = "one table per " + w + " only";
+  else {
+    var tableNo = 0; for (var q = 0; q <= items[0].ni; q++) if (nodes[q].localName === "tbl") tableNo++;
+    where = "table " + tableNo + " only";
+  }
+  s.label = items.length + " " + plural + " (" + where + ")";
+  return s;
+}
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function rowTitle(cells) {
+  var parts = [];
+  for (var i = 0; i < cells.length && i < 2; i++) { var t = textOf(cells[i]).replace(/\s+/g, " ").trim(); if (t) parts.push(t); }
+  var s = parts.join(": ");
+  return s.length > 90 ? s.slice(0, 87) + "…" : s;
+}
+
+/* Work out where each lesson ends, its text, and where its table goes. Items are in document order. */
+function rangesFor(items, nodes, styles) {
+  items.forEach(function (it, k) {
+    var next = items[k + 1];
+    if (it.kind === "row") {
+      var rows = kids(it.table, "tr");
+      var nextRi = next && next.kind === "row" && next.table === it.table ? next.ri : rows.length;
+      var txt = "";
+      for (var r = it.ri; r < nextRi; r++) if (!isOurRow(rows[r])) txt += textOf(rows[r]) + "\n";
+      it.text = txt;
+      var lr = nextRi - 1;
+      while (lr > it.ri && isOurRow(rows[lr])) lr--;
+      it.lastRow = rows[nextRi - 1];   // insert after anything already added for another student
+      it.endText = textOf(rows[lr]);
+    } else if (it.kind === "tbl") {
+      it.text = textOf(it.node);
+      it.lastNode = it.node;
+      var after = it.ni + 1;
+      while (after < nodes.length && nodes[after].localName === "tbl" && isOurTable(nodes[after])) { it.lastNode = nodes[after]; after++; }
+      it.endText = "the end of the lesson table";
+    } else {
+      var L = headingLevel(it.node, styles), bold = boldShort(it.node);
+      var nextNi = next ? next.ni : nodes.length;
+      var end = nextNi;
+      for (var j = it.ni + 1; j < nextNi; j++) {
+        var n = nodes[j];
+        if (n.localName !== "p") continue;
+        var hl = headingLevel(n, styles), t = textOf(n).trim();
+        if (hl != null && (L == null ? hl <= 1 : hl <= L)) { end = j; break; }
+        // after the last lesson, stop at sections like "Assessment rubric" or "Resources"
+        if (!next && END_RE.test(t) && (hl != null || boldShort(n) || (bold && t.length < 60 && !/:/.test(t)))) { end = j; break; }
+      }
+      var last = it.ni;
+      for (var q = it.ni + 1; q < end; q++) if (nodes[q].localName === "tbl" || textOf(nodes[q]).trim() || nodes[q].getElementsByTagNameNS(W, "drawing").length) last = q;
+      it.lastNode = nodes[last];
+      var txt2 = "";
+      for (var r2 = it.ni; r2 < end; r2++) if (!(nodes[r2].localName === "tbl" && isOurTable(nodes[r2]))) txt2 += textOf(nodes[r2]) + "\n";
+      it.text = txt2;
+      var lastOwn = last;
+      while (lastOwn > it.ni && nodes[lastOwn].localName === "tbl" && isOurTable(nodes[lastOwn])) lastOwn--;
+      it.endText = textOf(nodes[lastOwn]);
+    }
+  });
+}
+
+/* ===================================================================== Word (.docx) writing */
+
+/* Text width of the page section that contains top-level node ni (handles landscape sections). */
+function sectWidthAt(dom, nodes, ni) {
+  var s = null;
+  for (var i = ni; i < nodes.length && !s; i++) {
+    if (nodes[i].localName !== "p") continue;
+    var ppr = kid(nodes[i], "pPr");
+    if (ppr && kid(ppr, "sectPr")) s = kid(ppr, "sectPr");
+  }
+  if (!s) { var body = dom.getElementsByTagNameNS(W, "body")[0]; s = kid(body, "sectPr"); }
+  var w = 11906, l = 1440, r = 1440;
+  if (s) {
+    var pg = kid(s, "pgSz"), mar = kid(s, "pgMar");
+    if (pg && wattr(pg, "w")) w = Number(wattr(pg, "w"));
+    if (mar) { if (wattr(mar, "left")) l = Number(wattr(mar, "left")); if (wattr(mar, "right")) r = Number(wattr(mar, "right")); }
+  }
+  var v = w - l - r;
+  return v > 2000 ? v : 9026;
+}
+
+/* After a full-width row is added inside a table, cells below it that were merged
+   vertically with cells above (e.g. a "Week 1" cell spanning two lessons) must start a
+   new merge, otherwise Word joins them across the new row. Copy the label down. */
+function fixMergesBelow(newRow) {
+  var below = newRow.nextSibling;
+  while (below && !(below.nodeType === 1 && below.localName === "tr")) below = below.nextSibling;
+  if (!below) return;
+  var colsOf = function (row) {
+    var out = [], c = 0, trPr = kid(row, "trPr"), gb = trPr ? kid(trPr, "gridBefore") : null;
+    if (gb) c += Number(wattr(gb, "val")) || 0;
+    kids(row, "tc").forEach(function (tc) {
+      var pr = kid(tc, "tcPr"), gs = pr ? kid(pr, "gridSpan") : null, vm = pr ? kid(pr, "vMerge") : null;
+      out.push({ tc: tc, col: c, vm: vm });
+      c += gs ? Number(wattr(gs, "val")) || 1 : 1;
+    });
+    return out;
+  };
+  colsOf(below).forEach(function (cell) {
+    if (!cell.vm || /restart/.test(wattr(cell.vm, "val") || "")) return;
+    // find the cell this one continued from
+    var src = null, r = newRow.previousSibling;
+    while (r && !src) {
+      if (r.nodeType === 1 && r.localName === "tr") {
+        colsOf(r).forEach(function (c2) { if (c2.col === cell.col && c2.vm && /restart/.test(wattr(c2.vm, "val") || "")) src = c2.tc; });
+        if (!src && !colsOf(r).some(function (c2) { return c2.col === cell.col && c2.vm; })) break;
+      }
+      r = r.previousSibling;
+    }
+    cell.vm.setAttributeNS(W, "w:val", "restart");
+    if (src) {
+      for (var ch = cell.tc.lastChild; ch; ) { var prev = ch.previousSibling; if (!(ch.nodeType === 1 && ch.localName === "tcPr")) cell.tc.removeChild(ch); ch = prev; }
+      for (var s = src.firstChild; s; s = s.nextSibling) if (!(s.nodeType === 1 && s.localName === "tcPr")) cell.tc.appendChild(s.cloneNode(true));
+    }
+  });
+}
+
+/* Document design: a calm navy-and-grey scheme that sits well inside any school's unit plan.
+   Fonts are inherited from the unit plan so the added tables match the rest of the document. */
+var NAVY = "1F3A5F", INK = "1F2933", MUTED = "5A6472", RULE = "C9D2DD", BAND = "F4F6F9", LABEL = "EDF1F6", TINT = "DDE6F0";
+
+function runXml(text, o) {
+  o = o || {};
+  var rpr = (o.b ? "<w:b/><w:bCs/>" : "") + (o.i ? "<w:i/>" : "") + (o.caps ? "<w:caps/>" : "") +
+    (o.color ? '<w:color w:val="' + o.color + '"/>' : "") + (o.sp ? '<w:spacing w:val="' + o.sp + '"/>' : "") +
+    (o.sz ? '<w:sz w:val="' + o.sz + '"/><w:szCs w:val="' + o.sz + '"/>' : "");
+  return "<w:r>" + (rpr ? "<w:rPr>" + rpr + "</w:rPr>" : "") + '<w:t xml:space="preserve">' + escXml(text) + "</w:t></w:r>";
+}
+function paraXml(runs, o) {
+  o = o || {};
+  var ppr = (o.keep ? "<w:keepNext/>" : "") + (o.pb ? "<w:pageBreakBefore/>" : "") +
+    '<w:spacing w:before="' + (o.before || 0) + '" w:after="' + (o.after || 0) + '" w:line="' + (o.line || 252) + '" w:lineRule="auto"/>' +
+    (o.ind ? '<w:ind w:left="' + o.ind + '" w:hanging="' + o.ind + '"/>' : "") +
+    (o.jc ? '<w:jc w:val="' + o.jc + '"/>' : "");
+  return "<w:p><w:pPr>" + ppr + "</w:pPr>" + runs + "</w:p>";
+}
+function spacer(after) { return paraXml("", { after: after || 0, line: 120 }); }
+function pageBreak() { return '<w:p><w:pPr><w:spacing w:before="0" w:after="0"/></w:pPr><w:r><w:br w:type="page"/></w:r></w:p>'; }
+
+/* One table cell. c = { lines | runs, w, fill, span, vm: "restart"|"cont", va, ... text options } */
+function tc(c) {
+  var pr = '<w:tcW w:w="' + c.w + '" w:type="dxa"/>' + (c.span > 1 ? '<w:gridSpan w:val="' + c.span + '"/>' : "") +
+    (c.vm === "restart" ? '<w:vMerge w:val="restart"/>' : c.vm === "cont" ? "<w:vMerge/>" : "") +
+    (c.fill ? '<w:shd w:val="clear" w:color="auto" w:fill="' + c.fill + '"/>' : "") +
+    (c.mar ? '<w:tcMar><w:top w:w="' + c.mar[0] + '" w:type="dxa"/><w:bottom w:w="' + c.mar[1] + '" w:type="dxa"/></w:tcMar>' : "") +
+    '<w:vAlign w:val="' + (c.va || "top") + '"/>';
+  var body;
+  if (c.vm === "cont") body = paraXml("", {});
+  else if (c.paras) body = c.paras;
+  else {
+    var lines = c.lines == null ? [""] : Array.isArray(c.lines) ? c.lines : [c.lines];
+    var bullet = c.bullet && lines.length > 1;
+    body = lines.map(function (l, i) {
+      return paraXml(runXml((bullet ? "• " : "") + l, c), { after: i < lines.length - 1 ? 40 : 0, ind: bullet ? 160 : 0, jc: c.jc });
+    }).join("");
+  }
+  return "<w:tc><w:tcPr>" + pr + "</w:tcPr>" + body + "</w:tc>";
+}
+function tr(cells, o) {
+  o = o || {};
+  return "<w:tr><w:trPr><w:cantSplit/>" + (o.header ? "<w:tblHeader/>" : "") + (o.h ? '<w:trHeight w:val="' + o.h + '"/>' : "") + "</w:trPr>" + cells.join("") + "</w:tr>";
+}
+function tbl(widths, rows, o) {
+  o = o || {};
+  var total = widths.reduce(function (a, b) { return a + b; }, 0);
+  var line = function (n, col, sz) { return "<w:" + n + ' w:val="single" w:sz="' + (sz || 4) + '" w:space="0" w:color="' + col + '"/>'; };
+  var none = function (n) { return "<w:" + n + ' w:val="nil"/>'; };
+  var borders = o.grid
+    ? line("top", RULE) + line("left", RULE) + line("bottom", RULE) + line("right", RULE) + line("insideH", RULE) + line("insideV", RULE)
+    : line("top", NAVY, 8) + none("left") + line("bottom", NAVY, 8) + none("right") + line("insideH", RULE) + none("insideV");
+  return '<w:tbl xmlns:w="' + W + '"><w:tblPr><w:tblW w:w="' + total + '" w:type="dxa"/><w:tblBorders>' + borders + "</w:tblBorders>" +
+    '<w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="70" w:type="dxa"/><w:left w:w="115" w:type="dxa"/><w:bottom w:w="70" w:type="dxa"/><w:right w:w="115" w:type="dxa"/></w:tblCellMar>' +
+    '<w:tblLook w:val="04A0" w:firstRow="1" w:lastRow="0" w:firstColumn="1" w:lastColumn="0" w:noHBand="0" w:noVBand="1"/><w:tblCaption w:val="Unit Plan Adjustments"/></w:tblPr><w:tblGrid>' +
+    widths.map(function (w) { return '<w:gridCol w:w="' + w + '"/>'; }).join("") + "</w:tblGrid>" + rows.join("") + "</w:tbl>";
+}
+function split(width, fr) {
+  var w = fr.map(function (f) { return Math.round(width * f); });
+  w[w.length - 1] = width - w.slice(0, -1).reduce(function (a, b) { return a + b; }, 0);
+  return w;
+}
+/* Title band: small capitals label over a bold title, white on navy. */
+function bandCell(label, title, w, span) {
+  return tc({ w: w, span: span, fill: NAVY, mar: [110, 110], paras:
+    paraXml(runXml(label, { b: true, caps: true, sp: 20, sz: 15, color: "C9D6E8" }), { after: 20 }) +
+    paraXml(runXml(title, { b: true, sz: 24, color: "FFFFFF" }), {}) });
+}
+function headCell(text, w) { return tc({ w: w, lines: text, b: true, caps: true, sp: 10, sz: 15, color: NAVY, fill: TINT }); }
+function prettyDate(d) { return d.toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" }); }
+
+function frag(dom, xml) {
+  var wrap = new DOMParser().parseFromString('<w:root xmlns:w="' + W + '">' + xml + "</w:root>", "application/xml");
+  if (wrap.getElementsByTagName("parsererror").length) throw new Error("Internal error building a table.");
+  var f = dom.createDocumentFragment();
+  for (var c = wrap.documentElement.firstChild; c; c = c.nextSibling) f.appendChild(dom.importNode(c, true));
+  return f;
+}
+
+function lessonBlockXml(lesson, p, width) {
+  var rows = lesson.rows.filter(function (r) { return r.on; }).concat(lesson.custom.filter(function (r) { return r.on; }));
+  if (!rows.length) return null;
+  rows = rows.slice().sort(function (a, b) {
+    var ia = DOMAIN_ORDER.indexOf(a.d), ib = DOMAIN_ORDER.indexOf(b.d);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+  });
+  var w = split(width, [0.19, 0.47, 0.19, 0.15]);
+  var out = [];
+  out.push(tr([bandCell("Adjustments for " + p.first, shortTitle(lesson.title), width, 4)], { header: true }));
+  if (lesson.acts.length) {
+    out.push(tr([tc({ w: width, span: 4, fill: BAND, mar: [50, 50], paras: paraXml(
+      runXml("This lesson includes  ", { b: true, sz: 16, color: NAVY }) +
+      runXml(lesson.acts.map(function (a) { return ACT_BY_ID[a].label.toLowerCase(); }).join("  ·  "), { sz: 16, color: MUTED }), {}) })], { header: true }));
+  }
+  out.push(tr([headCell("DIP area", w[0]), headCell("Adjustment", w[1]), headCell("Lesson focus", w[2]), headCell("Done / notes", w[3])], { header: true }));
+  var group = -1, prev = null;
+  rows.forEach(function (r) {
+    var first = r.d !== prev;
+    if (first) group++;
+    prev = r.d;
+    var fill = group % 2 ? BAND : null;
+    var tag = r.src === "dip" ? " (from DIP)" : r.src === "custom" ? "" : "";
+    out.push(tr([
+      tc({ w: w[0], fill: fill, vm: first ? "restart" : "cont", lines: DOMAIN_NAMES[r.d] || r.d, b: true, sz: 17, color: NAVY }),
+      tc({ w: w[1], fill: fill, lines: r.t + tag, sz: 19, color: INK }),
+      tc({ w: w[2], fill: fill, lines: r.why || "", sz: 16, color: MUTED }),
+      tc({ w: w[3], fill: fill, lines: "☐", sz: 20, color: MUTED })
+    ]));
+  });
+  return tbl(width ? w : w, out) + spacer(200);
+}
+function shortTitle(t) { t = String(t || "").replace(/\s+/g, " ").trim(); return t.length > 80 ? t.slice(0, 77) + "…" : t; }
+
+function profileXml(p, width) {
+  var lvlName = function (v) { return ["", "Supplementary", "Substantial", "Extensive"][v] || ""; };
+  var support = p.es === "one" ? "1:1 Education Support staff" : p.es === "shared" ? "Shared Education Support staff" : "None";
+  var x = '<w:p><w:pPr><w:pageBreakBefore/><w:spacing w:before="0" w:after="0" w:line="120" w:lineRule="auto"/></w:pPr></w:p>';
+
+  // Title band + key details grid
+  var g = split(width, [0.17, 0.33, 0.17, 0.33]);
+  var lab = function (t, w) { return tc({ w: w, fill: LABEL, lines: t, b: true, caps: true, sp: 10, sz: 15, color: NAVY, va: "center" }); };
+  var val = function (t, w) { return tc({ w: w, lines: t || " ", sz: 19, color: INK, va: "center" }); };
+  var rows = [tr([bandCell("Student adjustment profile · Confidential", p.name, width, 4)])];
+  rows.push(tr([lab("Year level", g[0]), val(p.year || "–", g[1]), lab("NCCD level", g[2]), val(p.level || "Not yet decided", g[3])]));
+  rows.push(tr([lab("Unit", g[0]), val(p.subject || (doc && doc.name ? doc.name.replace(/\.docx$/i, "") : "–"), g[1]), lab("Adult support", g[2]), val(support, g[3])]));
+  rows.push(tr([lab("Prepared", g[0]), val(prettyDate(new Date()), g[1]), lab("Review by", g[2]), val(" ", g[3])]));
+  x += tbl(g, rows, { grid: true }) + spacer(160);
+
+  // About the student
+  var about = [];
+  if (p.strengths) about.push(["Strengths", p.strengths]);
+  if (p.interests.length) about.push(["Interests", p.interests.join(", ")]);
+  var pr = PREFS.filter(function (q) { return p.prefs[q[0]]; }).map(function (q) { return q[1]; });
+  if (pr.length) about.push(["Learns best with", pr]);
+  if (p.helps) about.push(["When stuck or upset, it helps to", p.helps]);
+  if (p.avoid) about.push(["Please avoid", p.avoid]);
+  if (about.length) {
+    var a = split(width, [0.27, 0.73]);
+    var arows = [tr([tc({ w: width, span: 2, fill: TINT, lines: "About " + p.first, b: true, caps: true, sp: 10, sz: 16, color: NAVY })])];
+    about.forEach(function (r) {
+      arows.push(tr([tc({ w: a[0], lines: r[0], b: true, sz: 17, color: NAVY }), tc({ w: a[1], lines: r[1], bullet: true, sz: 19, color: INK })]));
+    });
+    x += tbl(a, arows) + spacer(160);
+  }
+
+  // DIP areas
+  var every = everyLesson(p);
+  var d = split(width, [0.2, 0.13, 0.3, 0.37]);
+  var drows = [tr([headCell("DIP area", d[0]), headCell("Level", d[1]), headCell("Identified needs", d[2]), headCell("Adjustments in every lesson", d[3])], { header: true })];
+  var n = 0;
+  DOMAINS.forEach(function (dm) {
+    if (!p.levels[dm.id]) return;
+    var needs = dm.needs.filter(function (q) { return p.needs[q[0]]; }).map(function (q) { return q[1]; });
+    var adj = (p.dip[dm.id] || []).slice();
+    every.forEach(function (e) { if (e.d === dm.id) adj.push(e.t); });
+    var fill = n++ % 2 ? BAND : null;
+    drows.push(tr([
+      tc({ w: d[0], fill: fill, lines: dm.name, b: true, sz: 17, color: NAVY }),
+      tc({ w: d[1], fill: fill, lines: lvlName(p.levels[dm.id]), sz: 17, color: INK }),
+      tc({ w: d[2], fill: fill, lines: needs.length ? needs : ["See the student's DIP"], bullet: true, sz: 17, color: INK }),
+      tc({ w: d[3], fill: fill, lines: adj.length ? adj : ["See each lesson table"], bullet: true, sz: 17, color: adj.length ? INK : MUTED })
+    ]));
+  });
+  if (n) {
+    x += paraXml(runXml("Disability Inclusion Profile areas", { b: true, sz: 22, color: NAVY }), { keep: true, after: 80 }) + tbl(d, drows) + spacer(120);
+  }
+  x += paraXml(runXml("How to use this plan. ", { b: true, sz: 15, color: MUTED }) +
+    runXml("Each lesson below has a table of adjustments for " + p.first + ", matched to their DIP needs, learning preferences and the activities in that lesson. Tick Done and add notes as you go, to support NCCD records. Suggestions are a starting point: review them with the Student Support Group. Store this document on the school's approved system.", { sz: 15, color: MUTED }), { after: 0 });
+  return x + pageBreak();
+}
+
+function isSameMarker(p, word) { var m = textOf(p).match(markerRe(doc.word)); return !!m && normWord(m[1]) === word; }
+function buildOutput() {
+  var p = readProfile();
+  var d = parseZip(doc.bytes);        // fresh copy each time
+  var found = findLessonSets(d, doc.word);
+  var set = found.sets.filter(function (s) { return s.key === doc.setKey; })[0];
+  if (!set) throw new Error("The lessons couldn't be found again. Please go back to step 4 and reload the plan.");
+  var place = $("o-place").value;
+  var count = 0;
+  set.items.forEach(function (it, k) {
+    var lesson = lessons[k];
+    if (!lesson || !lesson.on) return;
+    var width = sectWidthAt(d.dom, found.nodes, it.ni);
+    if (it.kind === "row") {
+      var grid = kid(it.table, "tblGrid"), cols = grid ? kids(grid, "gridCol") : [];
+      var tw = cols.reduce(function (a, c) { return a + (Number(wattr(c, "w")) || 0); }, 0) || width;
+      var n = Math.max(cols.length, 1);
+      var inner = lessonBlockXml(lesson, p, Math.max(tw - 260, 3000));
+      if (!inner) return;
+      var row = "<w:tr><w:tc><w:tcPr><w:tcW w:w=\"" + tw + "\" w:type=\"dxa\"/>" + (n > 1 ? '<w:gridSpan w:val="' + n + '"/>' : "") +
+        "</w:tcPr>" + spacer(40) + inner + "</w:tc></w:tr>";
+      var ref = place === "start" ? it.node : it.lastRow;
+      var added = frag(d.dom, row).firstChild;
+      ref.parentNode.insertBefore(added, ref.nextSibling);
+      fixMergesBelow(added);
+    } else {
+      var x = lessonBlockXml(lesson, p, width);
+      if (!x) return;
+      var anchor = it.kind === "tbl" ? it.lastNode : (place === "start" ? it.node : it.lastNode);
+      anchor.parentNode.insertBefore(frag(d.dom, x), anchor.nextSibling);
+    }
+    count++;
+  });
+  if ($("o-summary").value === "yes" && set.items.length) {
+    var first = set.items[0], before = first.kind === "row" ? first.table : first.node;
+    // keep a heading such as "Week 1" together with the lessons under it
+    var prev = before.previousSibling;
+    while (prev && prev.nodeType === 1 && prev.localName === "p" && !textOf(prev).trim() && !prev.getElementsByTagNameNS(W, "sectPr").length) prev = prev.previousSibling;
+    if (prev && prev.nodeType === 1 && prev.localName === "p" && (headingLevel(prev, d.styles) != null || boldShort(prev)) && !isSameMarker(prev, set.word)) before = prev;
+    before.parentNode.insertBefore(frag(d.dom, profileXml(p, sectWidthAt(d.dom, found.nodes, first.ni))), before);
+  }
+  var xml = new XMLSerializer().serializeToString(d.dom);
+  if (!/^<\?xml/.test(xml)) xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n' + xml;
+  var out = {};
+  Object.keys(d.files).forEach(function (k) { out[k] = d.files[k]; });
+  out[d.path] = fflate.strToU8(xml);
+  return { bytes: fflate.zipSync(out, { level: 6 }), count: count };
+}
+
+/* Build a simple .docx from pasted text so it goes through the same steps. */
+function docxFromText(text) {
+  var re = markerRe("");
+  var body = text.replace(/\r/g, "").split("\n").map(function (line) {
+    var t = line.replace(/\t/g, "    ");
+    if (!t.trim()) return "<w:p/>";
+    if (re.test(t) && t.trim().length < 200) return '<w:p><w:pPr><w:pStyle w:val="Heading2"/></w:pPr>' + runXml(t.trim()) + "</w:p>";
+    return "<w:p>" + runXml(t) + "</w:p>";
+  }).join("");
+  var docXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="' + W + '"><w:body>' + body +
+    '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>';
+  var styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="' + W + '"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="en-AU"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="100" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>' +
+    '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>' +
+    '<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:keepNext/><w:spacing w:before="280" w:after="80"/><w:outlineLvl w:val="1"/></w:pPr><w:rPr><w:b/><w:color w:val="1F3A5F"/><w:sz w:val="28"/></w:rPr></w:style></w:styles>';
+  var files = {
+    "[Content_Types].xml": '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>',
+    "_rels/.rels": '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',
+    "word/_rels/document.xml.rels": '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>',
+    "word/document.xml": docXml,
+    "word/styles.xml": styles
+  };
+  var u = {};
+  Object.keys(files).forEach(function (k) { u[k] = fflate.strToU8(files[k]); });
+  return fflate.zipSync(u, { level: 6 });
+}
+
+/* ===================================================================== Loading a plan */
+
+function setMsg(text, kind) { var m = $("load-msg"); m.className = "msg" + (kind ? " " + kind : ""); m.innerHTML = text || ""; }
+
+function loadBytes(u8, name) {
+  var d;
+  try { d = parseZip(u8); } catch (e) { doc = null; setMsg(esc(e.message), "err"); refreshDetect(null); return; }
+  doc = { bytes: u8, name: name, word: $("marker-word").value.trim(), setKey: null };
+  scan(d);
+}
+function scan(d) {
+  d = d || parseZip(doc.bytes);
+  doc.word = $("marker-word").value.trim();
+  var found = findLessonSets(d, doc.word);
+  doc.sets = found.sets;
+  if (!found.sets.length) {
+    doc.setKey = null;
+    setMsg("<strong>" + esc(doc.name) + "</strong> loaded, but no lessons were found. Lessons need to start with a line or table row such as \"Lesson 1\", \"Session 2\" or \"Week 3\". If your plan uses a different word (for example \"Activity\"), type it below and press Look again.", "warn");
+  } else {
+    doc.setKey = found.sets[0].key;
+    setMsg("<strong>" + esc(doc.name) + "</strong> loaded. Found " + esc(found.sets[0].label) + ". Check the list below, then press Next.", "ok");
+  }
+  refreshDetect(found);
+}
+function refreshDetect(found) {
+  $("detect").hidden = !doc;
+  var pick = $("set-pick");
+  pick.innerHTML = "";
+  if (found && found.sets.length) {
+    found.sets.forEach(function (s) { pick.appendChild(el("option", { value: s.key }, esc(s.label))); });
+    pick.value = doc.setKey;
+    pick.disabled = found.sets.length < 2;
+  } else {
+    pick.appendChild(el("option", { value: "" }, "None found"));
+    pick.disabled = true;
+  }
+  listLessons();
+}
+function currentSet() { return doc && doc.sets ? doc.sets.filter(function (s) { return s.key === doc.setKey; })[0] : null; }
+function listLessons() {
+  var s = currentSet();
+  var ul = $("lesson-list");
+  ul.innerHTML = "";
+  if (s) s.items.forEach(function (it) { ul.appendChild(el("li", null, esc(shortTitle(it.title)))); });
+  $("to-review").disabled = !s;
+  lessons = [];
+  document.querySelectorAll('#steps button[data-go="4"]').forEach(function (b) { b.disabled = !s; });
+}
+
+function readFile(file) {
+  if (!file) return;
+  if (!/\.docx$/i.test(file.name)) {
+    setMsg(/\.doc$/i.test(file.name) ? "This is an older .doc file. Open it in Word and choose Save As → Word Document (.docx), then load that." :
+      /\.pdf$/i.test(file.name) ? "PDFs can't be changed and given back as the same document. Please load the Word (.docx) version of your unit plan, or paste the text below." :
+      "Please choose a Word document (.docx).", "err");
+    return;
+  }
+  busy(true, "Reading your unit plan…");
+  var r = new FileReader();
+  r.onload = function () { busy(false); loadBytes(new Uint8Array(r.result), file.name); };
+  r.onerror = function () { busy(false); setMsg("The file couldn't be read.", "err"); };
+  r.readAsArrayBuffer(file);
+}
+
+/* ===================================================================== Review */
+
+function buildReview() {
+  var p = readProfile();
+  var s = currentSet();
+  if (!s) return;
+  var key = JSON.stringify(p) + "|" + doc.setKey + "|" + doc.name;
+  if (profileCache !== key || lessons.length !== s.items.length) {
+    var old = lessons;
+    lessons = s.items.map(function (it, k) {
+      var prev = old[k] && old[k].title === it.title ? old[k] : null;
+      var L = { title: it.title, endText: it.endText, text: it.text, acts: prev ? prev.acts : detectActs(it.text), on: prev ? prev.on : true, custom: prev ? prev.custom : [] };
+      L.rows = generateFor(L, k, p);
+      return L;
+    });
+    profileCache = key;
+  }
+  // summary
+  var active = DOMAINS.filter(function (d) { return p.levels[d.id]; }).map(function (d) { return d.name; });
+  var pr = PREFS.filter(function (x) { return p.prefs[x[0]]; }).map(function (x) { return x[1].toLowerCase(); });
+  $("summary").innerHTML =
+    "<p><strong>" + esc(p.name) + "</strong>" + (p.year ? ", " + esc(p.year) : "") + (p.level ? " &middot; " + esc(p.level) + " adjustment" : "") + "</p>" +
+    "<p>DIP areas: " + (active.length ? esc(joinNice(active)) : "<em>none chosen yet. Go back to step 2 to add needs.</em>") + "</p>" +
+    (pr.length ? "<p>Learns best with: " + esc(pr.join("; ")) + "</p>" : "") +
+    "<p>Unit plan: " + esc(doc.name) + " &middot; " + lessons.length + " lesson" + (lessons.length === 1 ? "" : "s") + "</p>";
+  var box = $("lessons");
+  box.innerHTML = "";
+  lessons.forEach(function (L, k) { box.appendChild(lessonCard(L, k, p)); });
+}
+
+function lessonCard(L, k, p) {
+  var card = el("div", { "class": "lesson" + (L.on ? "" : " off") });
+  var head = el("div", { "class": "lesson-head" });
+  head.innerHTML = "<h3>" + esc(shortTitle(L.title)) + "</h3>";
+  var onLbl = el("label", { "class": "check" }, '<input type="checkbox"' + (L.on ? " checked" : "") + "> Add table to this lesson");
+  onLbl.querySelector("input").addEventListener("change", function (e) { L.on = e.target.checked; card.classList.toggle("off", !L.on); });
+  head.appendChild(onLbl);
+  card.appendChild(head);
+  if (L.endText && L.endText.trim()) {
+    var et = L.endText.replace(/\s+/g, " ").trim();
+    card.appendChild(el("p", { "class": "ends" }, "<b>Table goes after:</b> \u201c" + esc(et.length > 110 ? et.slice(0, 107) + "\u2026" : et) + "\u201d"));
+  }
+
+  var acts = el("div", { "class": "acts" });
+  acts.innerHTML = '<p class="lbl">Activities found in this lesson (tap to change)</p>';
+  var chips = el("div", { "class": "chips" });
+  ACTS.forEach(function (a) {
+    var c = el("label", { "class": "chip small" }, '<input type="checkbox"' + (L.acts.indexOf(a.id) >= 0 ? " checked" : "") + "> " + esc(a.label));
+    c.querySelector("input").addEventListener("change", function (e) {
+      if (e.target.checked) { if (L.acts.indexOf(a.id) < 0) L.acts.push(a.id); }
+      else L.acts = L.acts.filter(function (x) { return x !== a.id; });
+      L.rows = generateFor(L, k, readProfile());
+      renderRows();
+    });
+    chips.appendChild(c);
+  });
+  acts.appendChild(chips);
+  card.appendChild(acts);
+
+  var tbl = el("table", { "class": "adj" });
+  card.appendChild(tbl);
+  function renderRows() {
+    var all = L.rows.concat(L.custom);
+    tbl.innerHTML = "<thead><tr><th></th><th>DIP area</th><th>Adjustment</th><th class=\"why\">Linked to</th></tr></thead>";
+    var tb = el("tbody");
+    if (!all.length) tb.innerHTML = '<tr><td colspan="4" style="color:var(--muted)">No adjustments for this lesson yet. Add needs in step 2, change the activities above, or add your own below.</td></tr>';
+    all.forEach(function (r) {
+      var tr = el("tr", r.on ? null : { "class": "x" });
+      tr.innerHTML = '<td class="c"><input type="checkbox" aria-label="Include this adjustment"' + (r.on ? " checked" : "") + '></td><td class="dom">' + esc(DOMAIN_NAMES[r.d] || r.d) +
+        (r.src === "dip" ? '<span class="tag">DIP</span>' : r.src === "custom" ? '<span class="tag">yours</span>' : "") + "</td><td>" + esc(r.t) + '</td><td class="why">' + esc(r.why || "") + "</td>";
+      tr.querySelector("input").addEventListener("change", function (e) { r.on = e.target.checked; tr.className = r.on ? "" : "x"; });
+      tb.appendChild(tr);
+    });
+    tbl.appendChild(tb);
+  }
+  renderRows();
+
+  var add = el("div", { "class": "add-row" });
+  var sel = el("select", { "aria-label": "DIP area for your adjustment" });
+  DOMAIN_ORDER.forEach(function (d) { sel.appendChild(el("option", { value: d }, esc(DOMAIN_NAMES[d]))); });
+  var inp = el("input", { type: "text", autocomplete: "off", placeholder: "Add your own adjustment for this lesson" });
+  var btn = el("button", { type: "button", "class": "btn-small" }, "Add");
+  function doAdd() {
+    var t = inp.value.trim(); if (!t) return;
+    L.custom.push({ d: sel.value, t: t, why: "Added by teacher", on: true, src: "custom" });
+    inp.value = ""; renderRows();
+  }
+  btn.addEventListener("click", doAdd);
+  inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); doAdd(); } });
+  add.appendChild(sel); add.appendChild(inp); add.appendChild(btn);
+  card.appendChild(add);
+  return card;
+}
+
+function download() {
+  if (!doc) return;
+  busy(true, "Building your document…");
+  setTimeout(function () {
+    try {
+      var res = buildOutput();
+      var base = (doc.base || doc.name).replace(/\.docx$/i, "");
+      var names = (doc.students || []).concat([firstName()]);
+      var fname = (base + " - adjustments for " + joinNice(names)).replace(/[\\\/:*?"<>|]+/g, "") + ".docx";
+      var blob = new Blob([res.bytes], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = fname;
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+      lastOutput = { bytes: res.bytes, names: names, base: base };
+      $("done-names").textContent = joinNice(names) + "\u2019s";
+      $("next-student").hidden = false;
+      $("dl-msg").textContent = "Saved “" + fname + "” to your Downloads folder with " + res.count + " lesson table" + (res.count === 1 ? "" : "s") + ". Store it on your school's approved system.";
+    } catch (e) {
+      $("dl-msg").textContent = "Sorry, something went wrong: " + e.message;
+    }
+    busy(false);
+  }, 30);
+}
+
+/* ===================================================================== Several students, saved answers */
+
+var lastOutput = null;
+function addAnotherStudent() {
+  if (!lastOutput) return;
+  var keepWord = $("marker-word").value, place = $("o-place").value, summ = $("o-summary").value;
+  $("form").reset();
+  $("marker-word").value = keepWord; $("o-place").value = place; $("o-summary").value = summ;
+  doc = { bytes: lastOutput.bytes, name: doc.name, base: lastOutput.base, students: lastOutput.names, word: keepWord, setKey: null };
+  lessons = []; profileCache = null; lastOutput = null;
+  $("next-student").hidden = true; $("dl-msg").textContent = ""; $("answers-msg").innerHTML = "";
+  markDomains(); updateNames();
+  scan();
+  setMsg("The unit plan already has adjustments for <strong>" + esc(joinNice(doc.students)) + "</strong>. The next student's tables will be added after theirs.", "ok");
+  showStep(0);
+}
+
+var FIELDS = ["s-name", "s-year", "s-level", "s-es", "s-subject", "p-interests", "p-strengths", "p-helps", "p-avoid"];
+function saveAnswers() {
+  if (!checkName()) { showStep(0); return; }
+  var data = { app: "Unit Plan Adjustments", version: 1, saved: new Date().toISOString().slice(0, 10), fields: {}, levels: {}, dip: {}, needs: [], prefs: [] };
+  FIELDS.forEach(function (id) { data.fields[id] = $(id).value; });
+  DOMAINS.forEach(function (d) {
+    data.levels[d.id] = document.querySelector('[data-level="' + d.id + '"]').value;
+    data.dip[d.id] = document.querySelector('[data-dip="' + d.id + '"]').value;
+  });
+  document.querySelectorAll("[data-need]:checked").forEach(function (c) { data.needs.push(c.dataset.need); });
+  document.querySelectorAll("[data-pref]:checked").forEach(function (c) { data.prefs.push(c.dataset.pref); });
+  var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = ($("s-name").value.trim() + " - student answers").replace(/[\\\/:*?"<>|]+/g, "") + ".json";
+  document.body.appendChild(a); a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  $("dl-msg").textContent = "Saved the answers file to your Downloads folder. It contains student information, so keep it on the school's approved system.";
+}
+function loadAnswers(file) {
+  var m = $("answers-msg");
+  if (!file) return;
+  var r = new FileReader();
+  r.onload = function () {
+    var data;
+    try { data = JSON.parse(r.result); } catch (e) { data = null; }
+    if (!data || data.app !== "Unit Plan Adjustments" || !data.fields) {
+      m.className = "msg err"; m.textContent = "That file isn't a saved answers file from this program."; return;
+    }
+    FIELDS.forEach(function (id) { if (data.fields[id] != null) $(id).value = String(data.fields[id]); });
+    DOMAINS.forEach(function (d) {
+      var lv = data.levels && data.levels[d.id];
+      if (/^[0-3]$/.test(String(lv))) document.querySelector('[data-level="' + d.id + '"]').value = String(lv);
+      document.querySelector('[data-dip="' + d.id + '"]').value = (data.dip && data.dip[d.id]) ? String(data.dip[d.id]) : "";
+    });
+    var needs = data.needs || [], prefs = data.prefs || [];
+    document.querySelectorAll("[data-need]").forEach(function (c) { c.checked = needs.indexOf(c.dataset.need) >= 0; });
+    document.querySelectorAll("[data-pref]").forEach(function (c) { c.checked = prefs.indexOf(c.dataset.pref) >= 0; });
+    markDomains(); updateNames(); checkName();
+    profileCache = null;
+    m.className = "msg ok";
+    m.textContent = "Loaded the answers for " + ($("s-name").value.trim() || "the student") + (data.saved ? " (saved " + data.saved + ")" : "") + ". Check they're still current, then press Next.";
+  };
+  r.readAsText(file);
+}
+
+/* ===================================================================== Wiring */
+
+function init() {
+  buildDomains();
+  buildPrefs();
+  markDomains();
+  $("s-name").addEventListener("input", function () { updateNames(); if ($("s-name").value.trim()) { $("f-name").classList.remove("bad"); $("name-err").hidden = true; } });
+  $("s-level").addEventListener("change", function () {
+    // raise domains that are on but lower than the overall level
+    var dl = Number(defaultLevel());
+    document.querySelectorAll("[data-level]").forEach(function (s) { if (s.value !== "0" && Number(s.value) < dl) s.value = String(dl); });
+  });
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest ? e.target.closest("[data-next],[data-back],[data-go]") : null;
+    if (!t) return;
+    if (t.hasAttribute("data-next")) showStep(current + 1);
+    else if (t.hasAttribute("data-back")) showStep(current - 1);
+    else showStep(Number(t.dataset.go));
+  });
+  $("to-review").addEventListener("click", function () { showStep(4); });
+  var drop = $("drop"), file = $("file");
+  file.addEventListener("change", function () { readFile(file.files[0]); file.value = ""; });
+  ["dragenter", "dragover"].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add("over"); }); });
+  ["dragleave", "drop"].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove("over"); }); });
+  drop.addEventListener("drop", function (e) { if (e.dataTransfer.files[0]) readFile(e.dataTransfer.files[0]); });
+  window.addEventListener("dragover", function (e) { e.preventDefault(); });
+  window.addEventListener("drop", function (e) { e.preventDefault(); });
+  $("use-paste").addEventListener("click", function () {
+    var t = $("paste").value;
+    if (!t.trim()) { setMsg("Paste your unit plan into the box first.", "warn"); return; }
+    loadBytes(docxFromText(t), "Unit plan.docx");
+  });
+  $("rescan").addEventListener("click", function () { if (doc) scan(); });
+  $("set-pick").addEventListener("change", function () { doc.setKey = $("set-pick").value; listLessons(); });
+  $("download").addEventListener("click", download);
+  $("save-answers").addEventListener("click", saveAnswers);
+  $("add-student").addEventListener("click", addAnotherStudent);
+  $("answers-file").addEventListener("change", function () { loadAnswers($("answers-file").files[0]); $("answers-file").value = ""; });
+  window.addEventListener("beforeunload", function (e) {
+    if ($("s-name").value.trim() || doc) { e.preventDefault(); e.returnValue = ""; }
+  });
+  showStep(0);
+}
+init();
+})();
+
+</script>
+</body>
+</html>
