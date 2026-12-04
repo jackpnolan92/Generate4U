@@ -1,0 +1,11 @@
+# Never commit real school data.
+*.csv
+*.xls
+*.xlsx
+!builds/learning-walks/Sample timetable.xlsx
+!docs/downloads/Sample timetable.xlsx
+*.pdf
+.DS_Store
+__pycache__/
+# The website is built by GitHub (see .github/workflows/publish.yml); don't commit it.
+docs/

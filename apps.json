@@ -1,0 +1,237 @@
+{
+  "site": {
+    "name": "Generate4U",
+    "short_name": "Generate4U",
+    "tagline": "Free offline programs for Victorian schools",
+    "intro": "Every Generate4U program runs in your web browser, works with no internet once installed, and keeps all student and staff information on your own device. Install Generate4U once to get every program, or download them all in one zip.",
+    "theme_color": "#312e81",
+    "background_color": "#f8fafc",
+    "icon_text": "G4U",
+    "feedback_url": "",
+    "feedback_email": ""
+  },
+  "apps": [
+    {
+      "id": "maths-starters",
+      "name": "Classroom Starters",
+      "short_name": "Starters",
+      "version": "2.0.0",
+      "description": "Projector-friendly warm-ups for Maths, English, Humanities and Science, with a 5-minute timer. Connections, Two Truths and a Lie, Odd One Out, Who Am I?, Unscramble and more.",
+      "audience": "Teachers, for the classroom projector",
+      "data_note": "No student information is entered or stored.",
+      "devices": "Windows, Mac, Chromebook, iPad, Android",
+      "source": "builds/maths-starters/Classroom Starters.html",
+      "download_name": "Classroom Starters.html",
+      "extra_downloads": [],
+      "theme_color": "#1d4ed8",
+      "background_color": "#ffffff",
+      "icon_text": "CS",
+      "changelog": [
+        {
+          "version": "2.0.0",
+          "date": "2026-11",
+          "notes": [
+            "Renamed from Classroom Math Starters: now covers Maths, English, Humanities and Science, with subject tabs on the launcher.",
+            "Connections and Two Truths and a Lie now work in every subject.",
+            "New for every subject: Odd One Out, Who Am I? and Unscramble.",
+            "The maths activities are unchanged."
+          ]
+        },
+        {
+          "version": "1.3.0",
+          "date": "2026-11",
+          "notes": [
+            "Now part of Generate4U: install once to get every program offline.",
+            "Clear message instead of a blank page when opened in a preview that can't run it.",
+            "Touch improvements for tablets and phones."
+          ]
+        },
+        {
+          "version": "1.2.0",
+          "date": "2026-11",
+          "notes": [
+            "Math Connections: no more tiles that fit two groups at once.",
+            "Equivalent fractions only show exact decimals and percentages."
+          ]
+        },
+        {
+          "version": "1.1.0",
+          "date": "2026-11",
+          "notes": [
+            "Works fully offline: all internet dependencies removed and network access blocked.",
+            "Several bug fixes in the Equation Solver and Mystery Number."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "student-profiles",
+      "name": "Student Profiles",
+      "short_name": "Profiles",
+      "version": "1.4.0",
+      "description": "Behaviour, attendance and wellbeing dashboard built from Compass CSV exports: whole school, year level, form group and individual student views.",
+      "audience": "Wellbeing and leadership staff",
+      "data_note": "Compass exports are read on the device only. Manual tracking counts are saved in this browser only and can be cleared at any time.",
+      "devices": "Windows, Mac, Chromebook, iPad (laptop or tablet screen recommended)",
+      "source": "builds/student-profiles/Student-Profiles.html",
+      "download_name": "Student-Profiles.html",
+      "extra_downloads": [],
+      "theme_color": "#1e2d3a",
+      "background_color": "#f5f2ec",
+      "icon_text": "SP",
+      "changelog": [
+        {
+          "version": "1.4.0",
+          "date": "2026-12",
+          "notes": [
+            "Fixed blank Dashboard Summary charts after choosing a year level or form group.",
+            "Year-Level Insights now show for year and class views too, with the selected year highlighted."
+          ]
+        },
+        {
+          "version": "1.3.0",
+          "date": "2026-11",
+          "notes": [
+            "First public release, as part of Generate4U.",
+            "School-specific names removed. Plan categories (IEP, BSP, Safety Plan, Modified Timetable) are now matched by their general names, so any school's Compass categories work."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "learning-walks",
+      "name": "Learning Walks",
+      "short_name": "Learning Walks",
+      "version": "1.0.0",
+      "description": "Load your school's timetable workbook and see which colleagues are free at the same time as you, to arrange learning walks.",
+      "audience": "All teaching staff",
+      "data_note": "The timetable is read on the device and is only saved if you tick “Remember this timetable on this device”.",
+      "devices": "Windows, Mac, Chromebook, iPad, phones",
+      "source": "builds/learning-walks/LearningWalks.html",
+      "download_name": "LearningWalks.html",
+      "extra_downloads": [
+        {
+          "file": "builds/learning-walks/Sample timetable.xlsx",
+          "label": "Sample timetable"
+        }
+      ],
+      "theme_color": "#0f766e",
+      "background_color": "#ffffff",
+      "icon_text": "LW",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11",
+          "notes": [
+            "First public release, as part of Generate4U.",
+            "Load any school's .xlsx timetable in the browser, with built-in sample data to try it out.",
+            "Choose which periods count and leave out placeholder sheets such as Vacancy and CRT."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "plan-generator",
+      "name": "Generate4U IEP & BSP Planner",
+      "short_name": "IEP Planner",
+      "version": "1.3.3",
+      "description": "Write a Behaviour Support Plan and an Individual Education Plan with a step-by-step form, then export them as documents.",
+      "audience": "Teachers, learning support and wellbeing staff",
+      "devices": "Windows, Mac, Chromebook (iPad: install Generate4U; not yet fully tested)",
+      "data_note": "Your draft and your school's letterhead are saved on this device only.",
+      "source": "builds/plan-generator/iep-generator.html",
+      "download_name": "IEP-BSP-Planner.html",
+      "theme_color": "#7c2d12",
+      "icon_text": "IEP",
+      "changelog": [
+        {
+          "version": "1.3.3",
+          "date": "2026-12",
+          "notes": [
+            "Exported IEP, BSP and Adjustments now follow the Victorian Department templates; signature section removed."
+          ]
+        },
+        {
+          "version": "1.3.2",
+          "date": "2026-12",
+          "notes": [
+            "IEP, BSP and Adjustments documents have a new professional layout: title block with your letterhead, a clean details table, clear headings, a signature table, and proper Word page headers and footers."
+          ]
+        },
+        {
+          "version": "1.3.1",
+          "date": "2026-11",
+          "notes": [
+            "Starts with a blank letterhead so each school adds its own."
+          ]
+        },
+        {
+          "version": "1.3.0",
+          "date": "2026-11",
+          "notes": [
+            "Each school can set its own letterhead (school name and logo), stored only on that computer.",
+            "Work is autosaved on the device and offered back if the window closes.",
+            "Install guidance for the security warnings now ships with every release."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "adjust-me",
+      "name": "Adjust Me",
+      "short_name": "Adjust Me",
+      "version": "1.0.0",
+      "description": "Load a worksheet (Word, PDF, or a Google Doc downloaded as Word), tick a student's Disability Inclusion Profile adjustments, and download an adjusted copy as Word or PDF.",
+      "audience": "Teachers and learning support staff",
+      "data_note": "The document is read on the device only and is never saved. Only your adjustment choices are remembered in this browser.",
+      "devices": "Windows, Mac, Chromebook, iPad",
+      "source": "builds/adjust-me/Adjust Me.html",
+      "download_name": "Adjust Me.html",
+      "extra_downloads": [],
+      "theme_color": "#6d28d9",
+      "icon_text": "AM",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11",
+          "notes": [
+            "First release, as part of Generate4U.",
+            "Reads Word (.docx) and PDF worksheets, and Google Docs downloaded as .docx.",
+            "Adjustments: font, text size, line and letter spacing, page colour, simpler words and shorter sentences, bold instruction words, key words box, chunking, question boxes, one question per page, tick boxes, fewer questions, extra writing space, picture cues and picture size.",
+            "Download as an editable Word file, or print or save as PDF. Works with no internet; nothing leaves the device."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unit-plan-adjustments",
+      "name": "Unit Plan Adjustments",
+      "short_name": "Unit Plan Adj.",
+      "version": "1.2.0",
+      "description": "Answer a few questions about a student, load your unit plan (.docx), and get the same plan back with a DIP adjustment table for every lesson.",
+      "audience": "Teachers and learning support staff",
+      "devices": "Windows, Mac, Chromebook, iPad",
+      "data_note": "The student's name is only used in your downloaded document. Nothing is saved unless you save the answers to a file yourself.",
+      "source": "builds/unit-plan-adjustments/Unit Plan Adjustments.html",
+      "download_name": "Unit Plan Adjustments.html",
+      "extra_downloads": [
+        {
+          "file": "builds/unit-plan-adjustments/Sample unit plan (Year 8 Science).docx",
+          "label": "Sample unit plan"
+        }
+      ],
+      "theme_color": "#0e7490",
+      "icon_text": "UPA",
+      "changelog": [
+        {
+          "version": "1.2.0",
+          "date": "2026-12",
+          "notes": [
+            "First release in Generate4U.",
+            "Adds a DIP adjustment table for every lesson of your own Word unit plan, using the six Disability Inclusion Profile areas."
+          ]
+        }
+      ]
+    }
+  ]
+}

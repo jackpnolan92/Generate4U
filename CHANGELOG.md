@@ -1,0 +1,71 @@
+# Generate4U changelog
+
+Generated from `apps.json` by `tools/build.py`. Edit `apps.json`, not this file.
+
+## Classroom Starters
+
+### 2.0.0 (2026-11)
+- Renamed from Classroom Math Starters: now covers Maths, English, Humanities and Science, with subject tabs on the launcher.
+- Connections and Two Truths and a Lie now work in every subject.
+- New for every subject: Odd One Out, Who Am I? and Unscramble.
+- The maths activities are unchanged.
+
+### 1.3.0 (2026-11)
+- Now part of Generate4U: install once to get every program offline.
+- Clear message instead of a blank page when opened in a preview that can't run it.
+- Touch improvements for tablets and phones.
+
+### 1.2.0 (2026-11)
+- Math Connections: no more tiles that fit two groups at once.
+- Equivalent fractions only show exact decimals and percentages.
+
+### 1.1.0 (2026-11)
+- Works fully offline: all internet dependencies removed and network access blocked.
+- Several bug fixes in the Equation Solver and Mystery Number.
+
+## Student Profiles
+
+### 1.4.0 (2026-12)
+- Fixed blank Dashboard Summary charts after choosing a year level or form group.
+- Year-Level Insights now show for year and class views too, with the selected year highlighted.
+
+### 1.3.0 (2026-11)
+- First public release, as part of Generate4U.
+- School-specific names removed. Plan categories (IEP, BSP, Safety Plan, Modified Timetable) are now matched by their general names, so any school's Compass categories work.
+
+## Learning Walks
+
+### 1.0.0 (2026-11)
+- First public release, as part of Generate4U.
+- Load any school's .xlsx timetable in the browser, with built-in sample data to try it out.
+- Choose which periods count and leave out placeholder sheets such as Vacancy and CRT.
+
+## Generate4U IEP & BSP Planner
+
+### 1.3.3 (2026-12)
+- Exported IEP, BSP and Adjustments now follow the Victorian Department templates; signature section removed.
+
+### 1.3.2 (2026-12)
+- IEP, BSP and Adjustments documents have a new professional layout: title block with your letterhead, a clean details table, clear headings, a signature table, and proper Word page headers and footers.
+
+### 1.3.1 (2026-11)
+- Starts with a blank letterhead so each school adds its own.
+
+### 1.3.0 (2026-11)
+- Each school can set its own letterhead (school name and logo), stored only on that computer.
+- Work is autosaved on the device and offered back if the window closes.
+- Install guidance for the security warnings now ships with every release.
+
+## Adjust Me
+
+### 1.0.0 (2026-11)
+- First release, as part of Generate4U.
+- Reads Word (.docx) and PDF worksheets, and Google Docs downloaded as .docx.
+- Adjustments: font, text size, line and letter spacing, page colour, simpler words and shorter sentences, bold instruction words, key words box, chunking, question boxes, one question per page, tick boxes, fewer questions, extra writing space, picture cues and picture size.
+- Download as an editable Word file, or print or save as PDF. Works with no internet; nothing leaves the device.
+
+## Unit Plan Adjustments
+
+### 1.2.0 (2026-12)
+- First release in Generate4U.
+- Adds a DIP adjustment table for every lesson of your own Word unit plan, using the six Disability Inclusion Profile areas.
