@@ -153,6 +153,55 @@ def main():
                       if rng.random() < 0.75 else ""})
     write("Support plans and adjustments (SAMPLE).csv", plans)
 
+    # ---- Compass Chronicle entries export (same columns as Compass; names as "First Last") ----------
+    chron, entry = [], 500000
+    staff = ["Learning Support Leader", "Year Level Coordinator", "Wellbeing Officer", "Classroom Teacher"]
+    def first_last(name):
+        last, first = [x.strip() for x in name.split(",", 1)]
+        return first + " " + last
+    def add(s, category, when, overview, details, author):
+        nonlocal_entry[0] += 1
+        info = s["years"].get(2026, {})
+        chron.append({"Form Group": info.get("form", ""), "Student Name": first_last(s["name"]), "Display Code": s["id"],
+                      "Gender": "", "Year Level": "%02d" % info["level"] if info else "06", "House": "", "Campus": "Main",
+                      "Category": category, "Recorded": when, "Occurred": when, "ParentId": "", "Overview": overview,
+                      "Details": details, "Original Publisher": author, "Rating": "", "EntryId": nonlocal_entry[0],
+                      "Group Activity": "", "Group Activity Id": "", "Comment Count": 0, "Comments": "",
+                      "Attachments": "", "Acknowledgement Status": ""})
+    nonlocal_entry = [entry]
+    by_id = {r["ID Code"]: r for r in plans}
+    for s in sorted(students.values(), key=lambda x: x["id"]):
+        if s.get("new") or s["level26"] >= 12:
+            continue
+        r = by_id.get(s["id"])
+        if r:
+            if r["IEP"] == "Yes":
+                add(s, "IEP", "%02d/02/2026 3:30 PM" % rng.randint(9, 27), "IEP Term 1 2026 written with family",
+                    "Goals: " + "; ".join(rng.sample(["read and summarise a short text independently",
+                                                     "use a planner to start tasks on time",
+                                                     "ask for help using the agreed signal",
+                                                     "complete numeracy tasks with fewer prompts"], 2)) + ".", rng.choice(staff[:2]))
+                add(s, "IEP", "%02d/08/2026 3:30 PM" % rng.randint(3, 28), "IEP review Term 3 2026",
+                    rng.choice(["Good progress on goals; continue.", "Partial progress; goals updated for Term 4."]), staff[0])
+            if r["BSP"] == "Yes":
+                add(s, "Behaviour Support Plan", "%02d/03/2026 1:10 PM" % rng.randint(2, 27), "BSP in place",
+                    "Known triggers: " + rng.choice(["unstructured time", "loud spaces", "public correction"]) +
+                    ". Use the agreed time-out card and calm space.", staff[2])
+            if r["Safety Plan"] == "Yes":
+                add(s, "Safety Plan", "%02d/03/2026 9:00 AM" % rng.randint(2, 27), "Safety Plan reviewed with family",
+                    "Plan held by the wellbeing team. Read before the first lesson.", staff[2])
+            add(s, "Classroom Adjustments", "%02d/02/2026 4:00 PM" % rng.randint(9, 27), "Adjustments shared with teachers",
+                r["Classroom Adjustments"], staff[0])
+            if rng.random() < 0.5:
+                add(s, "Student Support Group", "%02d/%02d/2026 4:00 PM" % (rng.randint(1, 28), rng.choice((5, 9))),
+                    "SSG meeting with family", "Plan reviewed. Next SSG next term.", staff[1])
+        for _ in range(max(0, int(rng.gauss(1.2, 1.5)))):
+            add(s, rng.choice(["Behaviour - Disruptive", "Behaviour - Positive Recognition", "Behaviour - Positive Recognition",
+                               "Parent Communication", "Behaviour - Unsafe"]),
+                "%02d/%02d/2026 11:%02d AM" % (rng.randint(1, 28), rng.randint(2, 11), rng.randint(0, 59)),
+                "Entry recorded", "Made-up entry for testing.", staff[3])
+    write("Chronicle entries 2026 (SAMPLE).csv", chron)
+
     # ---- 2027 class lists: home groups plus English and Maths classes for each year level --------
     classes = []
     for level in range(7, 13):

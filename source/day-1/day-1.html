@@ -245,7 +245,8 @@ details.help { margin-top: 10px; }
       <h2>What can I import?</h2>
       <p class="sub">Any spreadsheet with one row per student (or per student per test, plan or class) and a student ID code or name column. Typical sources:</p>
       <div class="types">
-        <div class="type-card"><h3>Attendance summary</h3><p>Compass <i>Attendance By Students</i> export (one file per year, or one file with a <code>Year</code> column). Uses <code>Class %</code>, <code>Schl %</code>, <code>Ac'td %</code> and <code>NP Un'd</code>.</p></div>
+        <div class="type-card"><h3>Attendance summary</h3><p>Compass <i>Attendance By Students</i> export (one file per year, or one file with a <code>Year</code> column). Uses <code>Class %</code>, <code>Schl %</code>, <code>Ac'td %</code> and <code>NP Un'd</code> (or <code>ClassPercentage</code>, <code>SchlPercentage</code>, <code>NPUnap</code>).</p></div>
+        <div class="type-card"><h3>Compass Chronicle</h3><p>The Chronicle entries export (<code>Category</code>, <code>Occurred</code>, <code>Overview</code>, <code>Details</code>). IEP, BSP, adjustments and other plan entries go into the student&rsquo;s plans. Other categories are counted.</p></div>
         <div class="type-card"><h3>Day-by-day attendance</h3><p>Half-day attendance with <code>Date</code>, <code>AM</code> and <code>PM</code> columns. Shows reasons, unexplained absences and which weekdays are missed most.</p></div>
         <div class="type-card"><h3>Testing results</h3><p>NAPLAN, PAT, or your own tests. Columns like <code>Test</code>, <code>Domain</code>, <code>Scale Score</code>, <code>Stanine</code>, <code>Percentile</code>, <code>Proficiency Level</code>.</p></div>
         <div class="type-card"><h3>Plans and adjustments</h3><p>One row per student with <code>IEP</code>, <code>BSP</code>, <code>Safety Plan</code> (Yes/No), <code>NCCD Level</code>, <code>Classroom Adjustments</code>, <code>Notes</code>. Or one row per plan with a <code>Plan Type</code> column.</p></div>
@@ -597,9 +598,10 @@ var TYPE_LABELS = {
   testing: 'Testing results',
   plans: 'Plans and adjustments',
   classes: 'Class lists',
+  chronicle: 'Compass Chronicle entries',
   ignore: 'Don’t use this file'
 };
-var TYPE_ORDER = ['attendance', 'halfday', 'testing', 'plans', 'classes', 'ignore'];
+var TYPE_ORDER = ['attendance', 'halfday', 'testing', 'plans', 'chronicle', 'classes', 'ignore'];
 var WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
 
 // ---- Small helpers ------------------------------------------------------------------
@@ -693,12 +695,12 @@ function sheetToRows(sheet) {
 
 // Column finders. Each pattern is tried in order against the normalised headings.
 var COLS = {
-  id: [/^(id ?code|student ?id|student ?code|student ?number|student ?no\.?|id|code|vsn|cases ?21( ?(id|code))?|sussi ?id|external ?id|student ?key|import ?identifier|uid)$/],
+  id: [/^(id ?code|student ?id|student ?code|student ?number|student ?no\.?|id|code|vsn|cases ?21( ?(id|code))?|sussi ?id|external ?id|student ?key|import ?identifier|uid|display ?code)$/],
   name: [/^(student|student ?name|name|full ?name|student full name|student \(last, first\)|display ?name)$/],
-  first: [/^(first ?name|given ?names?|first)$/, /^preferred ?(first )?name$/],
-  last: [/^(surname|last ?name|family ?name|last)$/],
+  first: [/^(student ?)?(first ?name|given ?names?|first)$/, /^preferred ?(first )?name$/],
+  last: [/^(student ?)?(surname|last ?name|family ?name|last)$/],
   yl: [/^(year ?level|yr ?level|yr|year ?lvl|grade|year ?group|level)$/],
-  form: [/^(form|form ?group|home ?group|homegroup|roll ?class|roll ?group|house|mentor ?group|tutor ?group)$/],
+  form: [/^(form|form ?group|home ?group|homegroup|roll ?class|roll ?group|mentor ?group|tutor ?group)$/],
   calYear: [/^(year|calendar ?year|school ?year|academic ?year|cal\.? ?year)$/]
 };
 function findCol(headers, key, used) {
@@ -742,8 +744,9 @@ function makeTable(rows) {
 function detectType(t) {
   var hs = t.headers, joined = '|' + hs.join('|') + '|';
   var has = function (re) { return hs.some(function (h) { return re.test(h); }); };
+  if (has(/^category$/) && (has(/^entry ?id$/) || has(/^overview$/) || has(/^occurred$/) || has(/^recorded$/))) return 'chronicle';
   if (has(/^(am|pm)$/) && has(/date/)) return 'halfday';
-  if (has(/^(class|sch(oo)?l|ac'?c?t'?d|accounted|vce|attendance|att) ?%$/) || has(/attendance ?(rate|percent)/) || has(/^np un'?d$/)) return 'attendance';
+  if (has(/^(class|sch(oo)?l|ac'?c?t'?d|accounted|vce|attendance|att) ?(%|perc(entage)?)$/) || has(/attendance ?(rate|percent)/) || has(/^np ?(un'?d|unap)/)) return 'attendance';
   if (has(/(^|\b)(iep|bsp|nccd)(\b|$)|individual education|behaviou?r support|safety plan|adjustment|disability/)) return 'plans';
   if (has(/stanine|percentile|scale ?score|proficiency|naplan|^pat\b|^band$|raw ?score|^score$|^result$|reading level|^test( name)?$|^assessment( name)?$/)) return 'testing';
   if (has(/^(plan|plan ?type|document ?type)$/)) return 'plans';
@@ -765,6 +768,7 @@ function splitName(full, first, last) {
   var display = clean(first + ' ' + last);
   return { first: first, last: last, display: display, sort: last ? last + ', ' + first : first, key: normKey(first + ' ' + last) };
 }
+function shortKey(w) { var f = normKey(w.first).split(' ')[0], l = normKey(w.last); return f && l ? f + ' ' + l : ''; }
 function normYear(v) {
   var s = clean(v);
   if (!s) return '';
@@ -793,13 +797,13 @@ var EXTRACT = {};
 EXTRACT.attendance = function (t, fileName) {
   var hs = t.headers, out = [], skipped = 0;
   var c = {
-    cls: findCol(hs, [/^class ?%$/, /^class attendance ?%?$/]),
-    schl: findCol(hs, [/^sch(oo)?l ?%$/, /^school attendance ?%?$/]),
-    actd: findCol(hs, [/^ac'?c?t'?d ?%$/, /^accounted( for)? ?%$/]),
-    vce: findCol(hs, [/^vce ?%$/]),
+    cls: findCol(hs, [/^class ?(%|perc(entage)?)$/, /^class attendance ?%?$/]),
+    schl: findCol(hs, [/^sch(oo)?l ?(%|perc(entage)?)$/, /^school attendance ?%?$/]),
+    actd: findCol(hs, [/^ac'?c?t'?d ?(%|perc(entage)?)$/, /^accounted( for)? ?%$/]),
+    vce: findCol(hs, [/^vce ?(%|perc(entage)?)$/]),
     gen: findCol(hs, [/^(attendance|att|present) ?%$/, /attendance ?(rate|percent(age)?)/, /^% ?(attendance|present|attended)$/]),
-    np: findCol(hs, [/^np un'?d$/, /unexplained|unapproved|unauthori[sz]ed/]),
-    late: findCol(hs, [/^late un'?d$/]),
+    np: findCol(hs, [/^np ?(un'?d|unap(p(roved)?)?)$/, /unexplained|unapproved|unauthori[sz]ed/]),
+    late: findCol(hs, [/^late ?(un'?d|unap(p(roved)?)?)$/]),
     daysAbs: findCol(hs, [/^(days|total) absen(t|ces)$/, /^absences$/])
   };
   var fy = yearFromText(fileName);
@@ -952,6 +956,26 @@ EXTRACT.plans = function (t) {
   return { records: out, skipped: skipped };
 };
 
+// Compass Chronicle export: one row per entry. Plan entries (IEP, BSP, Adjustments, Safety plan, SSG,
+// health plans) go into the student's plans; every other category is only counted.
+function planLike(s) { return !!canonPlan(s) || /\bplan\b|support group|(^|\b)ssg(\b|$)|nccd|disability|medical|health care|anaphyla|asthma|allerg/i.test(String(s || '')); }
+EXTRACT.chronicle = function (t) {
+  var hs = t.headers, out = [], skipped = 0;
+  var c = {
+    cat: findCol(hs, [/^category$/]), occ: findCol(hs, [/^occurred$/]), rec: findCol(hs, [/^recorded$/]),
+    ov: findCol(hs, [/^overview$/]), det: findCol(hs, [/^details$/]), pub: findCol(hs, [/^original ?publisher$/, /publisher|author|staff/])
+  };
+  t.rows.forEach(function (r) {
+    var who = whoFrom(t, r), cat = c.cat > -1 ? clean(r[c.cat]) : '';
+    if ((!who.id && !who.key) || !cat) { skipped++; return; }
+    var ov = c.ov > -1 ? clean(r[c.ov]) : '', d = parseDate(c.occ > -1 ? r[c.occ] : '') || parseDate(c.rec > -1 ? r[c.rec] : '');
+    var plan = planLike(cat) || (!/behaviou?r -|positive|attendance|parent communication/i.test(cat) && planLike(ov));
+    out.push({ who: who, data: { cat: cat, canon: canonPlan(cat) || (plan ? canonPlan(ov) : ''), plan: plan, date: d ? isoDate(d) : '',
+      overview: ov, details: plan && c.det > -1 ? clean(r[c.det]) : '', by: plan && c.pub > -1 ? clean(r[c.pub]) : '' } });
+  });
+  return { records: out, skipped: skipped };
+};
+
 EXTRACT.classes = function (t, fileName) {
   var hs = t.headers, used = identityCols(t), out = [], skipped = 0;
   var cc = findCol(hs, [/^(class|class ?code|class ?name|class ?group|teaching ?group|subject ?class|course|class ?id|group)$/, /class/], used);
@@ -1010,7 +1034,7 @@ function buildModel() {
     if (!s) {
       s = students[key] = { key: key, id: who.id || '', first: who.first, last: who.last, display: who.display, sort: who.sort, nameKey: who.key,
         att: [], half: [], tests: [], plan: { flags: {}, adjust: [], nccdLevel: '', nccdCat: '', contacts: [], reviews: [], notes: [], other: [], entries: [] },
-        classes: [], sources: {}, yls: [] };
+        classes: [], sources: {}, yls: [], chron: {} };
       list.push(s);
     }
     if (!s.display && who.display) { s.first = who.first; s.last = who.last; s.display = who.display; s.sort = who.sort; s.nameKey = who.key; }
@@ -1023,12 +1047,14 @@ function buildModel() {
     if (!w.id) return;
     x.s = ensure('id:' + w.id, w);
     if (w.key && !nameToKey[w.key]) nameToKey[w.key] = 'id:' + w.id;
+    var sk = shortKey(w);
+    if (sk && !nameToKey['~' + sk]) nameToKey['~' + sk] = 'id:' + w.id;
   });
   // Pass 2: rows with only a name join the student with that name, if there is one.
   all.forEach(function (x) {
     if (x.s) return;
     var w = x.rec.who;
-    x.s = ensure(nameToKey[w.key] || ('name:' + w.key), w);
+    x.s = ensure(nameToKey[w.key] || nameToKey['~' + shortKey(w)] || ('name:' + w.key), w);
   });
   all.forEach(function (x) {
     var s = x.s, d = x.rec.data, f = x.f;
@@ -1061,6 +1087,17 @@ function buildModel() {
         if (e.canon !== 'Adjustments' && !p.flags[fname]) p.flags[fname] = { on: true, details: [] };
       });
       if (x.rec.who.yl) s.yls.push({ yl: x.rec.who.yl, form: x.rec.who.form, year: 0, rank: 0 });
+    } else if (f.type === 'chronicle') {
+      if (d.plan) {
+        var name = d.canon || d.cat;
+        s.plan.entries.push({ type: d.cat, canon: d.canon, start: d.date, overview: d.overview, details: d.details, by: d.by, chronicle: true });
+        if (d.canon !== 'Adjustments' && !s.plan.flags[name]) s.plan.flags[name] = { on: true, details: [] };
+      } else {
+        var ch = s.chron[d.cat] || (s.chron[d.cat] = { n: 0, last: '' });
+        ch.n++;
+        if (d.date > ch.last) ch.last = d.date;
+      }
+      if (x.rec.who.yl) s.yls.push({ yl: x.rec.who.yl, form: x.rec.who.form, year: yearFromText(d.date) || 0, rank: 1 });
     } else if (f.type === 'classes') {
       if (!s.classes.some(function (c) { return c.cls === d.cls; })) s.classes.push(d);
     }
@@ -1165,7 +1202,7 @@ function knowPoints(s) {
   if (s.hasBSP) pts.push(['plan', 'Has a Behaviour Support Plan (BSP)' + (p.flags.BSP.details.length ? ': ' + p.flags.BSP.details.join('; ') : '') + '.']);
   if (s.hasSafety) pts.push(['plan', 'Has a Safety Plan. Read it before the first lesson.']);
   s.otherFlags.forEach(function (f) { pts.push(['plan', 'Has: ' + f + (p.flags[f].details.length ? ' (' + p.flags[f].details.join('; ') + ')' : '') + '.']); });
-  if (s.hasAdj) pts.push(['plan', plural(p.adjust.length || 1, 'classroom adjustment') + ' listed' + (p.nccdLevel ? ' (NCCD: ' + p.nccdLevel + (p.nccdCat ? ', ' + p.nccdCat : '') + ')' : '') + '.']);
+  if (s.hasAdj) pts.push(['plan', (p.adjust.length ? plural(p.adjust.length, 'classroom adjustment') + ' listed' : 'Classroom adjustments recorded in Chronicle') + (p.nccdLevel ? ' (NCCD: ' + p.nccdLevel + (p.nccdCat ? ', ' + p.nccdCat : '') + ')' : '') + '.']);
   else if (p.nccdLevel) pts.push(['plan', 'NCCD level of adjustment: ' + p.nccdLevel + (p.nccdCat ? ' (' + p.nccdCat + ')' : '') + '.']);
   if (p.reviews.length) pts.push(['plan', 'Plan review due ' + p.reviews.map(showDate).join(', ') + '.']);
   if (s.attLatest != null) {
@@ -1191,6 +1228,10 @@ function knowPoints(s) {
   }
   if (s.testLow.length) pts.push(['warn', 'Testing concern: ' + s.testLow.join('; ') + '.']);
   if (s.testHigh.length) pts.push(['ok', 'Strength: ' + s.testHigh.join('; ') + '.']);
+  var lastPlan = {};
+  p.entries.forEach(function (e) { if (e.chronicle && e.start && (!lastPlan[e.type] || e.start > lastPlan[e.type])) lastPlan[e.type] = e.start; });
+  var lp = Object.keys(lastPlan);
+  if (lp.length) pts.push(['plan', 'Latest Chronicle plan entries: ' + lp.map(function (k) { return k + ' ' + showDate(lastPlan[k]); }).join('; ') + '.']);
   if (s.isNew) pts.push(['', 'No attendance history in the imported data. They may be new to the school.']);
   return pts;
 }
@@ -1220,11 +1261,19 @@ function overviewHtml(s, forPrint) {
     if (p.nccdCat) kv += '<dt>NCCD category</dt><dd>' + esc(p.nccdCat) + '</dd>';
     if (p.contacts.length) kv += '<dt>Key contact</dt><dd>' + esc(p.contacts.join(', ')) + '</dd>';
     if (p.reviews.length) kv += '<dt>Review due</dt><dd>' + esc(p.reviews.map(showDate).join(', ')) + '</dd>';
-    p.entries.forEach(function (e) { kv += '<dt>' + esc(e.type) + '</dt><dd>' + esc(e.start ? 'From ' + showDate(e.start) : 'On file') + '</dd>'; });
+    p.entries.filter(function (e) { return !e.chronicle; }).forEach(function (e) { kv += '<dt>' + esc(e.type) + '</dt><dd>' + esc(e.start ? 'From ' + showDate(e.start) : 'On file') + '</dd>'; });
     p.other.forEach(function (o) { kv += '<dt>' + esc(o[0]) + '</dt><dd>' + esc(o[1]) + '</dd>'; });
     if (kv) h += '<dl class="kv">' + kv + '</dl>';
     if (p.adjust.length) h += '<p style="margin:12px 0 0"><b>Classroom adjustments</b></p><ul class="adj">' + p.adjust.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ul>';
     p.notes.forEach(function (n) { h += '<p style="margin:10px 0 0"><b>' + esc(n[0]) + ':</b> ' + esc(n[1]) + '</p>'; });
+    var ce = p.entries.filter(function (e) { return e.chronicle; }).sort(function (a, b) { return byText(b.start, a.start); });
+    if (ce.length) {
+      var limit = forPrint ? 8 : 6;
+      h += '<p style="margin:12px 0 0"><b>Chronicle entries</b></p><ul class="adj">' + ce.slice(0, limit).map(function (e) {
+        return '<li><b>' + esc(e.type) + '</b>' + (e.start ? ' · ' + esc(showDate(e.start)) : '') + (e.by ? ' <span class="muted small">(' + esc(e.by) + ')</span>' : '') +
+          (e.overview ? '<br />' + esc(e.overview) : '') + (e.details ? '<br /><span class="small muted">' + esc(e.details.length > 500 ? e.details.slice(0, 500) + '…' : e.details) + '</span>' : '') + '</li>';
+      }).join('') + '</ul>' + (ce.length > limit ? '<p class="hint">' + plural(ce.length - limit, 'older plan entry', 'older plan entries') + ' not shown.</p>' : '');
+    }
   }
   h += '</div>';
 
@@ -1257,6 +1306,13 @@ function overviewHtml(s, forPrint) {
     h += '</div>';
   });
   h += '</div>';
+
+  // Other Chronicle entries: counts by category
+  var cats = Object.keys(s.chron).sort(function (a, b) { return s.chron[b].n - s.chron[a].n || byText(a, b); });
+  if (cats.length) {
+    h += '<div class="sec wide"><h3>Other Chronicle entries</h3><div class="table-wrap"><table><thead><tr><th>Category</th><th class="num">Entries</th><th>Most recent</th></tr></thead><tbody>' +
+      cats.map(function (k) { return '<tr><td>' + esc(k) + '</td><td class="num">' + s.chron[k].n + '</td><td>' + esc(showDate(s.chron[k].last)) + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
+  }
 
   // Testing
   h += '<div class="sec wide"><h3>Testing</h3>';
