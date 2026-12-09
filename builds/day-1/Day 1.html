@@ -178,6 +178,40 @@ details.help { margin-top: 10px; }
 
 /* Print */
 #print-area { display: none; }
+.doc { font-size: 8.5pt; color: #17201c; }
+.doc, .doc * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.doc-title { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2.5px solid var(--accent); padding-bottom: 5px; margin-bottom: 5px; }
+.doc-title h1 { font-size: 17pt; color: var(--text); margin: 0; letter-spacing: -0.01em; }
+.doc-kicker { font-size: 8pt; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .08em; }
+.doc-meta { text-align: right; font-size: 8pt; color: var(--muted); line-height: 1.35; }
+.legend { font-size: 7.5pt; color: var(--muted); margin: 0 0 8px; line-height: 1.8; }
+.yl.newpage { break-before: page; }
+.yl-head { display: flex; align-items: baseline; gap: 12px; background: var(--accent); color: #fff; padding: 4px 10px; border-radius: 4px; margin: 0 0 3px; }
+.yl-head h2 { font-size: 12pt; margin: 0; color: #fff; }
+.yl-head span { font-size: 8pt; opacity: .92; }
+.yl-head span b { font-weight: 800; }
+table.list { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 8.5pt; }
+table.list th { font-size: 7pt; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); background: none; border-bottom: 1.5px solid #9fb3a8; padding: 3px 5px; text-align: left; }
+table.list td { padding: 3px 5px; border-bottom: 1px solid #e3e9e5; vertical-align: top; overflow-wrap: anywhere; line-height: 1.3; }
+table.list tbody tr:nth-child(even) td { background: #f5f8f6; }
+table.list .r { text-align: right; font-variant-numeric: tabular-nums; }
+table.list .n { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+table.list .nm b { font-weight: 700; }
+table.list .id { font-variant-numeric: tabular-nums; color: var(--text-2); }
+table.list tr { break-inside: avoid; }
+.doc .t { display: inline-block; font-size: 6.8pt; font-weight: 700; line-height: 1; padding: 2px 4px; border-radius: 3px; margin: 0 2px 2px 0; border: 1px solid; white-space: nowrap; }
+.doc .t-plan { background: var(--plan-bg); border-color: var(--plan-border); color: var(--plan-text); }
+.doc .t-alert { background: var(--bad-bg); border-color: var(--bad-border); color: var(--bad-text); }
+.doc .t-nccd { background: var(--info-bg); border-color: var(--info-border); color: var(--info-text); }
+.doc .t-warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); white-space: normal; }
+.doc .v-warn { color: #a85b00; font-weight: 700; }
+.doc .v-bad { color: var(--bad-text); font-weight: 700; }
+.doc .v-good { color: var(--ok-text); font-weight: 700; }
+.doc .v-ok { color: var(--text); }
+.doc .dim { color: #8a968f; }
+.doc .trend { font-size: 6pt; margin-left: 2px; color: var(--muted); }
+.doc .adjc b { color: var(--plan-text); margin-right: 3px; }
+.doc .themes { color: var(--text-2); font-size: 7.5pt; }
 @media print {
   @page { margin: 6mm; }
   html, body { margin: 0 !important; padding: 0 !important; }
@@ -1887,14 +1921,71 @@ function overviewHtml(s, forPrint) {
   };
   $('btn-pdf').onclick = function () {
     var by = $('pdf-by').value, pages = [], foot = '<p class="print-foot">Printed from Day 1 on ' + esc(showDate(new Date())) + '. Confidential student information: store securely and destroy when no longer needed.</p>';
-    pdfSelection().forEach(function (g) {
+    var sel = pdfSelection();
+    if ($('pdf-layout').value !== 'pages') pages.push(listDocHtml(sel.map(function (g) { return { label: pdfLabel(by, g.yl), members: g.members }; }), by === 'next' ? 'Year levels for next year (from class lists)' : 'Current year levels'));
+    sel.forEach(function (g) {
       var label = pdfLabel(by, g.yl);
       var layout = $('pdf-layout').value;
-      if (layout !== 'pages') pages.push('<h2>' + esc(label) + '</h2><p class="muted">' + plural(g.members.length, 'student') + ' · Day 1 · alphabetical by surname</p>' + classTableHtml(g.members, true) + foot);
       if (layout !== 'list') g.members.forEach(function (s) { pages.push('<p class="muted small" style="margin:0 0 4px">' + esc(label) + '</p>' + overviewHtml(s, true)); });
     });
     if (pages.length) printPages(pages, ($('pdf-layout').value === 'list' ? 'Day 1 student list' : 'Day 1 student overviews') + (by === 'next' ? ' ' + pdfLabel(by, '7').replace(/^Year 7 ?\(?|\)$/g, '') : '') + ($('pdf-year').value !== '*' ? ' - ' + $('pdf-year').selectedOptions[0].text.replace(/ \u2013 \d+$/, '') : ''));
   };
+  // ---- The printed list: a clean, compact document, one section per year level ----
+  function shortFlag(f) {
+    if (/student support group|(^|\b)ssg(\b|$)/i.test(f)) return 'SSG';
+    if (/medical|health|anaphyla|asthma|allerg|diabet|epilep/i.test(f)) return 'Health';
+    if (/attendance/i.test(f)) return 'Attend.';
+    if (/return to school|re-?entry/i.test(f)) return 'Return';
+    if (/timetable/i.test(f)) return 'Mod. TT';
+    var w = clean(f.replace(/\(.*?\)/g, '')).split(/[\s\-–:]+/)[0];
+    return w.length > 10 ? w.slice(0, 9) + '.' : w;
+  }
+  function nccdShort(l) { return /quality|qdtp/i.test(l) ? 'QDTP' : /supp/i.test(l) ? 'Supp' : /subst/i.test(l) ? 'Subst' : /exten/i.test(l) ? 'Ext' : clean(l).slice(0, 6); }
+  function listRow(s, i) {
+    var tags = [];
+    if (s.hasIEP) tags.push('<span class="t t-plan">IEP</span>');
+    if (s.hasBSP) tags.push('<span class="t t-plan">BSP</span>');
+    if (s.hasSafety) tags.push('<span class="t t-alert">Safety</span>');
+    uniq(s.otherFlags.map(shortFlag)).forEach(function (f) { tags.push('<span class="t t-plan">' + esc(f) + '</span>'); });
+    if (s.plan.nccdLevel) tags.push('<span class="t t-nccd">' + esc(nccdShort(s.plan.nccdLevel)) + '</span>');
+    var att = s.attLatest == null ? '<span class="dim">' + (s.isNew ? 'New' : '–') + '</span>' :
+      '<span class="v-' + s.attLevel + '">' + (Math.round(s.attLatest * 10) / 10).toFixed(1) + '</span>' +
+      (s.attPrev != null && Math.abs(s.attLatest - s.attPrev) >= 3 ? '<span class="trend">' + (s.attLatest < s.attPrev ? '▼' : '▲') + '</span>' : '');
+    var patCell = function (name) {
+      var x = s.pat.filter(function (p) { return p.test === name; })[0];
+      return x ? '<span class="' + (x.rate === 'low' ? 'v-warn' : x.rate === 'high' ? 'v-good' : '') + '">' + Math.round(x.pct) + '</span>' : '<span class="dim">–</span>';
+    };
+    var other = s.testLowShort.filter(function (t) { return !/^pat\b/i.test(t); }).map(function (t) {
+      var full = s.testLow[s.testLowShort.indexOf(t)], m = /\(([^)]*)\)$/.exec(full), n = m ? m[1].split(', ').length : 0;
+      return '<span class="t t-warn">' + esc(t.replace(/^NAPLAN /, 'NAPLAN ')) + (n ? ' · ' + n : '') + '</span>';
+    }).join('');
+    var adjN = s.adjEntries + s.plan.adjust.length;
+    var adj = !s.hasAdj ? '' : '<b>' + adjN + '</b> <span class="themes">' + esc(s.adjThemes.slice(0, 5).join(' · ') + (s.adjThemes.length > 5 ? ' +' + (s.adjThemes.length - 5) : '')) + '</span>';
+    return '<tr><td class="n">' + (i + 1) + '</td><td class="nm"><b>' + esc(s.last || s.display || s.id) + '</b>' + (s.last ? ', ' + esc(s.first) : '') + '</td>' +
+      '<td class="id">' + esc(s.id) + (s.form ? '<span class="dim"> · ' + esc(s.form) + '</span>' : '') + '</td>' +
+      '<td>' + tags.join('') + '</td><td class="r">' + att + '</td><td class="r">' + patCell('PAT English') + '</td><td class="r">' + patCell('PAT Maths') + '</td>' +
+      '<td>' + other + '</td><td class="adjc">' + adj + '</td></tr>';
+  }
+  function listDocHtml(groups, scope) {
+    var st = state.settings, total = groups.reduce(function (t, g) { return t + g.members.length; }, 0);
+    var head = '<thead><tr><th class="n">#</th><th>Student</th><th>ID · Form</th><th>Plans</th><th class="r">Att. %</th><th class="r">PAT Eng</th><th class="r">PAT Maths</th><th>Other testing</th><th>Adjustments</th></tr></thead>';
+    var cols = '<colgroup><col style="width:3%"><col style="width:17%"><col style="width:10%"><col style="width:13%"><col style="width:6.5%"><col style="width:6%"><col style="width:6.5%"><col style="width:13%"><col style="width:25%"></colgroup>';
+    var h = '<div class="doc">';
+    h += '<header class="doc-title"><div><div class="doc-kicker">Day 1 · Student overview</div><h1>' + esc(scope) + '</h1></div>' +
+      '<div class="doc-meta">' + plural(total, 'student') + ' · ' + plural(groups.length, 'group') + '<br />Generated ' + esc(showDate(new Date())) + '<br /><b>Confidential</b></div></header>';
+    h += '<p class="legend"><span class="t t-plan">IEP</span> <span class="t t-plan">BSP</span> plans · <span class="t t-alert">Safety</span> safety plan · <span class="t t-nccd">NCCD</span> level of adjustment · ' +
+      'Att. %: <span class="v-warn">below ' + st.attWarn + '</span>, <span class="v-bad">below ' + st.attBad + '</span>, ▼▲ change of 3+ on last year · ' +
+      'PAT percentile: <span class="v-warn">' + st.pctLow + ' or lower</span>, <span class="v-good">89 or higher</span> · Adjustments: count, then themes</p>';
+    groups.forEach(function (g, gi) {
+      var c = function (fn) { return g.members.filter(fn).length; };
+      var facts = [[c(function (s) { return s.hasIEP; }), 'IEP'], [c(function (s) { return s.hasBSP; }), 'BSP'], [c(function (s) { return s.hasSafety; }), 'safety plan'],
+        [c(function (s) { return s.hasAdj; }), 'with adjustments'], [c(function (s) { return s.attLevel === 'warn' || s.attLevel === 'bad'; }), 'attendance below ' + st.attWarn + '%']]
+        .filter(function (f) { return f[0]; }).map(function (f) { return '<b>' + f[0] + '</b> ' + esc(f[1]); }).join(' · ');
+      h += '<section class="yl' + (gi ? ' newpage' : '') + '"><div class="yl-head"><h2>' + esc(g.label) + '</h2><span>' + plural(g.members.length, 'student') + (facts ? ' · ' + facts : '') + '</span></div>';
+      h += '<table class="list">' + cols + head + '<tbody>' + g.members.map(listRow).join('') + '</tbody></table></section>';
+    });
+    return h + '</div>';
+  }
   function classTableHtml(members, forPrint) {
     if (!members.length) return '<p class="empty">No students to show.</p>';
     return '<div class="table-wrap"><table><thead><tr><th>Student</th><th>Plans</th><th class="num">Attendance</th><th>Testing</th><th>Adjustments</th></tr></thead><tbody>' + members.map(function (s) {
@@ -1931,8 +2022,7 @@ function overviewHtml(s, forPrint) {
   }
   $('btn-print-class').onclick = function () {
     var c = classMembers();
-    printPages(['<h2>' + esc(c.label) + '</h2><p class="muted">' + plural(c.members.length, 'student') + ' · Day 1 class overview</p>' + classTableHtml(c.members, true) +
-      '<p class="print-foot">Printed from Day 1 on ' + esc(showDate(new Date())) + '. Confidential student information: store securely and destroy when no longer needed.</p>']);
+    printPages([listDocHtml([{ label: c.label, members: c.members }], 'Class list')], 'Day 1 - ' + c.label);
   };
   $('btn-print-all').onclick = function () {
     printPages(classMembers().members.map(function (s) { return overviewHtml(s, true); }));
@@ -1944,7 +2034,7 @@ function overviewHtml(s, forPrint) {
     // Lists print landscape so every column fits; student pages stay portrait.
     var landscape = pages.every(function (p) { return p.indexOf('ov-name') < 0; });
     var pageStyle = document.getElementById('page-style') || document.head.appendChild(Object.assign(document.createElement('style'), { id: 'page-style' }));
-    pageStyle.textContent = landscape ? '@page { size: A4 landscape; margin: 5mm; }' : '';
+    pageStyle.textContent = landscape ? '@page { size: A4 landscape; margin: 7mm 7mm 9mm; @bottom-left { content: "Day 1 · Confidential student information: store securely and destroy when no longer needed"; font: 7pt system-ui, sans-serif; color: #6b7a72; } @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 7pt system-ui, sans-serif; color: #6b7a72; } }' : '';
     if (title) document.title = title; // becomes the suggested PDF file name
     area.innerHTML = pages.map(function (p) { return '<div class="page">' + p + '</div>'; }).join('');
     document.body.classList.add('print-mode');
