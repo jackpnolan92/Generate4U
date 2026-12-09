@@ -196,6 +196,10 @@ details.help { margin-top: 10px; }
   .page:last-child { break-after: auto; }
   .sec, .know { break-inside: avoid; }
   tr { break-inside: avoid; }
+  thead { display: table-header-group; }
+  .chip { font-size: 7pt; padding: 0 6px; }
+  #print-area table { font-size: 9pt; }
+  #print-area .small { font-size: 8pt; }
   .sections { grid-template-columns: 1fr 1fr; }
   .no-print { display: none !important; }
   th { background: none; }
@@ -323,14 +327,19 @@ details.help { margin-top: 10px; }
   <section id="view-class" role="tabpanel" aria-labelledby="tab-class" hidden>
     <div class="card">
       <h2>Save student overviews as a PDF</h2>
-      <p class="sub">One page per student, grouped by year level and in alphabetical order by surname. Each year level starts with a summary list. The <b>Export all students (PDF)</b> button at the top does this for everyone in one click.</p>
+      <p class="sub">Grouped by year level and in alphabetical order by surname. The <b>Export all students (PDF)</b> button at the top makes the list for everyone in one click: Year 7, then Year 8, and so on, one row of key information per student.</p>
       <div class="row">
         <label class="field-label" for="pdf-by">Year level</label>
         <select id="pdf-by"></select>
         <label class="field-label" for="pdf-year">Include</label>
         <select id="pdf-year"></select>
         <label class="row small"><input type="checkbox" id="pdf-flagged" /> Only students with something flagged</label>
-        <label class="row small"><input type="checkbox" id="pdf-lists" checked /> Summary list for each year level</label>
+        <label class="field-label" for="pdf-layout">Layout</label>
+        <select id="pdf-layout">
+          <option value="list">List: one table per year level</option>
+          <option value="pages">A page for every student</option>
+          <option value="both">List, then a page for every student</option>
+        </select>
       </div>
       <div class="row" style="margin-top:12px">
         <button type="button" class="btn btn-primary" id="btn-pdf">Save as PDF&hellip;</button>
@@ -1867,7 +1876,7 @@ function overviewHtml(s, forPrint) {
   ['pdf-by', 'pdf-year', 'pdf-flagged'].forEach(function (id) { $(id).addEventListener('change', renderPdfOptions); });
   $('btn-export-all').onclick = function () {
     renderPdfOptions();
-    $('pdf-year').value = '*'; $('pdf-flagged').checked = false;
+    $('pdf-year').value = '*'; $('pdf-flagged').checked = false; $('pdf-layout').value = 'list';
     renderPdfOptions();
     $('btn-pdf').click();
   };
@@ -1875,10 +1884,11 @@ function overviewHtml(s, forPrint) {
     var by = $('pdf-by').value, pages = [], foot = '<p class="print-foot">Printed from Day 1 on ' + esc(showDate(new Date())) + '. Confidential student information: store securely and destroy when no longer needed.</p>';
     pdfSelection().forEach(function (g) {
       var label = pdfLabel(by, g.yl);
-      if ($('pdf-lists').checked) pages.push('<h2>' + esc(label) + '</h2><p class="muted">' + plural(g.members.length, 'student') + ' · Day 1 student overviews</p>' + classTableHtml(g.members, true) + foot);
-      g.members.forEach(function (s) { pages.push('<p class="muted small" style="margin:0 0 4px">' + esc(label) + '</p>' + overviewHtml(s, true)); });
+      var layout = $('pdf-layout').value;
+      if (layout !== 'pages') pages.push('<h2>' + esc(label) + '</h2><p class="muted">' + plural(g.members.length, 'student') + ' · Day 1 · alphabetical by surname</p>' + classTableHtml(g.members, true) + foot);
+      if (layout !== 'list') g.members.forEach(function (s) { pages.push('<p class="muted small" style="margin:0 0 4px">' + esc(label) + '</p>' + overviewHtml(s, true)); });
     });
-    if (pages.length) printPages(pages, 'Day 1 student overviews' + (by === 'next' ? ' ' + pdfLabel(by, '7').replace(/^Year 7 ?\(?|\)$/g, '') : '') + ($('pdf-year').value !== '*' ? ' - ' + $('pdf-year').selectedOptions[0].text.replace(/ \u2013 \d+$/, '') : ''));
+    if (pages.length) printPages(pages, ($('pdf-layout').value === 'list' ? 'Day 1 student list' : 'Day 1 student overviews') + (by === 'next' ? ' ' + pdfLabel(by, '7').replace(/^Year 7 ?\(?|\)$/g, '') : '') + ($('pdf-year').value !== '*' ? ' - ' + $('pdf-year').selectedOptions[0].text.replace(/ \u2013 \d+$/, '') : ''));
   };
   function classTableHtml(members, forPrint) {
     if (!members.length) return '<p class="empty">No students to show.</p>';
@@ -1891,12 +1901,12 @@ function overviewHtml(s, forPrint) {
       if (s.plan.nccdLevel) plans += chip(s.plan.nccdLevel, 'info');
       var trend = '';
       if (s.attLatest != null && s.attPrev != null && Math.abs(s.attLatest - s.attPrev) >= 3) trend = s.attLatest < s.attPrev ? ' ↓' : ' ↑';
-      var att = s.attLatest == null ? '<span class="muted">–</span>' : '<span class="val-' + s.attLevel + '">' + pct(s.attLatest) + trend + '</span>';
+      var att = s.attLatest == null ? '<span class="muted">' + (forPrint && s.isNew ? 'no history' : '–') + '</span>' : '<span class="val-' + s.attLevel + '">' + pct(s.attLatest) + trend + '</span>';
       var tests = s.testLowShort.map(function (t, i) { return /^pat\b/i.test(t) && s.pat.length ? '' : chip(t, 'warn', s.testLow[i]); }).join('');
       if (s.testHigh.length) tests += chip(plural(s.testHigh.length, 'strength'), 'ok', s.testHigh.join('; '));
       var adj = !s.hasAdj ? '' : '<b>' + (s.adjEntries + s.plan.adjust.length) + '</b> <span class="muted">' + esc(s.adjEntries && !s.plan.adjust.length ? (s.adjEntries === 1 ? 'entry' : 'entries') : 'adjustments') + '</span>' +
         (s.adjThemes.length ? '<div class="small muted">' + esc(s.adjThemes.slice(0, forPrint ? 6 : 3).join(', ') + (s.adjThemes.length > (forPrint ? 6 : 3) ? ' +' + (s.adjThemes.length - (forPrint ? 6 : 3)) : '')) + '</div>' : '');
-      return '<tr class="' + (forPrint ? '' : 'clickable') + '" data-key="' + esc(s.key) + '"><td><b>' + esc(s.display || s.id) + '</b><div class="small muted">' + esc(metaLine(s)) + '</div>' + (s.isNew ? chip('No attendance history', 'info') : '') + '</td><td><div class="chips">' + plans + '</div></td><td class="num">' + att + '</td><td>' + (s.pat.length ? '<div class="pats small">' + patHtml(s) + '</div>' : '') + '<div class="chips">' + tests + '</div></td><td class="small">' + adj + '</td></tr>';
+      return '<tr class="' + (forPrint ? '' : 'clickable') + '" data-key="' + esc(s.key) + '"><td><b>' + esc(s.last ? s.last + ', ' + s.first : s.display || s.id) + '</b>' + (forPrint ? ' <span class="small muted">' + esc([s.id, s.form].filter(Boolean).join(' · ')) + '</span>' : '<div class="small muted">' + esc(metaLine(s)) + '</div>' + (s.isNew ? chip('No attendance history', 'info') : '')) + '</td><td><div class="chips">' + plans + '</div></td><td class="num">' + att + '</td><td>' + (s.pat.length ? '<div class="pats small">' + patHtml(s) + '</div>' : '') + '<div class="chips">' + tests + '</div></td><td class="small">' + adj + '</td></tr>';
     }).join('') + '</tbody></table></div>';
   }
   $('class-group').onchange = function () { classState.group = this.value; classState.pick = ''; renderClassView(); };
@@ -1926,10 +1936,14 @@ function overviewHtml(s, forPrint) {
   // ---- Printing ----
   function printPages(pages, title) {
     var area = $('print-area'), oldTitle = document.title;
+    // Lists print landscape so every column fits; student pages stay portrait.
+    var landscape = pages.every(function (p) { return p.indexOf('ov-name') < 0; });
+    var pageStyle = document.getElementById('page-style') || document.head.appendChild(Object.assign(document.createElement('style'), { id: 'page-style' }));
+    pageStyle.textContent = landscape ? '@page { size: A4 landscape; margin: 12mm; }' : '';
     if (title) document.title = title; // becomes the suggested PDF file name
     area.innerHTML = pages.map(function (p) { return '<div class="page">' + p + '</div>'; }).join('');
     document.body.classList.add('print-mode');
-    var done = function () { document.title = oldTitle; document.body.classList.remove('print-mode'); area.innerHTML = ''; window.removeEventListener('afterprint', done); };
+    var done = function () { pageStyle.textContent = ''; document.title = oldTitle; document.body.classList.remove('print-mode'); area.innerHTML = ''; window.removeEventListener('afterprint', done); };
     window.addEventListener('afterprint', done);
     setTimeout(function () { window.print(); }, 50);
   }
