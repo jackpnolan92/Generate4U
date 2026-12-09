@@ -785,7 +785,7 @@ function detectType(t) {
 
 // ---- Identity ----------------------------------------------------------------------
 function normKey(s) {
-  return clean(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  return clean(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/['\u2018\u2019`]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 }
 function splitName(full, first, last) {
   first = clean(first); last = clean(last); full = clean(full);
@@ -793,8 +793,12 @@ function splitName(full, first, last) {
     if (full.indexOf(',') > -1) { last = clean(full.slice(0, full.indexOf(','))); first = clean(full.slice(full.indexOf(',') + 1)); }
     else { var p = full.split(/\s+/); last = p.length > 1 ? p.pop() : ''; first = p.join(' '); }
   }
+  // Preferred names in brackets or quotes, e.g. "Young, Jasmine (Jas)" or 'Jasmine "Jas" Young'.
+  var alt = '';
+  var grab = function (v) { return clean(v.replace(/\(([^)]*)\)|"([^"]*)"|\u201c([^\u201d]*)\u201d/g, function (m, a, b, c) { alt = alt || clean(a || b || c); return ' '; })); };
+  first = grab(first); last = grab(last);
   var display = clean(first + ' ' + last);
-  return { first: first, last: last, display: display, sort: last ? last + ', ' + first : first, key: normKey(first + ' ' + last) };
+  return { first: first, last: last, alt: alt, display: display, sort: last ? last + ', ' + first : first, key: normKey(first + ' ' + last) };
 }
 function shortKey(w) { var f = normKey(w.first).split(' ')[0], l = normKey(w.last); return f && l ? f + ' ' + l : ''; }
 function normYear(v) {
@@ -808,7 +812,7 @@ function whoFrom(t, r) {
   var i = t.idx, nm = splitName(i.name > -1 ? r[i.name] : '', i.first > -1 ? r[i.first] : '', i.last > -1 ? r[i.last] : '');
   return {
     id: i.id > -1 ? clean(r[i.id]).toUpperCase() : '',
-    first: nm.first, last: nm.last, display: nm.display, sort: nm.sort, key: nm.key,
+    first: nm.first, last: nm.last, alt: nm.alt, display: nm.display, sort: nm.sort, key: nm.key,
     yl: i.yl > -1 ? normYear(r[i.yl]) : '', form: i.form > -1 ? clean(r[i.form]) : ''
   };
 }
@@ -923,7 +927,8 @@ EXTRACT.testing = function (t, fileName) {
   var subj = /math|numeracy/i.test(sheet) ? 'Maths' : /read|english|literacy|spell|vocab|comprehension|grammar/i.test(sheet) ? 'English' : '';
   var hasPct = hs.some(function (h) { return /percentile/.test(h); });
   var isPat = /\bpat\b/i.test(book + ' ' + sheet) || (subj && hasPct);
-  var sm = /(\d{1,2})\s*$/.exec(sheet.replace(/\s*\(.*\)\s*$/, ''));
+  var sheetNo = sheet.replace(/\(.*?\)|20\d\d/g, ' ');
+  var sm = /(?:year|yr|y)\s*-?\s*(\d{1,2})\b/i.exec(sheetNo) || /(\d{1,2})\s*$/.exec(clean(sheetNo)) || /\b(\d{1,2})\b/.exec(sheetNo);
   var sheetYl = sm && +sm[1] <= 13 ? String(+sm[1]) : '';
   var defaultTest = subj ? (isPat ? 'PAT ' + subj : fileTitle(book) + ' ' + subj) : fileTitle(book) + (sheet && book !== fileName ? ' ' + sheet : '');
   t.rows.forEach(function (r) {
@@ -1088,7 +1093,8 @@ function buildModel() {
     return s;
   }
   // Pass 1: everything with an ID; remember which names go with which IDs, and each ID's latest year level.
-  var byName = {}, latest = {};
+  var byName = {}, latest = {}, info = {};
+  state.files.forEach(function (f) { f.unmatched = []; });
   function remember(k, key) { if (!k) return; var l = byName[k] || (byName[k] = []); if (l.indexOf(key) < 0) l.push(key); }
   all.forEach(function (x) {
     var w = x.rec.who;
@@ -1097,6 +1103,11 @@ function buildModel() {
     x.s = ensure(key, w);
     remember(w.key, key);
     remember('~' + shortKey(w), key);
+    if (w.alt) remember('~' + shortKey({ first: w.alt, last: w.last }), key);
+    var inf = info[key] || (info[key] = { firsts: [], lasts: [] });
+    normKey(w.first + ' ' + (w.alt || '')).split(' ').forEach(function (t) { if (t && inf.firsts.indexOf(t) < 0) inf.firsts.push(t); });
+    var lk = normKey(w.last).replace(/ /g, '');
+    if (lk && inf.lasts.indexOf(lk) < 0) inf.lasts.push(lk);
     var yr = (x.rec.data && +x.rec.data.year) || 0;
     if (w.yl && x.f.type !== 'classes' && (!latest[key] || yr >= latest[key].year)) latest[key] = { yl: w.yl, form: w.form || (latest[key] && latest[key].form) || '', year: yr };
   });
@@ -1105,12 +1116,32 @@ function buildModel() {
   all.forEach(function (x) {
     if (x.s) return;
     var w = x.rec.who;
-    var cands = byName[w.key] || (shortKey(w) ? byName['~' + shortKey(w)] : null) || [];
+    var cands = byName[w.key] || (shortKey(w) ? byName['~' + shortKey(w)] : null) ||
+      (w.alt ? byName['~' + shortKey({ first: w.alt, last: w.last })] : null) || looseMatch(w);
     if (cands.length > 1 && w.yl) cands = cands.filter(function (k) { return latest[k] && latest[k].yl === w.yl; });
     if (cands.length > 1 && w.form) cands = cands.filter(function (k) { return latest[k] && latest[k].form === w.form; });
     if (cands.length > 1 || (!cands.length && (byName[w.key] || byName['~' + shortKey(w)] || []).length > 1)) { x.f.ambiguous++; x.skip = true; return; }
+    if (!cands.length && Object.keys(info).length && x.f.unmatched.indexOf(w.display) < 0) x.f.unmatched.push(w.display);
     x.s = ensure(cands[0] || ('name:' + w.key), w);
   });
+  // Looser name matching, used only when the exact name isn't found: same surname (ignoring spaces, hyphens and
+  // apostrophes, or one part of a double surname) and a compatible first name (Alex / Alexander, a middle name,
+  // or a preferred name), or given and family names swapped. Narrowed by year level; used only if one student fits.
+  function looseMatch(w) {
+    var firsts = normKey(w.first + ' ' + (w.alt || '')).split(' ').filter(Boolean);
+    var last = normKey(w.last).replace(/ /g, ''), lastParts = normKey(w.last).split(' ').filter(function (t) { return t.length >= 3; });
+    if (!firsts.length || !last) return [];
+    var fitFirst = function (a, b) { return a === b || (a.length >= 3 && b.length >= 3 && (a.indexOf(b) === 0 || b.indexOf(a) === 0)); };
+    var out = Object.keys(info).filter(function (k) {
+      var inf = info[k];
+      var lastOk = inf.lasts.some(function (l) { return l === last || lastParts.some(function (p) { return l === p; }) || (l.length >= 4 && last.indexOf(l) > -1) || (last.length >= 4 && l.indexOf(last) > -1); });
+      var firstOk = lastOk && firsts.some(function (f) { return inf.firsts.some(function (g) { return fitFirst(f, g); }); });
+      var swapped = !lastOk && inf.lasts.indexOf(normKey(w.first).replace(/ /g, '')) > -1 && inf.firsts.indexOf(normKey(w.last).split(' ')[0]) > -1;
+      return firstOk || swapped;
+    });
+    if (out.length > 1 && w.yl) out = out.filter(function (k) { return latest[k] && latest[k].yl === w.yl; });
+    return out.length === 1 ? out : [];
+  }
   all.forEach(function (x) {
     if (x.skip) return;
     var s = x.s, d = x.rec.data, f = x.f;
@@ -1175,6 +1206,7 @@ function attLevel(v) { var st = state.settings; return v == null ? '' : v < st.a
 function rateMeasure(label, value) {
   var h = normHeader(label), n = num(value), st = state.settings;
   if (/stanine/.test(h) && n != null) return n <= st.stanineLow ? 'low' : n >= 8 ? 'high' : '';
+  if (/percentile|%ile|^pr$/.test(h) && n == null) { var lm = /^\s*(\d{1,3})/.exec(value); if (lm) n = +lm[1]; }
   if (/percentile|%ile|^pr$/.test(h) && n != null) return n <= st.pctLow ? 'low' : n >= 89 ? 'high' : '';
   if (n == null) { if (LOW_TEXT.test(value)) return 'low'; if (HIGH_TEXT.test(value)) return 'high'; }
   return '';
@@ -1252,8 +1284,9 @@ function summarise(s) {
   s.tests.forEach(function (t) {
     if (!/^pat\b/i.test(t.test) || s.pat.some(function (x) { return x.test === t.test; })) return;
     var i = -1;
-    t.m.forEach(function (m, j) { if (i < 0 && /percentile/i.test(m[0]) && num(m[1]) != null) i = j; });
-    if (i > -1) s.pat.push({ test: t.test, pct: num(t.m[i][1]), rate: t.rates[i], date: t.date });
+    var lead = function (v) { var mm = /^\s*(\d{1,3}(?:\.\d+)?)/.exec(String(v)); return mm ? +mm[1] : null; };
+    t.m.forEach(function (m, j) { if (i < 0 && /percentile/i.test(m[0]) && lead(m[1]) != null) i = j; });
+    if (i > -1) s.pat.push({ test: t.test, pct: lead(t.m[i][1]), rate: t.rates[i], date: t.date });
   });
   s.pat.sort(function (a, b) { return byText(a.test, b.test); });
   // Plans
@@ -1599,6 +1632,7 @@ function overviewHtml(s, forPrint) {
       if (f.type === 'ignore' && !f.guessed) opts = '<option value="ignore" selected>Choose…</option>' + TYPE_ORDER.slice(0, -1).map(function (t) { return '<option value="' + t + '">' + esc(TYPE_LABELS[t]) + '</option>'; }).join('');
       var note = f.note ? '<div class="hint">' + esc(f.note) + '</div>' : '';
       if (f.skipped) note += '<div class="hint">' + plural(f.skipped, 'row') + ' skipped (no student, or nothing to use).</div>';
+      if (f.unmatched && f.unmatched.length) note += '<details class="hint" style="color:var(--warn-text)"><summary>' + plural(f.unmatched.length, 'student') + ' in this file didn\u2019t match anyone in your other files</summary>' + esc(f.unmatched.slice().sort(byText).join(', ')) + '<br />They still appear in search, but on their own. Check how the name is spelt in each file.</details>';
       if (f.ambiguous) note += '<div class="hint" style="color:var(--warn-text)">' + plural(f.ambiguous, 'row') + ' not used: this file has names but no ID, and more than one student has that name in that year level.</div>';
       return '<tr><td><b>' + esc(f.name) + '</b>' + note + '</td><td>' +
         (f.table ? '<select data-uid="' + f.uid + '" aria-label="What ' + esc(f.name) + ' holds">' + opts + '</select>' : esc(TYPE_LABELS[f.type]) + '<div class="hint">Saved on this device. Import the file again to change this.</div>') +
