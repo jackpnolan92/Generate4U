@@ -119,7 +119,7 @@ def main():
             pat.append({"Student": s["name"], "ID Code": s["id"], "Year Level": "%02d" % info["level"],
                         "Test": test, "Test Date": "2026-11-%02d" % rng.choice((3, 4, 5, 10, 11)),
                         "Scale Score": scale, "Stanine": stanine, "Percentile": pct})
-    write("PAT 2026 (SAMPLE).csv", pat)
+    write_pat_workbook("PAT 2026 (SAMPLE).xlsx", pat)
 
     # ---- Support plans and classroom adjustments (one row per student who has something) ----------
     plans = []
@@ -222,6 +222,29 @@ def main():
 def phi(x):
     import math
     return 0.5 * (1 + math.erf(x / 2 ** 0.5))
+
+
+def write_pat_workbook(name, rows):
+    """Like the ACER export schools use: one tab per subject and year level (tab names are not consistent),
+    each with Family name, Given name, Percentile and Username."""
+    import datetime
+    import openpyxl
+    wb = openpyxl.Workbook()
+    wb.remove(wb.active)
+    tab_names = {("PAT Maths", 7): "Maths - 7", ("PAT Maths", 8): "maths - year 8", ("PAT Maths", 9): "Maths - year 9",
+                 ("PAT Maths", 10): "Maths - year 10", ("PAT Maths", 11): "Maths - Year 11",
+                 ("PAT Reading", 7): "Reading - 7", ("PAT Reading", 8): "Reading - year 8", ("PAT Reading", 9): "reading - year 9",
+                 ("PAT Reading", 10): "Reading - year 10", ("PAT Reading", 11): "Reading - Yr 11"}
+    for (test, level), tab in tab_names.items():
+        ws = wb.create_sheet(tab)
+        ws.append(["Family name", "Given name", "Percentile", "Username"])
+        for r in sorted((r for r in rows if r["Test"] == test and int(r["Year Level"]) == level), key=lambda r: r["Student"]):
+            last, first = [x.strip() for x in r["Student"].split(",", 1)]
+            ws.append([last, first, r["Percentile"], (last[:5] + first[0]).lower() + r["ID Code"][-3:]])
+    fixed = datetime.datetime(2026, 12, 1)
+    wb.properties.created = wb.properties.modified = fixed
+    wb.save(DATA / name)
+    print("%s: %d rows" % (name, len(rows)))
 
 
 def write(name, rows):

@@ -2,7 +2,7 @@
 """Build Day 1 into one self-contained file.   python3 source/day-1/build.py
 
   source/day-1/day-1.html          the program (edit this)
-  source/day-1/sample-data/*.csv   made-up sample data (make_samples.py makes most of it)
+  source/day-1/sample-data/       made-up sample data (.csv and .xlsx) (make_samples.py makes most of it)
 
 writes
   builds/day-1/Day 1.html                  the program, with the sample data built in (compressed)
@@ -17,7 +17,7 @@ import zlib
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 OUT = ROOT / "builds" / "day-1"
-SAMPLES = sorted((HERE / "sample-data").glob("*.csv"))
+SAMPLES = sorted(p for p in (HERE / "sample-data").iterdir() if p.suffix in (".csv", ".xlsx"))
 PLACEHOLDER = "/*@SAMPLE_FILES@*/[]"
 
 
