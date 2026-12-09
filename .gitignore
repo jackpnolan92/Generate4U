@@ -4,6 +4,9 @@
 *.xlsx
 !builds/learning-walks/Sample timetable.xlsx
 !docs/downloads/Sample timetable.xlsx
+# Day 1's made-up sample data (every student in it is invented; see source/day-1/make_samples.py)
+!source/day-1/sample-data/*(SAMPLE).csv
+!source/day-1/sample-data/*(SAMPLE).xlsx
 *.pdf
 .DS_Store
 __pycache__/

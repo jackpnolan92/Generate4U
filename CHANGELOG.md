@@ -69,3 +69,22 @@ Generated from `apps.json` by `tools/build.py`. Edit `apps.json`, not this file.
 ### 1.2.0 (2026-12)
 - First release in Generate4U.
 - Adds a DIP adjustment table for every lesson of your own Word unit plan, using the six Disability Inclusion Profile areas.
+
+## Attendance Tracker
+
+### 1.0.0 (2026-12)
+- First release, as part of Generate4U.
+- Compare attendance across years, year levels, form groups and students from Compass “Attendance By Students” and half-day exports.
+- Built-in made-up sample data to try it out.
+
+## Day 1
+
+### 1.0.0 (2026-12)
+- First release, as part of Generate4U.
+- Imports Compass attendance (yearly summaries in either heading style, and day-by-day), Compass Chronicle entries (IEP, BSP, adjustments and other plans), testing results, support plan spreadsheets and class lists, from .csv or .xlsx files.
+- Search any student for a one-page overview with a “What to know” summary, or view and print a whole class.
+- Reads PAT Excel workbooks with one tab per subject and year level, and shows each student's PAT English and PAT Maths percentiles.
+- Export all students (PDF), one click at the top of every screen: a list for each year level (Year 7, Year 8, ...), alphabetical by surname, with plans, attendance, PAT and adjustments on one row per student. Ready to email or print. A page per student is still available.
+- Export to Excel: a real .xlsx with one sheet per year level (plus All students), alphabetical by surname, with filters and a frozen header row.
+- Name matching copes with preferred names in brackets, apostrophes, hyphenated or double surnames, shortened first names and swapped given and family names. Students who don't match anyone are listed on the Import screen.
+- Built-in made-up sample data to try it out.
