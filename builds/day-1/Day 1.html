@@ -267,6 +267,7 @@ table.list tr { break-inside: avoid; }
     <button type="button" role="tab" id="tab-class" aria-controls="view-class" aria-selected="false">Class overview</button>
     <span style="flex:1"></span>
     <button type="button" class="btn btn-primary btn-small" id="btn-export-all" style="align-self:center;margin-bottom:6px" disabled title="Every student, grouped by year level and in alphabetical order by surname">Export all students (PDF)</button>
+    <button type="button" class="btn btn-primary btn-small" id="btn-export-xlsx" style="align-self:center;margin:0 0 6px 6px" disabled title="Every student in an Excel workbook: one sheet per year level, alphabetical by surname">Export to Excel</button>
   </nav>
 
   <!-- ===================== Import ===================== -->
@@ -382,6 +383,7 @@ table.list tr { break-inside: avoid; }
       </div>
       <div class="row" style="margin-top:12px">
         <button type="button" class="btn btn-primary" id="btn-pdf">Save as PDF&hellip;</button>
+        <button type="button" class="btn" id="btn-xlsx">Save as Excel</button>
         <span class="hint" id="pdf-count"></span>
       </div>
       <p class="hint">In the print window, choose <b>Save as PDF</b> (or <b>Microsoft Print to PDF</b>) as the printer. The PDF is made on this device and contains confidential student information.</p>
@@ -1663,6 +1665,7 @@ function overviewHtml(s, forPrint) {
     persist();
     renderPdfOptions();
     $('btn-export-all').disabled = !state.model.list.length;
+    $('btn-export-xlsx').disabled = !state.model.list.length;
     if (state.view === 'find') { renderResults(); renderOverview(); }
     if (state.view === 'class') renderClassView();
   }
@@ -1913,6 +1916,110 @@ function overviewHtml(s, forPrint) {
   }
   $('pdf-by').addEventListener('change', function () { pdfByChosen = true; });
   ['pdf-by', 'pdf-year', 'pdf-flagged'].forEach(function (id) { $(id).addEventListener('change', renderPdfOptions); });
+  // ---- Excel export: a real .xlsx, written here (no library, nothing leaves the device) ----
+  function xlsxRows(members, groupLabel) {
+    return members.map(function (s) {
+      var other = s.testLow.filter(function (t) { return !/^pat\b/i.test(t); }).join('; ');
+      var pat = function (n) { var x = s.pat.filter(function (p) { return p.test === n; })[0]; return x ? Math.round(x.pct) : null; };
+      var a0 = s.att[0];
+      return [groupLabel, s.last || s.display, s.last ? s.first : '', s.id, s.form, s.yl ? ylLabel(s.yl) : '',
+        s.hasIEP ? 'Yes' : '', s.hasBSP ? 'Yes' : '', s.hasSafety ? 'Yes' : '', s.otherFlags.join(', '), s.plan.nccdLevel, s.plan.nccdCat,
+        s.attLatest == null ? null : Math.round(s.attLatest * 10) / 10, s.attYear || null,
+        s.attLatest != null && s.attPrev != null ? Math.round((s.attLatest - s.attPrev) * 10) / 10 : null,
+        a0 && a0.np != null ? a0.np : null, pat('PAT English'), pat('PAT Maths'), other,
+        s.hasAdj ? s.adjEntries + s.plan.adjust.length : null, s.adjThemes.join(', '),
+        s.classes.map(function (c) { return c.cls; }).join(', '), s.isNew ? 'Yes' : ''];
+    });
+  }
+  var XLSX_HEAD = ['Group', 'Surname', 'First name', 'ID', 'Current form', 'Current year level', 'IEP', 'BSP', 'Safety plan', 'Other plans', 'NCCD level', 'NCCD category',
+    'Attendance %', 'Attendance year', 'Change on last year', 'Unexplained absences', 'PAT English percentile', 'PAT Maths percentile',
+    'Other testing concerns', 'Adjustments (count)', 'Adjustment themes', 'Next year classes', 'No attendance history'];
+  var XLSX_WIDTHS = [16, 16, 14, 11, 7, 9, 5, 5, 7, 20, 13, 15, 11, 10, 10, 11, 11, 11, 30, 11, 45, 30, 10];
+  function xmlEsc(v) { return String(v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, ''); }
+  function colName(i) { var n = '', c = i + 1; while (c) { var m = (c - 1) % 26; n = String.fromCharCode(65 + m) + n; c = Math.floor((c - 1) / 26); } return n; }
+  function sheetXml(rows) {
+    var all = [XLSX_HEAD].concat(rows), last = colName(XLSX_HEAD.length - 1) + all.length;
+    var x = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+      '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" xSplit="3" topLeftCell="D2" activePane="bottomRight" state="frozen"/></sheetView></sheetViews><cols>' +
+      XLSX_WIDTHS.map(function (w, i) { return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>'; }).join('') + '</cols><sheetData>';
+    all.forEach(function (r, ri) {
+      x += '<row r="' + (ri + 1) + '">';
+      r.forEach(function (v, ci) {
+        var ref = colName(ci) + (ri + 1), st = ri === 0 ? ' s="1"' : '';
+        if (v == null || v === '') return;
+        if (typeof v === 'number') x += '<c r="' + ref + '"' + (ri ? (ci === 12 || ci === 14 ? ' s="2"' : '') : st) + '><v>' + v + '</v></c>';
+        else x += '<c r="' + ref + '" t="inlineStr"' + (ri ? (ci >= 18 ? ' s="3"' : '') : st) + '><is><t xml:space="preserve">' + xmlEsc(v) + '</t></is></c>';
+      });
+      x += '</row>';
+    });
+    return x + '</sheetData><autoFilter ref="A1:' + last + '"/><pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>';
+  }
+  function sheetName(n, used) {
+    var b = String(n).replace(/[\[\]:*?\/\\]/g, ' ').slice(0, 31) || 'Sheet', name = b, i = 2;
+    while (used[name.toLowerCase()]) name = b.slice(0, 28) + ' ' + (i++);
+    used[name.toLowerCase()] = 1;
+    return name;
+  }
+  var CRC = (function () { var t = []; for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(u8) { var c = 0xffffffff; for (var i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+  function zipStore(files) { // files: [[name, string]] -> Uint8Array (stored, no compression)
+    var enc = new TextEncoder(), parts = [], central = [], offset = 0;
+    var u16 = function (v) { return [v & 255, (v >>> 8) & 255]; }, u32 = function (v) { return [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255]; };
+    files.forEach(function (f) {
+      var name = enc.encode(f[0]), data = enc.encode(f[1]), crc = crc32(data);
+      var common = [].concat(u16(20), u16(0x0800), u16(0), u16(0), u16(0x21), u32(crc), u32(data.length), u32(data.length), u16(name.length), u16(0));
+      var local = new Uint8Array([].concat(u32(0x04034b50), common));
+      parts.push(local, name, data);
+      central.push(new Uint8Array([].concat(u32(0x02014b50), u16(20), common, u16(0), u16(0), u16(0), u32(0), u32(offset))), name);
+      offset += local.length + name.length + data.length;
+    });
+    var csize = central.reduce(function (t, p) { return t + p.length; }, 0);
+    var end = new Uint8Array([].concat(u32(0x06054b50), u16(0), u16(0), u16(files.length), u16(files.length), u32(csize), u32(offset), u16(0)));
+    var all = parts.concat(central, [end]), total = all.reduce(function (t, p) { return t + p.length; }, 0), out = new Uint8Array(total), pos = 0;
+    all.forEach(function (p) { out.set(p, pos); pos += p.length; });
+    return out;
+  }
+  function buildXlsx(sheets) { // sheets: [{name, rows}]
+    var used = {}, names = sheets.map(function (sh) { return sheetName(sh.name, used); });
+    var files = [
+      ['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+        sheets.map(function (sh, i) { return '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'; }).join('') + '</Types>'],
+      ['_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+      ['xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' +
+        names.map(function (n, i) { return '<sheet name="' + xmlEsc(n) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>'; }).join('') + '</sheets><definedNames>' +
+        names.map(function (n, i) { return '<definedName name="_xlnm._FilterDatabase" localSheetId="' + i + '" hidden="1">\'' + xmlEsc(n.replace(/'/g, "''")) + '\'!$A$1:$' + colName(XLSX_HEAD.length - 1) + '$' + (sheets[i].rows.length + 1) + '</definedName>'; }).join('') + '</definedNames></workbook>'],
+      ['xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        sheets.map(function (sh, i) { return '<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>'; }).join('') +
+        '<Relationship Id="rId' + (sheets.length + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+      ['xl/styles.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="0.0"/></numFmts>' +
+        '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts>' +
+        '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF047857"/><bgColor indexed="64"/></patternFill></fill></fills>' +
+        '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+        '<cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>' +
+        '<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs>' +
+        '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>']
+    ];
+    sheets.forEach(function (sh, i) { files.push(['xl/worksheets/sheet' + (i + 1) + '.xml', sheetXml(sh.rows)]); });
+    return zipStore(files);
+  }
+  function downloadBytes(bytes, name, type) {
+    var url = URL.createObjectURL(new Blob([bytes], { type: type }));
+    var a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1000);
+  }
+  function exportXlsx(all) {
+    renderPdfOptions();
+    if (all) { $('pdf-year').value = '*'; $('pdf-flagged').checked = false; renderPdfOptions(); }
+    var by = $('pdf-by').value, sel = pdfSelection();
+    if (!sel.length) return;
+    var sheets = sel.map(function (g) { var label = pdfLabel(by, g.yl); return { name: label, rows: xlsxRows(g.members, label) }; });
+    if (sheets.length > 1) sheets.unshift({ name: 'All students', rows: [].concat.apply([], sheets.map(function (sh) { return sh.rows; })) });
+    var yr = by === 'next' ? pdfLabel(by, '7').replace(/^Year 7 ?\(?|\)$/g, '') : '';
+    downloadBytes(buildXlsx(sheets), 'Day 1 student list' + (yr ? ' ' + yr : '') + '.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  }
+  $('btn-export-xlsx').onclick = function () { exportXlsx(true); };
+  $('btn-xlsx').onclick = function () { exportXlsx(false); };
+
   $('btn-export-all').onclick = function () {
     renderPdfOptions();
     $('pdf-year').value = '*'; $('pdf-flagged').checked = false; $('pdf-layout').value = 'list';

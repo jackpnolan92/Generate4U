@@ -29,7 +29,7 @@ information never leaves the device.
 - Day 1: the data it has read from imported files, only if the user ticks "Remember the imported data on
   this device". "Clear everything" removes it, along with Day 1's flag settings.
 - Every program keeps its saved data under its own names, so one program's "clear" button never touches another's.
-- PDFs and images people export go to their Downloads folder and should be handled as confidential records.
+- PDFs, images and spreadsheets people export go to their Downloads folder and should be handled as confidential records.
 
 **Shared devices:** use the program's clear button before handing a device on. Uninstalling the app and
 clearing the site's data in browser settings also removes everything it stored.
