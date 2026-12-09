@@ -56,6 +56,9 @@ h3 { margin: 0 0 8px; font-size: 1.05rem; }
 .tabs button { font: inherit; font-weight: 600; font-size: 0.98rem; border: 0; background: none; color: var(--text-2); padding: 10px 16px; margin-bottom: -2px; border-bottom: 3px solid transparent; cursor: pointer; border-radius: 8px 8px 0 0; }
 .tabs button:hover { background: var(--accent-soft); }
 .tabs button[aria-selected="true"] { color: var(--accent-hover); border-bottom-color: var(--accent); }
+.tabs .btn-primary { background: var(--accent); color: #fff; border: 1px solid var(--accent); border-radius: var(--radius-sm); padding: 7px 16px; }
+.tabs .btn-primary:hover { background: var(--accent-hover); }
+.tabs .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
 .tabs .count { display: inline-block; min-width: 22px; padding: 0 7px; margin-left: 6px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-hover); font-size: 0.8rem; }
 
 /* Buttons and inputs */
@@ -219,6 +222,8 @@ details.help { margin-top: 10px; }
     <button type="button" role="tab" id="tab-import" aria-controls="view-import" aria-selected="true">Import data<span class="count" id="count-files" hidden>0</span></button>
     <button type="button" role="tab" id="tab-find" aria-controls="view-find" aria-selected="false">Find a student<span class="count" id="count-students" hidden>0</span></button>
     <button type="button" role="tab" id="tab-class" aria-controls="view-class" aria-selected="false">Class overview</button>
+    <span style="flex:1"></span>
+    <button type="button" class="btn btn-primary btn-small" id="btn-export-all" style="align-self:center;margin-bottom:6px" disabled title="Every student, grouped by year level and in alphabetical order by surname">Export all students (PDF)</button>
   </nav>
 
   <!-- ===================== Import ===================== -->
@@ -317,6 +322,23 @@ details.help { margin-top: 10px; }
   <!-- ===================== Class overview ===================== -->
   <section id="view-class" role="tabpanel" aria-labelledby="tab-class" hidden>
     <div class="card">
+      <h2>Save student overviews as a PDF</h2>
+      <p class="sub">One page per student, grouped by year level and in alphabetical order by surname. Each year level starts with a summary list. The <b>Export all students (PDF)</b> button at the top does this for everyone in one click.</p>
+      <div class="row">
+        <label class="field-label" for="pdf-by">Year level</label>
+        <select id="pdf-by"></select>
+        <label class="field-label" for="pdf-year">Include</label>
+        <select id="pdf-year"></select>
+        <label class="row small"><input type="checkbox" id="pdf-flagged" /> Only students with something flagged</label>
+        <label class="row small"><input type="checkbox" id="pdf-lists" checked /> Summary list for each year level</label>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button type="button" class="btn btn-primary" id="btn-pdf">Save as PDF&hellip;</button>
+        <span class="hint" id="pdf-count"></span>
+      </div>
+      <p class="hint">In the print window, choose <b>Save as PDF</b> (or <b>Microsoft Print to PDF</b>) as the printer. The PDF is made on this device and contains confidential student information.</p>
+    </div>
+    <div class="card">
       <div class="row spread">
         <div class="row">
           <label class="field-label" for="class-group">Group by</label>
@@ -334,23 +356,6 @@ details.help { margin-top: 10px; }
       </div>
       <div class="stats" id="class-stats" style="margin-top:14px"></div>
       <div id="class-table"></div>
-    </div>
-    <div class="card">
-      <h2>Save student overviews as a PDF</h2>
-      <p class="sub">One page per student, grouped by year level and in alphabetical order by surname. Each year level starts with a summary list.</p>
-      <div class="row">
-        <label class="field-label" for="pdf-by">Year level</label>
-        <select id="pdf-by"></select>
-        <label class="field-label" for="pdf-year">Include</label>
-        <select id="pdf-year"></select>
-        <label class="row small"><input type="checkbox" id="pdf-flagged" /> Only students with something flagged</label>
-        <label class="row small"><input type="checkbox" id="pdf-lists" checked /> Summary list for each year level</label>
-      </div>
-      <div class="row" style="margin-top:12px">
-        <button type="button" class="btn btn-primary" id="btn-pdf">Save as PDF&hellip;</button>
-        <span class="hint" id="pdf-count"></span>
-      </div>
-      <p class="hint">In the print window, choose <b>Save as PDF</b> (or <b>Microsoft Print to PDF</b>) as the printer. The PDF is made on this device and contains confidential student information.</p>
     </div>
   </section>
 </div>
@@ -1608,6 +1613,8 @@ function overviewHtml(s, forPrint) {
     if (state.selected && !state.model.students[state.selected]) state.selected = null;
     renderFiles();
     persist();
+    renderPdfOptions();
+    $('btn-export-all').disabled = !state.model.list.length;
     if (state.view === 'find') { renderResults(); renderOverview(); }
     if (state.view === 'class') renderClassView();
   }
@@ -1836,11 +1843,12 @@ function overviewHtml(s, forPrint) {
     if (by === 'next') { state.model.list.some(function (s) { return s.classes.some(function (c) { if (c.year) { yr = c.year; return true; } return false; }); }); }
     return ylLabel(yl) + (yr ? ' (' + yr + ')' : by === 'next' ? ' (next year)' : '');
   }
+  var pdfByChosen = false;
   function renderPdfOptions() {
     var hasNext = state.model.list.some(function (s) { return s.nextYl; });
     var by = $('pdf-by'), cur = by.value;
     by.innerHTML = (hasNext ? '<option value="next">Next year’s (from class lists)</option>' : '') + '<option value="current">Current</option>';
-    if (cur && by.querySelector('option[value="' + cur + '"]')) by.value = cur;
+    if (pdfByChosen && cur && by.querySelector('option[value="' + cur + '"]')) by.value = cur;
     var sel = $('pdf-year'), curY = sel.value;
     var gs = pdfGroups();
     sel.innerHTML = '<option value="*">All year levels</option>' + gs.map(function (g) { return '<option value="' + esc(g.yl || '-') + '">' + esc(pdfLabel(by.value, g.yl)) + ' – ' + g.members.length + '</option>'; }).join('');
@@ -1855,7 +1863,14 @@ function overviewHtml(s, forPrint) {
       return { yl: g.yl, members: flagged ? g.members.filter(function (s) { return s.flagged; }) : g.members };
     }).filter(function (g) { return g.members.length; });
   }
+  $('pdf-by').addEventListener('change', function () { pdfByChosen = true; });
   ['pdf-by', 'pdf-year', 'pdf-flagged'].forEach(function (id) { $(id).addEventListener('change', renderPdfOptions); });
+  $('btn-export-all').onclick = function () {
+    renderPdfOptions();
+    $('pdf-year').value = '*'; $('pdf-flagged').checked = false;
+    renderPdfOptions();
+    $('btn-pdf').click();
+  };
   $('btn-pdf').onclick = function () {
     var by = $('pdf-by').value, pages = [], foot = '<p class="print-foot">Printed from Day 1 on ' + esc(showDate(new Date())) + '. Confidential student information: store securely and destroy when no longer needed.</p>';
     pdfSelection().forEach(function (g) {
@@ -1863,7 +1878,7 @@ function overviewHtml(s, forPrint) {
       if ($('pdf-lists').checked) pages.push('<h2>' + esc(label) + '</h2><p class="muted">' + plural(g.members.length, 'student') + ' · Day 1 student overviews</p>' + classTableHtml(g.members, true) + foot);
       g.members.forEach(function (s) { pages.push('<p class="muted small" style="margin:0 0 4px">' + esc(label) + '</p>' + overviewHtml(s, true)); });
     });
-    if (pages.length) printPages(pages);
+    if (pages.length) printPages(pages, 'Day 1 student overviews' + (by === 'next' ? ' ' + pdfLabel(by, '7').replace(/^Year 7 ?\(?|\)$/g, '') : '') + ($('pdf-year').value !== '*' ? ' - ' + $('pdf-year').selectedOptions[0].text.replace(/ \u2013 \d+$/, '') : ''));
   };
   function classTableHtml(members, forPrint) {
     if (!members.length) return '<p class="empty">No students to show.</p>';
@@ -1909,11 +1924,12 @@ function overviewHtml(s, forPrint) {
   };
 
   // ---- Printing ----
-  function printPages(pages) {
-    var area = $('print-area');
+  function printPages(pages, title) {
+    var area = $('print-area'), oldTitle = document.title;
+    if (title) document.title = title; // becomes the suggested PDF file name
     area.innerHTML = pages.map(function (p) { return '<div class="page">' + p + '</div>'; }).join('');
     document.body.classList.add('print-mode');
-    var done = function () { document.body.classList.remove('print-mode'); area.innerHTML = ''; window.removeEventListener('afterprint', done); };
+    var done = function () { document.title = oldTitle; document.body.classList.remove('print-mode'); area.innerHTML = ''; window.removeEventListener('afterprint', done); };
     window.addEventListener('afterprint', done);
     setTimeout(function () { window.print(); }, 50);
   }

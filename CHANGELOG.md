@@ -84,6 +84,6 @@ Generated from `apps.json` by `tools/build.py`. Edit `apps.json`, not this file.
 - Imports Compass attendance (yearly summaries in either heading style, and day-by-day), Compass Chronicle entries (IEP, BSP, adjustments and other plans), testing results, support plan spreadsheets and class lists, from .csv or .xlsx files.
 - Search any student for a one-page overview with a “What to know” summary, or view and print a whole class.
 - Reads PAT Excel workbooks with one tab per subject and year level, and shows each student's PAT English and PAT Maths percentiles.
-- Save student overviews as a PDF, grouped by year level and in alphabetical order by surname.
+- Export all students (PDF), one click at the top of every screen: every overview, grouped by year level and in alphabetical order by surname, ready to email or print.
 - Name matching copes with preferred names in brackets, apostrophes, hyphenated or double surnames, shortened first names and swapped given and family names. Students who don't match anyone are listed on the Import screen.
 - Built-in made-up sample data to try it out.
