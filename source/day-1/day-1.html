@@ -1124,6 +1124,38 @@ function rateMeasure(label, value) {
   return '';
 }
 
+// Adjustment themes: keyword matching only (no AI, nothing leaves the device).
+var ADJ_THEMES = [
+  ['Extra time', /extra time|additional time|extended time|more time|time extension|extensions?\b/i],
+  ['Seating', /\bseat|seating|sit (near|next|at|away)|front of (the )?(room|class)|position(ed)? in (the )?class/i],
+  ['Modified or chunked tasks', /chunk|break (tasks?|work) (down|into)|step[- ]by[- ]step|short(er)? steps|modif(y|ied) (task|work|curriculum)|reduced (number|load|questions|workload)|fewer questions|simplif|differentiat|same skills/i],
+  ['Instructions', /instruction|verbal(ly)? and (in )?writ|written and verbal|one (instruction|step) at a time|check(ing)? for understanding|repeat/i],
+  ['Visual supports', /visual|picture|graphic organi[sz]er|diagram/i],
+  ['Scaffolds and templates', /scaffold|template|note[- ]taking|worked example|sentence starter|word bank|glossar|pre[- ]teach|vocab/i],
+  ['Assistive technology', /laptop|ipad|tablet|text[- ]to[- ]speech|speech[- ]to[- ]text|assistive|reading pen|audio|spell ?check|typing|fm system|headphone|caption/i],
+  ['Reader or scribe', /\breader\b|scribe|read aloud|read to (the )?student/i],
+  ['Assessment changes', /assessment|exam|\btests?\b|separate room|alternative format/i],
+  ['Breaks and movement', /movement break|brain break|rest break|breaks?\b|fidget|sensory/i],
+  ['Calm space or time out', /calm space|time[- ]?out|quiet space|safe space|withdraw|cool[- ]?down/i],
+  ['Check-ins and adult support', /check[- ]in|trusted adult|teacher aide|\besa\b|education support|mentor|key adult/i],
+  ['Transitions and routine', /transition|warning before|advance notice|routine|change[s]? to (the )?routine/i],
+  ['Hearing or vision', /hearing|lip read|enlarg|large print|\ba3\b|low vision|vision|face the class/i],
+  ['Group and peer choices', /partner|group work|peer|work(ing)? alone/i],
+  ['Behaviour approach', /redirect|praise|reward|reinforce|privately|de-?escalat|correction/i],
+  ['Physical access', /lift pass|physio|modified pe|mobility|wheelchair|ramp|fine motor|handwriting/i],
+  ['Health needs', /diabet|asthma|anaphyla|allerg|medication|first aid|epilep|seizure/i]
+];
+function adjustmentThemes(texts) {
+  var all = texts.join(' \n ');
+  return ADJ_THEMES.filter(function (t) { return t[1].test(all); }).map(function (t) { return t[0]; });
+}
+function adjSummary(s) {
+  var bits = [];
+  if (s.adjEntries) bits.push(plural(s.adjEntries, 'Chronicle adjustment entry', 'Chronicle adjustment entries'));
+  if (s.plan.adjust.length) bits.push(plural(s.plan.adjust.length, 'adjustment') + ' listed');
+  return bits.join(', ');
+}
+
 function summarise(s) {
   s.att.sort(function (a, b) { return (b.year || 0) - (a.year || 0); });
   // The same year loaded twice (say, one file per year and one file for all years): keep one.
@@ -1162,7 +1194,11 @@ function summarise(s) {
   // Plans
   var p = s.plan;
   s.hasIEP = !!p.flags.IEP; s.hasBSP = !!p.flags.BSP; s.hasSafety = !!p.flags['Safety plan'];
-  s.hasAdj = p.adjust.length > 0 || p.entries.some(function (e) { return e.canon === 'Adjustments'; });
+  var adjEntries = p.entries.filter(function (e) { return e.canon === 'Adjustments'; });
+  s.adjEntries = adjEntries.length;
+  s.adjLast = adjEntries.reduce(function (m, e) { return e.start > m ? e.start : m; }, '');
+  s.adjThemes = adjustmentThemes(p.adjust.concat(adjEntries.map(function (e) { return [e.type, e.overview, e.details].join(' '); })));
+  s.hasAdj = p.adjust.length > 0 || adjEntries.length > 0;
   s.otherFlags = Object.keys(p.flags).filter(function (k) { return k !== 'IEP' && k !== 'BSP' && k !== 'Safety plan'; });
   s.hasPlan = s.hasIEP || s.hasBSP || s.hasSafety || s.hasAdj || !!p.nccdLevel || s.otherFlags.length > 0;
   s.isNew = !s.att.length && !s.half.length;
@@ -1186,7 +1222,7 @@ function chipsFor(s) {
   if (s.hasBSP) h += chip('BSP', 'plan', 'Behaviour Support Plan');
   if (s.hasSafety) h += chip('Safety plan', 'plan');
   s.otherFlags.forEach(function (f) { h += chip(f, 'plan'); });
-  if (s.hasAdj) h += chip('Adjustments', 'plan');
+  if (s.hasAdj) h += chip('Adjustments (' + (s.adjEntries + s.plan.adjust.length) + ')', 'plan', adjSummary(s) + (s.adjThemes.length ? ': ' + s.adjThemes.join(', ') : ''));
   if (s.plan.nccdLevel) h += chip('NCCD ' + s.plan.nccdLevel, 'info', 'Level of adjustment (NCCD)');
   if (s.attLatest != null) h += chip('Att ' + pct(s.attLatest), s.attLevel === 'ok' ? '' : s.attLevel, 'Attendance' + (s.attYear ? ' ' + s.attYear : ''));
   if (s.testLow.length) h += chip(plural(s.testLow.length, 'test concern'), 'warn', s.testLow.join('; '));
@@ -1202,7 +1238,7 @@ function knowPoints(s) {
   if (s.hasBSP) pts.push(['plan', 'Has a Behaviour Support Plan (BSP)' + (p.flags.BSP.details.length ? ': ' + p.flags.BSP.details.join('; ') : '') + '.']);
   if (s.hasSafety) pts.push(['plan', 'Has a Safety Plan. Read it before the first lesson.']);
   s.otherFlags.forEach(function (f) { pts.push(['plan', 'Has: ' + f + (p.flags[f].details.length ? ' (' + p.flags[f].details.join('; ') + ')' : '') + '.']); });
-  if (s.hasAdj) pts.push(['plan', (p.adjust.length ? plural(p.adjust.length, 'classroom adjustment') + ' listed' : 'Classroom adjustments recorded in Chronicle') + (p.nccdLevel ? ' (NCCD: ' + p.nccdLevel + (p.nccdCat ? ', ' + p.nccdCat : '') + ')' : '') + '.']);
+  if (s.hasAdj) pts.push(['plan', 'Classroom adjustments: ' + adjSummary(s) + (s.adjThemes.length ? '. Covers ' + s.adjThemes.join(', ').toLowerCase() : '') + (p.nccdLevel ? ' (NCCD: ' + p.nccdLevel + (p.nccdCat ? ', ' + p.nccdCat : '') + ')' : '') + '.']);
   else if (p.nccdLevel) pts.push(['plan', 'NCCD level of adjustment: ' + p.nccdLevel + (p.nccdCat ? ' (' + p.nccdCat + ')' : '') + '.']);
   if (p.reviews.length) pts.push(['plan', 'Plan review due ' + p.reviews.map(showDate).join(', ') + '.']);
   if (s.attLatest != null) {
@@ -1264,9 +1300,12 @@ function overviewHtml(s, forPrint) {
     p.entries.filter(function (e) { return !e.chronicle; }).forEach(function (e) { kv += '<dt>' + esc(e.type) + '</dt><dd>' + esc(e.start ? 'From ' + showDate(e.start) : 'On file') + '</dd>'; });
     p.other.forEach(function (o) { kv += '<dt>' + esc(o[0]) + '</dt><dd>' + esc(o[1]) + '</dd>'; });
     if (kv) h += '<dl class="kv">' + kv + '</dl>';
-    if (p.adjust.length) h += '<p style="margin:12px 0 0"><b>Classroom adjustments</b></p><ul class="adj">' + p.adjust.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ul>';
+    if (s.hasAdj) {
+      h += '<p style="margin:12px 0 4px"><b>Classroom adjustments</b> <span class="muted small">' + esc(adjSummary(s)) + (s.adjLast ? ', latest ' + esc(showDate(s.adjLast)) : '') + '</span></p>';
+      h += s.adjThemes.length ? '<div class="chips">' + s.adjThemes.map(function (t) { return chip(t, 'plan'); }).join('') + '</div>' : '<p class="hint">No common adjustment keywords found. Check the full plan in Compass.</p>';
+    }
     p.notes.forEach(function (n) { h += '<p style="margin:10px 0 0"><b>' + esc(n[0]) + ':</b> ' + esc(n[1]) + '</p>'; });
-    var ce = p.entries.filter(function (e) { return e.chronicle; }).sort(function (a, b) { return byText(b.start, a.start); });
+    var ce = p.entries.filter(function (e) { return e.chronicle && e.canon !== 'Adjustments'; }).sort(function (a, b) { return byText(b.start, a.start); });
     if (ce.length) {
       var limit = forPrint ? 8 : 6;
       h += '<p style="margin:12px 0 0"><b>Chronicle entries</b></p><ul class="adj">' + ce.slice(0, limit).map(function (e) {
@@ -1661,7 +1700,7 @@ function overviewHtml(s, forPrint) {
   }
   function classTableHtml(members, forPrint) {
     if (!members.length) return '<p class="empty">No students to show.</p>';
-    return '<div class="table-wrap"><table><thead><tr><th>Student</th><th>Plans</th><th class="num">Attendance</th><th>Testing</th><th>Key adjustments</th></tr></thead><tbody>' + members.map(function (s) {
+    return '<div class="table-wrap"><table><thead><tr><th>Student</th><th>Plans</th><th class="num">Attendance</th><th>Testing</th><th>Adjustments</th></tr></thead><tbody>' + members.map(function (s) {
       var plans = '';
       if (s.hasIEP) plans += chip('IEP', 'plan');
       if (s.hasBSP) plans += chip('BSP', 'plan');
@@ -1673,7 +1712,8 @@ function overviewHtml(s, forPrint) {
       var att = s.attLatest == null ? '<span class="muted">–</span>' : '<span class="val-' + s.attLevel + '">' + pct(s.attLatest) + trend + '</span>';
       var tests = s.testLowShort.map(function (t, i) { return chip(t, 'warn', s.testLow[i]); }).join('');
       if (s.testHigh.length) tests += chip(plural(s.testHigh.length, 'strength'), 'ok', s.testHigh.join('; '));
-      var adj = s.plan.adjust.slice(0, forPrint ? 6 : 2).map(esc).join('<br />') + (s.plan.adjust.length > (forPrint ? 6 : 2) ? '<br /><span class="muted">+' + (s.plan.adjust.length - (forPrint ? 6 : 2)) + ' more</span>' : '');
+      var adj = !s.hasAdj ? '' : '<b>' + (s.adjEntries + s.plan.adjust.length) + '</b> <span class="muted">' + esc(s.adjEntries && !s.plan.adjust.length ? (s.adjEntries === 1 ? 'entry' : 'entries') : 'adjustments') + '</span>' +
+        (s.adjThemes.length ? '<div class="small muted">' + esc(s.adjThemes.slice(0, forPrint ? 6 : 3).join(', ') + (s.adjThemes.length > (forPrint ? 6 : 3) ? ' +' + (s.adjThemes.length - (forPrint ? 6 : 3)) : '')) + '</div>' : '');
       return '<tr class="' + (forPrint ? '' : 'clickable') + '" data-key="' + esc(s.key) + '"><td><b>' + esc(s.display || s.id) + '</b><div class="small muted">' + esc(metaLine(s)) + '</div>' + (s.isNew ? chip('No attendance history', 'info') : '') + '</td><td><div class="chips">' + plans + '</div></td><td class="num">' + att + '</td><td><div class="chips">' + tests + '</div></td><td class="small">' + adj + '</td></tr>';
     }).join('') + '</tbody></table></div>';
   }
