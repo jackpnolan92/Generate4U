@@ -179,7 +179,12 @@ details.help { margin-top: 10px; }
 /* Print */
 #print-area { display: none; }
 @media print {
-  @page { margin: 14mm; }
+  @page { margin: 6mm; }
+  html, body { margin: 0 !important; padding: 0 !important; }
+  #print-area, #print-area .page { margin: 0; padding: 0; width: 100%; max-width: none; }
+  #print-area .table-wrap { overflow: visible; }
+  #print-area h2 { margin: 0 0 2px; font-size: 13pt; }
+  #print-area h2 + p.muted { margin: 0 0 4px; }
   body { background: #fff; font-size: 10pt; }
   th, td { padding: 3px 6px; }
   .sec { padding: 8px 10px; }
@@ -1939,7 +1944,7 @@ function overviewHtml(s, forPrint) {
     // Lists print landscape so every column fits; student pages stay portrait.
     var landscape = pages.every(function (p) { return p.indexOf('ov-name') < 0; });
     var pageStyle = document.getElementById('page-style') || document.head.appendChild(Object.assign(document.createElement('style'), { id: 'page-style' }));
-    pageStyle.textContent = landscape ? '@page { size: A4 landscape; margin: 12mm; }' : '';
+    pageStyle.textContent = landscape ? '@page { size: A4 landscape; margin: 5mm; }' : '';
     if (title) document.title = title; // becomes the suggested PDF file name
     area.innerHTML = pages.map(function (p) { return '<div class="page">' + p + '</div>'; }).join('');
     document.body.classList.add('print-mode');
