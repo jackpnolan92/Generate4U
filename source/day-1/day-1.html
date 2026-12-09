@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!--
+    Day 1: a free, offline tool for Victorian schools (part of Generate4U).
+    Import attendance, testing, support plan and class list exports, then look up any student and
+    see everything about them in one place before the school year starts.
+
+    Privacy: this page is completely self-contained. Files you load are read inside this browser and
+    never leave the device. The policy below stops the page from making any network connection at all.
+    Imported data is only kept on this device if you tick "Remember on this device", and
+    "Clear everything" removes it. Built from source/day-1/ in the Generate4U repository.
+  -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="color-scheme" content="light" />
+  <title>Day 1</title>
+  <style>
+:root {
+  --bg: #f4f7f5; --card: #ffffff; --text: #17201c; --text-2: #34423b; --muted: #5d6b64;
+  --border: #dfe7e2; --border-strong: #c3d0c8; --accent: #047857; --accent-hover: #065f46;
+  --accent-soft: #e7f6ef; --accent-ring: rgba(4, 120, 87, 0.3);
+  --ok-bg: #ecfdf5; --ok-border: #a7f3d0; --ok-text: #065f46;
+  --warn-bg: #fff7e6; --warn-border: #f5c46b; --warn-text: #7a4a00;
+  --bad-bg: #fdecec; --bad-border: #f1a5a5; --bad-text: #8f1d1d;
+  --info-bg: #eef4ff; --info-border: #b9cdf5; --info-text: #1e3a8a;
+  --plan-bg: #f3eefe; --plan-border: #cdb9f5; --plan-text: #4c1d95;
+  --radius: 16px; --radius-sm: 10px;
+  --shadow: 0 1px 2px rgba(20, 40, 30, 0.05), 0 1px 3px rgba(20, 40, 30, 0.07);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+[hidden] { display: none !important; }
+.app { max-width: 1180px; margin: 0 auto; padding: 18px 16px 40px; }
+.top { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; justify-content: space-between; margin: 4px 0 14px; }
+h1 { margin: 0; font-size: clamp(1.7rem, 3.5vw, 2.2rem); letter-spacing: -0.02em; color: var(--accent-hover); }
+h2 { margin: 0 0 6px; font-size: 1.25rem; }
+h3 { margin: 0 0 8px; font-size: 1.05rem; }
+.lead { margin: 4px 0 0; color: var(--text-2); max-width: 52rem; }
+.privacy-pill { margin: 0; background: var(--ok-bg); border: 1px solid var(--ok-border); color: var(--ok-text); border-radius: 999px; padding: 6px 14px; font-size: 0.85rem; font-weight: 600; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; margin-bottom: 16px; }
+.sub { margin: 0 0 14px; color: var(--text-2); }
+.hint { color: var(--muted); font-size: 0.88rem; margin: 4px 0 0; }
+.muted { color: var(--muted); }
+.small { font-size: 0.88rem; }
+
+/* Tabs */
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; padding: 0; border-bottom: 2px solid var(--border); }
+.tabs button { font: inherit; font-weight: 600; font-size: 0.98rem; border: 0; background: none; color: var(--text-2); padding: 10px 16px; margin-bottom: -2px; border-bottom: 3px solid transparent; cursor: pointer; border-radius: 8px 8px 0 0; }
+.tabs button:hover { background: var(--accent-soft); }
+.tabs button[aria-selected="true"] { color: var(--accent-hover); border-bottom-color: var(--accent); }
+.tabs .count { display: inline-block; min-width: 22px; padding: 0 7px; margin-left: 6px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-hover); font-size: 0.8rem; }
+
+/* Buttons and inputs */
+.btn { font: inherit; font-weight: 600; font-size: 0.95rem; border-radius: var(--radius-sm); padding: 9px 16px; min-height: 42px; cursor: pointer; border: 1px solid var(--border-strong); background: #fff; color: var(--text); display: inline-flex; align-items: center; gap: 6px; }
+.btn:hover { border-color: var(--accent); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-danger { color: var(--bad-text); }
+.btn-danger:hover { border-color: var(--bad-text); }
+.btn-small { min-height: 34px; padding: 5px 12px; font-size: 0.88rem; }
+.btn-link { border: 0; background: none; color: var(--accent-hover); text-decoration: underline; padding: 0; min-height: 0; font-weight: 600; cursor: pointer; font: inherit; }
+button:focus-visible, select:focus-visible, input:focus-visible, .result:focus-visible { outline: 3px solid var(--accent-ring); outline-offset: 2px; }
+input[type=search], input[type=text], input[type=number], select { font: inherit; font-size: 0.95rem; color: var(--text); background: #fbfdfc; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 8px 10px; min-height: 42px; }
+input[type=number] { width: 5.5em; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.row.spread { justify-content: space-between; }
+.field-label { font-weight: 600; font-size: 0.9rem; color: var(--text-2); }
+
+/* Import */
+.drop { border: 2px dashed var(--border-strong); border-radius: var(--radius); padding: 26px 18px; text-align: center; background: #fbfdfc; transition: background .15s, border-color .15s; }
+.drop.over { background: var(--accent-soft); border-color: var(--accent); }
+.drop p { margin: 0 0 12px; color: var(--text-2); }
+.drop .row { justify-content: center; }
+.types { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 4px; }
+.type-card { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; background: #fff; }
+.type-card h3 { font-size: 0.98rem; margin: 0 0 4px; }
+.type-card p { margin: 0; font-size: 0.86rem; color: var(--text-2); }
+.type-card code { font-size: 0.8rem; background: #f1f5f3; border-radius: 4px; padding: 0 4px; }
+.alert { border-radius: var(--radius-sm); padding: 10px 14px; margin: 12px 0 0; font-size: 0.93rem; }
+.alert-bad { background: var(--bad-bg); border: 1px solid var(--bad-border); color: var(--bad-text); }
+.alert-ok { background: var(--ok-bg); border: 1px solid var(--ok-border); color: var(--ok-text); }
+.alert-warn { background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-text); }
+.stats { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 14px; }
+.stat { background: #fbfdfc; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 14px; min-width: 120px; }
+.stat b { display: block; font-size: 1.35rem; line-height: 1.2; color: var(--accent-hover); }
+.stat span { font-size: 0.84rem; color: var(--muted); }
+
+/* Tables */
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); font-weight: 700; background: #fafcfb; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tr.clickable { cursor: pointer; }
+tr.clickable:hover td { background: var(--accent-soft); }
+
+/* Chips */
+.chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.chip { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 2px 10px; font-size: 0.78rem; font-weight: 700; border: 1px solid var(--border-strong); background: #fff; color: var(--text-2); white-space: nowrap; }
+.chip-plan { background: var(--plan-bg); border-color: var(--plan-border); color: var(--plan-text); }
+.chip-bad { background: var(--bad-bg); border-color: var(--bad-border); color: var(--bad-text); }
+.chip-warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+.chip-ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text); }
+.chip-info { background: var(--info-bg); border-color: var(--info-border); color: var(--info-text); }
+.val-bad { color: var(--bad-text); font-weight: 700; }
+.val-warn { color: var(--warn-text); font-weight: 700; }
+.val-ok { color: var(--ok-text); font-weight: 700; }
+
+/* Find a student */
+.find-layout { display: grid; grid-template-columns: minmax(260px, 340px) 1fr; gap: 16px; align-items: start; }
+@media (max-width: 860px) { .find-layout { grid-template-columns: 1fr; } }
+.search-box { width: 100%; font-size: 1.05rem !important; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.filters select { flex: 1 1 140px; min-width: 0; }
+.results { list-style: none; margin: 0; padding: 0; max-height: 70vh; overflow-y: auto; border-top: 1px solid var(--border); }
+.result { display: block; width: 100%; text-align: left; font: inherit; background: none; border: 0; border-bottom: 1px solid var(--border); padding: 9px 8px; cursor: pointer; color: inherit; }
+.result:hover { background: var(--accent-soft); }
+.result[aria-current="true"] { background: var(--accent-soft); box-shadow: inset 4px 0 0 var(--accent); }
+.result .nm { font-weight: 700; }
+.result .meta { font-size: 0.84rem; color: var(--muted); margin-bottom: 3px; }
+.empty { color: var(--muted); padding: 18px 4px; text-align: center; }
+
+/* Overview */
+.ov-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: flex-start; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px; }
+.ov-name { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.01em; margin: 0; color: var(--text); }
+.ov-meta { color: var(--text-2); margin: 2px 0 0; }
+.know { background: #fbfdfc; border: 1px solid var(--border); border-left: 5px solid var(--accent); border-radius: var(--radius-sm); padding: 12px 16px; margin-bottom: 16px; }
+.know h3 { margin: 0 0 6px; }
+.know ul { margin: 0; padding-left: 20px; }
+.know li { margin: 3px 0; }
+.know li.bad::marker { color: var(--bad-text); }
+.know li.warn::marker { color: #c27c0e; }
+.know li.plan::marker { color: var(--plan-text); }
+.know li.ok::marker { color: var(--ok-text); }
+.sections { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.sections .wide { grid-column: 1 / -1; }
+@media (max-width: 1000px) { .sections { grid-template-columns: 1fr; } }
+.sec { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px 16px; background: #fff; break-inside: avoid; }
+.sec h3 { display: flex; align-items: center; gap: 8px; }
+.sec .none { color: var(--muted); font-size: 0.92rem; margin: 0; }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 8px 0 0; font-size: 0.93rem; }
+.kv dt { color: var(--muted); font-weight: 600; }
+.kv dd { margin: 0; }
+.adj { margin: 8px 0 0; padding-left: 20px; }
+.adj li { margin: 2px 0; }
+.bar { position: relative; height: 8px; background: #edf1ef; border-radius: 99px; min-width: 70px; overflow: hidden; margin-top: 4px; }
+.bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: var(--accent); }
+.bar i.warn { background: #d99512; }
+.bar i.bad { background: #c43c3c; }
+.weekdays { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 8px; }
+.wd { text-align: center; font-size: 0.82rem; }
+.wd .col { height: 60px; background: #edf1ef; border-radius: 6px; position: relative; overflow: hidden; }
+.wd .col i { position: absolute; left: 0; right: 0; bottom: 0; background: #d99512; }
+.wd .col i.bad { background: #c43c3c; }
+.wd b { display: block; }
+.sources { font-size: 0.82rem; color: var(--muted); margin-top: 14px; }
+.placeholder { text-align: center; color: var(--muted); padding: 50px 20px; }
+.placeholder b { display: block; color: var(--text-2); font-size: 1.1rem; margin-bottom: 4px; }
+
+details.help summary { cursor: pointer; font-weight: 700; color: var(--accent-hover); }
+details.help { margin-top: 10px; }
+.settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 20px; margin-top: 10px; }
+.settings label { display: flex; align-items: center; gap: 8px; font-size: 0.93rem; }
+.check { display: flex; gap: 10px; align-items: flex-start; }
+.check input { width: 20px; height: 20px; margin-top: 2px; flex: none; }
+
+/* Print */
+#print-area { display: none; }
+@media print {
+  @page { margin: 14mm; }
+  body { background: #fff; font-size: 11pt; }
+  body.print-mode .app { display: none; }
+  body.print-mode #print-area { display: block; }
+  .page { break-after: page; }
+  .page:last-child { break-after: auto; }
+  .sec, .know { break-inside: avoid; }
+  .sections { grid-template-columns: 1fr 1fr; }
+  .no-print { display: none !important; }
+  th { background: none; }
+  .chip, .bar i, .wd .col i, .know { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .print-foot { font-size: 8.5pt; color: #555; margin-top: 10px; }
+}
+.print-foot { display: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media print { .print-foot { display: block; } }
+  </style>
+</head>
+<body>
+<noscript><p style="padding:20px">Day 1 needs JavaScript turned on in this browser. Nothing is sent anywhere.</p></noscript>
+<div class="app">
+  <header class="top">
+    <div>
+      <h1>Day 1</h1>
+      <p class="lead">Know your students before the first lesson. Import attendance, testing and support plan data, then look up any student and see everything about them in one place.</p>
+    </div>
+    <p class="privacy-pill" title="Everything happens inside this browser. Nothing is uploaded.">Works offline &middot; nothing leaves this device</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Day 1 sections">
+    <button type="button" role="tab" id="tab-import" aria-controls="view-import" aria-selected="true">Import data<span class="count" id="count-files" hidden>0</span></button>
+    <button type="button" role="tab" id="tab-find" aria-controls="view-find" aria-selected="false">Find a student<span class="count" id="count-students" hidden>0</span></button>
+    <button type="button" role="tab" id="tab-class" aria-controls="view-class" aria-selected="false">Class overview</button>
+  </nav>
+
+  <!-- ===================== Import ===================== -->
+  <section id="view-import" role="tabpanel" aria-labelledby="tab-import">
+    <div class="card">
+      <h2>Add your files</h2>
+      <p class="sub">Load your exports as <b>.csv</b> or <b>.xlsx</b> files. You can add several at once, and add more later. Day 1 works out what each file holds from its column headings, and joins everything up by student ID (or by name when there is no ID).</p>
+      <div class="drop" id="drop">
+        <p><b>Drag files here</b>, or</p>
+        <div class="row">
+          <button type="button" class="btn btn-primary" id="btn-choose">Choose files&hellip;</button>
+          <button type="button" class="btn" id="btn-sample">Try it with sample data</button>
+        </div>
+        <input type="file" id="file-input" multiple accept=".csv,.txt,.tsv,.xlsx,text/csv" hidden />
+      </div>
+      <div id="import-msg" class="alert" role="status" aria-live="polite" hidden></div>
+    </div>
+
+    <div class="card" id="files-card" hidden>
+      <div class="row spread">
+        <h2>Your data</h2>
+        <button type="button" class="btn btn-primary" id="btn-go-find">Find a student &rarr;</button>
+      </div>
+      <div class="stats" id="stats"></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>File</th><th>What it holds</th><th class="num">Rows used</th><th class="num">Students</th><th><span class="sr">Remove</span></th></tr></thead>
+          <tbody id="files-body"></tbody>
+        </table>
+      </div>
+      <p class="hint">If Day 1 has guessed a file wrongly, change &ldquo;What it holds&rdquo;. Students are matched by ID code first, then by name.</p>
+    </div>
+
+    <div class="card">
+      <h2>What can I import?</h2>
+      <p class="sub">Any spreadsheet with one row per student (or per student per test, plan or class) and a student ID code or name column. Typical sources:</p>
+      <div class="types">
+        <div class="type-card"><h3>Attendance summary</h3><p>Compass <i>Attendance By Students</i> export (one file per year, or one file with a <code>Year</code> column). Uses <code>Class %</code>, <code>Schl %</code>, <code>Ac'td %</code> and <code>NP Un'd</code>.</p></div>
+        <div class="type-card"><h3>Day-by-day attendance</h3><p>Half-day attendance with <code>Date</code>, <code>AM</code> and <code>PM</code> columns. Shows reasons, unexplained absences and which weekdays are missed most.</p></div>
+        <div class="type-card"><h3>Testing results</h3><p>NAPLAN, PAT, or your own tests. Columns like <code>Test</code>, <code>Domain</code>, <code>Scale Score</code>, <code>Stanine</code>, <code>Percentile</code>, <code>Proficiency Level</code>.</p></div>
+        <div class="type-card"><h3>Plans and adjustments</h3><p>One row per student with <code>IEP</code>, <code>BSP</code>, <code>Safety Plan</code> (Yes/No), <code>NCCD Level</code>, <code>Classroom Adjustments</code>, <code>Notes</code>. Or one row per plan with a <code>Plan Type</code> column.</p></div>
+        <div class="type-card"><h3>Class lists</h3><p>Next year&rsquo;s classes: <code>Class</code> and student ID or name, one row per student per class. Lets you see a whole class at once.</p></div>
+      </div>
+      <details class="help">
+        <summary>Flag settings</summary>
+        <p class="hint">Day 1 highlights results using these settings. Change them to suit your school.</p>
+        <div class="settings">
+          <label>Attendance concern below <input type="number" id="set-att-warn" min="0" max="100" step="1" /> %</label>
+          <label>Serious attendance concern below <input type="number" id="set-att-bad" min="0" max="100" step="1" /> %</label>
+          <label>Testing concern at stanine <input type="number" id="set-stanine" min="1" max="9" step="1" /> or lower</label>
+          <label>Testing concern at percentile <input type="number" id="set-pct" min="1" max="99" step="1" /> or lower</label>
+        </div>
+      </details>
+    </div>
+
+    <div class="card">
+      <h2>Keep on this device</h2>
+      <div class="check">
+        <input type="checkbox" id="remember" />
+        <label for="remember"><b>Remember the imported data on this device</b><br /><span class="hint">Off by default. When ticked, Day 1 keeps what it has read in this browser so it is still here next time you open it. It is never sent anywhere. Only tick this on your own school device.</span></label>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button type="button" class="btn btn-danger" id="btn-clear">Clear everything</button>
+        <span class="hint" id="saved-note"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== Find a student ===================== -->
+  <section id="view-find" role="tabpanel" aria-labelledby="tab-find" hidden>
+    <div class="find-layout">
+      <div class="card">
+        <label class="field-label" for="search">Search by name or ID</label>
+        <input type="search" id="search" class="search-box" placeholder="e.g. Nina or SAM1000" autocomplete="off" spellcheck="false" />
+        <div class="filters">
+          <select id="filter-year" aria-label="Year level"></select>
+          <select id="filter-show" aria-label="Show">
+            <option value="all">Everyone</option>
+            <option value="any">Anything flagged</option>
+            <option value="plan">Has a plan or adjustments</option>
+            <option value="att">Attendance concern</option>
+            <option value="test">Testing concern</option>
+            <option value="new">No attendance history (new)</option>
+          </select>
+        </div>
+        <p class="hint" id="result-count"></p>
+        <ul class="results" id="results"></ul>
+      </div>
+      <div class="card" id="overview-card">
+        <div id="overview"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== Class overview ===================== -->
+  <section id="view-class" role="tabpanel" aria-labelledby="tab-class" hidden>
+    <div class="card">
+      <div class="row spread">
+        <div class="row">
+          <label class="field-label" for="class-group">Group by</label>
+          <select id="class-group"></select>
+          <label class="field-label" for="class-pick">Class</label>
+          <select id="class-pick"></select>
+        </div>
+        <div class="row">
+          <label class="row small"><input type="checkbox" id="class-flagged" /> Only students with something flagged</label>
+        </div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button type="button" class="btn" id="btn-print-class">Print this list</button>
+        <button type="button" class="btn" id="btn-print-all">Print a page for every student</button>
+      </div>
+      <div class="stats" id="class-stats" style="margin-top:14px"></div>
+      <div id="class-table"></div>
+    </div>
+  </section>
+</div>
+<div id="print-area"></div>
+
+<script>
+'use strict';
+// ---- The .xlsx reader below is shared with Learning Walks (Generate4U). ----
+// ---- Raw DEFLATE decoder (RFC 1951). Small, dependency-free. ----------------
+function inflateRaw(src, sizeHint) {
+  var out = new Uint8Array(sizeHint > 0 ? sizeHint : Math.max(1024, src.length * 4));
+  var op = 0, ip = 0, bitBuf = 0, bitCnt = 0;
+  function need(n) {
+    while (bitCnt < n) {
+      if (ip >= src.length) throw new Error('Compressed data is truncated.');
+      bitBuf |= src[ip++] << bitCnt; bitCnt += 8;
+    }
+  }
+  function bits(n) { need(n); var v = bitBuf & ((1 << n) - 1); bitBuf >>>= n; bitCnt -= n; return v; }
+  function ensure(n) {
+    if (op + n <= out.length) return;
+    var len = out.length * 2; while (len < op + n) len *= 2;
+    var o = new Uint8Array(len); o.set(out.subarray(0, op)); out = o;
+  }
+  function build(lengths, n) {
+    var count = new Uint16Array(16), offs = new Uint16Array(16), sym = new Uint16Array(n), i;
+    for (i = 0; i < n; i++) count[lengths[i]]++;
+    count[0] = 0;
+    for (i = 1; i < 16; i++) offs[i] = offs[i - 1] + count[i - 1];
+    for (i = 0; i < n; i++) if (lengths[i]) sym[offs[lengths[i]]++] = i;
+    return { count: count, sym: sym };
+  }
+  function decode(h) {
+    var code = 0, first = 0, index = 0;
+    for (var len = 1; len < 16; len++) {
+      code |= bits(1);
+      var c = h.count[len];
+      if (code - c < first) return h.sym[index + (code - first)];
+      index += c; first += c; first <<= 1; code <<= 1;
+    }
+    throw new Error('Invalid compressed data.');
+  }
+  var LBASE = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258];
+  var LEXT = [0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+  var DBASE = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577];
+  var DEXT = [0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+  var fixedL, fixedD;
+  function fixed() {
+    if (!fixedL) {
+      var l = new Uint8Array(288), i;
+      for (i = 0; i < 144; i++) l[i] = 8; for (; i < 256; i++) l[i] = 9;
+      for (; i < 280; i++) l[i] = 7; for (; i < 288; i++) l[i] = 8;
+      fixedL = build(l, 288);
+      var d = new Uint8Array(30); for (i = 0; i < 30; i++) d[i] = 5;
+      fixedD = build(d, 30);
+    }
+  }
+  var ORDER = [16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
+  var last;
+  do {
+    last = bits(1);
+    var type = bits(2);
+    if (type === 0) {
+      bitBuf = 0; bitCnt = 0;
+      if (ip + 4 > src.length) throw new Error('Compressed data is truncated.');
+      var len = src[ip] | (src[ip + 1] << 8); ip += 4;
+      if (ip + len > src.length) throw new Error('Compressed data is truncated.');
+      ensure(len); out.set(src.subarray(ip, ip + len), op); op += len; ip += len;
+      continue;
+    }
+    var lh, dh;
+    if (type === 1) { fixed(); lh = fixedL; dh = fixedD; }
+    else if (type === 2) {
+      var hlit = bits(5) + 257, hdist = bits(5) + 1, hclen = bits(4) + 4, i;
+      var cl = new Uint8Array(19);
+      for (i = 0; i < hclen; i++) cl[ORDER[i]] = bits(3);
+      var ch = build(cl, 19);
+      var lens = new Uint8Array(hlit + hdist);
+      for (i = 0; i < hlit + hdist;) {
+        var s = decode(ch);
+        if (s < 16) lens[i++] = s;
+        else {
+          var rep, val = 0;
+          if (s === 16) { if (!i) throw new Error('Invalid compressed data.'); val = lens[i - 1]; rep = 3 + bits(2); }
+          else if (s === 17) rep = 3 + bits(3);
+          else rep = 11 + bits(7);
+          if (i + rep > hlit + hdist) throw new Error('Invalid compressed data.');
+          while (rep--) lens[i++] = val;
+        }
+      }
+      lh = build(lens.subarray(0, hlit), hlit);
+      dh = build(lens.subarray(hlit), hdist);
+    } else throw new Error('Invalid compressed data.');
+    for (;;) {
+      var sym = decode(lh);
+      if (sym < 256) { ensure(1); out[op++] = sym; }
+      else if (sym === 256) break;
+      else {
+        sym -= 257;
+        if (sym >= 29) throw new Error('Invalid compressed data.');
+        var length = LBASE[sym] + bits(LEXT[sym]);
+        var ds = decode(dh);
+        if (ds >= 30) throw new Error('Invalid compressed data.');
+        var dist = DBASE[ds] + bits(DEXT[ds]);
+        if (dist > op) throw new Error('Invalid compressed data.');
+        ensure(length);
+        for (var k = 0; k < length; k++, op++) out[op] = out[op - dist];
+      }
+    }
+  } while (!last);
+  return out.subarray(0, op);
+}
+// ---- ZIP reader (central directory; stored + deflate) -------------------------
+function readZip(buf) {
+  var u8 = new Uint8Array(buf), dv = new DataView(buf);
+  var eocd = -1;
+  for (var i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new UserError('This file is not an .xlsx workbook. In Excel, use File > Save As > Excel Workbook (.xlsx).');
+  var count = dv.getUint16(eocd + 10, true), p = dv.getUint32(eocd + 16, true);
+  var entries = Object.create(null);
+  for (var n = 0; n < count; n++) {
+    if (p + 46 > u8.length || dv.getUint32(p, true) !== 0x02014b50) throw new UserError('The workbook file looks damaged.');
+    var flags = dv.getUint16(p + 8, true), method = dv.getUint16(p + 10, true);
+    var csize = dv.getUint32(p + 20, true), usize = dv.getUint32(p + 24, true);
+    var nlen = dv.getUint16(p + 28, true), xlen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true);
+    var off = dv.getUint32(p + 42, true);
+    var name = new TextDecoder('utf-8').decode(u8.subarray(p + 46, p + 46 + nlen));
+    entries[name] = { method: method, csize: csize, usize: usize, off: off, encrypted: flags & 1 };
+    p += 46 + nlen + xlen + clen;
+  }
+  return {
+    has: function (name) { return !!entries[name]; },
+    text: function (name) {
+      var e = entries[name];
+      if (!e) return null;
+      if (e.encrypted) throw new UserError('This workbook is password-protected. Remove the password in Excel and try again.');
+      var lh = e.off;
+      if (dv.getUint32(lh, true) !== 0x04034b50) throw new UserError('The workbook file looks damaged.');
+      var start = lh + 30 + dv.getUint16(lh + 26, true) + dv.getUint16(lh + 28, true);
+      var data = u8.subarray(start, start + e.csize), raw;
+      if (e.method === 0) raw = data;
+      else if (e.method === 8) raw = inflateRaw(data, e.usize);
+      else throw new UserError('This workbook uses an unsupported compression method.');
+      return new TextDecoder('utf-8').decode(raw);
+    }
+  };
+}
+
+// ---- XLSX reader: sheet names, cell values, merged ranges ---------------------
+function UserError(msg) { this.message = msg; }
+UserError.prototype = Object.create(Error.prototype);
+
+function parseXml(text, what) {
+  var doc = new DOMParser().parseFromString(text, 'application/xml');
+  if (doc.getElementsByTagName('parsererror').length) throw new UserError('Could not read ' + what + ' in the workbook.');
+  return doc;
+}
+function tags(node, name) { return node.getElementsByTagNameNS('*', name); }
+function attrNS(el, local) {
+  for (var i = 0; i < el.attributes.length; i++) {
+    var a = el.attributes[i];
+    if ((a.localName || a.name) === local) return a.value;
+  }
+  return null;
+}
+function colRow(ref) {
+  var m = /^([A-Z]+)(\d+)$/.exec(ref);
+  if (!m) return null;
+  var c = 0;
+  for (var i = 0; i < m[1].length; i++) c = c * 26 + (m[1].charCodeAt(i) - 64);
+  return { c: c, r: +m[2] };
+}
+function textOf(el) {
+  // Concatenate <t> text, skipping phonetic runs (<rPh>).
+  var ts = tags(el, 't'), s = '';
+  for (var i = 0; i < ts.length; i++) {
+    var p = ts[i].parentNode;
+    if (p && p.localName === 'rPh') continue;
+    s += ts[i].textContent;
+  }
+  return s;
+}
+
+function readXlsx(buf) {
+  var zip = readZip(buf);
+  if (!zip.has('xl/workbook.xml')) throw new UserError('This file is not an Excel workbook (.xlsx).');
+  var shared = [];
+  var ssText = zip.text('xl/sharedStrings.xml');
+  if (ssText) {
+    var sis = tags(parseXml(ssText, 'text'), 'si');
+    for (var i = 0; i < sis.length; i++) shared.push(textOf(sis[i]));
+  }
+  var rels = Object.create(null);
+  var relText = zip.text('xl/_rels/workbook.xml.rels');
+  if (relText) {
+    var rs = tags(parseXml(relText, 'sheet list'), 'Relationship');
+    for (var j = 0; j < rs.length; j++) {
+      var target = rs[j].getAttribute('Target') || '';
+      target = target.charAt(0) === '/' ? target.slice(1) : 'xl/' + target.replace(/^\.\//, '');
+      rels[rs[j].getAttribute('Id')] = target;
+    }
+  }
+  var wb = parseXml(zip.text('xl/workbook.xml'), 'sheet list');
+  var sheetEls = tags(wb, 'sheet'), sheets = [];
+  for (var k = 0; k < sheetEls.length; k++) {
+    var el = sheetEls[k];
+    var path = rels[attrNS(el, 'id')] || ('xl/worksheets/sheet' + (k + 1) + '.xml');
+    var xml = zip.text(path);
+    if (xml == null) continue; // chart sheets etc.
+    sheets.push({ name: el.getAttribute('name') || ('Sheet ' + (k + 1)), state: el.getAttribute('state') || 'visible', cells: readSheet(parseXml(xml, 'a sheet'), shared) });
+  }
+  return sheets;
+}
+
+function readSheet(doc, shared) {
+  var cells = Object.create(null); // "r,c" -> string value ('' never stored)
+  var maxR = 0, maxC = 0;
+  var cs = tags(doc, 'c');
+  var lastR = 0, lastC = 0;
+  for (var i = 0; i < cs.length; i++) {
+    var c = cs[i], ref = c.getAttribute('r'), pos = ref ? colRow(ref) : null;
+    if (!pos) {
+      // Cells without a reference follow on from the previous one in the row.
+      var rowEl = c.parentNode, rr = rowEl && rowEl.getAttribute('r');
+      pos = { r: rr ? +rr : lastR, c: (rr && +rr !== lastR) ? 1 : lastC + 1 };
+    }
+    lastR = pos.r; lastC = pos.c;
+    var t = c.getAttribute('t'), v = null;
+    if (t === 'inlineStr') { var is = tags(c, 'is')[0]; v = is ? textOf(is) : ''; }
+    else {
+      var vEl = tags(c, 'v')[0];
+      if (vEl) {
+        v = vEl.textContent;
+        if (t === 's') v = shared[+v] != null ? shared[+v] : '';
+        else if (t === 'b') v = v === '1' ? 'TRUE' : 'FALSE';
+      }
+    }
+    if (v == null) continue;
+    cells[pos.r + ',' + pos.c] = v;
+    if (pos.r > maxR) maxR = pos.r;
+    if (pos.c > maxC) maxC = pos.c;
+  }
+  // Merged ranges: every cell takes the top-left value, so a lesson merged
+  // across two periods is never read as a free period.
+  var ms = tags(doc, 'mergeCell');
+  for (var m = 0; m < ms.length; m++) {
+    var parts = (ms[m].getAttribute('ref') || '').split(':');
+    var a = colRow(parts[0]), b = colRow(parts[1] || parts[0]);
+    if (!a || !b) continue;
+    var val = cells[a.r + ',' + a.c];
+    if (val == null) continue;
+    for (var r = a.r; r <= b.r; r++) for (var cc = a.c; cc <= b.c; cc++) cells[r + ',' + cc] = val;
+    if (b.r > maxR) maxR = b.r;
+    if (b.c > maxC) maxC = b.c;
+  }
+  return { get: function (r, c) { var v = cells[r + ',' + c]; return v == null ? null : v; }, maxR: maxR, maxC: maxC };
+}
+
+// ---- Made-up sample data, compressed (filled in by build.py) ----
+var SAMPLE_FILES = /*@SAMPLE_FILES@*/[];
+
+// =====================================================================================
+// Day 1: everything below is Day 1's own code.
+// =====================================================================================
+var STORE_KEY = 'day-1-data';
+var SETTINGS_KEY = 'day-1-settings';
+var DEFAULT_SETTINGS = { attWarn: 90, attBad: 80, stanineLow: 3, pctLow: 22 };
+var TYPE_LABELS = {
+  attendance: 'Attendance summary',
+  halfday: 'Day-by-day attendance',
+  testing: 'Testing results',
+  plans: 'Plans and adjustments',
+  classes: 'Class lists',
+  ignore: 'Don’t use this file'
+};
+var TYPE_ORDER = ['attendance', 'halfday', 'testing', 'plans', 'classes', 'ignore'];
+var WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+
+// ---- Small helpers ------------------------------------------------------------------
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function clean(v) { return v == null ? '' : String(v).replace(/ /g, ' ').trim(); }
+function normHeader(h) { return clean(h).toLowerCase().replace(/[‘’`]/g, "'").replace(/\s+/g, ' '); }
+function num(v) {
+  var s = clean(v).replace(/[%,\s]/g, '');
+  if (s === '' || !/^-?\d*\.?\d+$/.test(s)) return null;
+  return parseFloat(s);
+}
+function plural(n, one, many) { return n + ' ' + (n === 1 ? one : (many || one + 's')); }
+function pct(v) { return v == null ? '–' : (Math.round(v * 10) / 10).toFixed(1) + '%'; }
+function byText(a, b) { return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' }); }
+function yearFromText(s) {
+  var m = String(s || '').match(/\b(20\d\d)\b/g);
+  if (!m) return null;
+  var uniq = m.filter(function (v, i) { return m.indexOf(v) === i; });
+  return uniq.length === 1 ? +uniq[0] : null;
+}
+function fileTitle(name) {
+  return clean(String(name).replace(/\.(csv|txt|tsv|xlsx)$/i, '').replace(/\(sample\)/i, '').replace(/[_]+/g, ' '));
+}
+
+// Dates: accepts 28/01/2026, 2026-01-28, 28-Jan-2026 and Excel serial numbers.
+var MONTHS = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+function parseDate(v) {
+  var s = clean(v);
+  if (!s) return null;
+  var m;
+  if ((m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s))) return new Date(+m[1], +m[2] - 1, +m[3]);
+  if ((m = /^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/.exec(s))) {
+    var y = +m[3]; if (y < 100) y += 2000;
+    return new Date(y, +m[2] - 1, +m[1]);
+  }
+  if ((m = /^(\d{1,2})[\s-]([a-z]{3})[a-z]*[\s-](\d{2,4})/i.exec(s)) && MONTHS[m[2].toLowerCase()] != null) {
+    var yy = +m[3]; if (yy < 100) yy += 2000;
+    return new Date(yy, MONTHS[m[2].toLowerCase()], +m[1]);
+  }
+  if (/^\d{5}(\.\d+)?$/.test(s) && +s > 20000 && +s < 80000) { // Excel serial date
+    var d = new Date(Date.UTC(1899, 11, 30) + Math.floor(+s) * 86400000);
+    return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+  }
+  return null;
+}
+function isoDate(d) { return d ? d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) : ''; }
+function showDate(v) {
+  var d = v instanceof Date ? v : parseDate(v);
+  if (!d) return clean(v);
+  return d.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+// ---- Reading files ------------------------------------------------------------------
+function parseCsv(text) {
+  if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
+  var firstLine = text.slice(0, text.indexOf('\n') > -1 ? text.indexOf('\n') : text.length);
+  var delim = ',';
+  [['\t', /\t/g], [';', /;/g]].forEach(function (d) {
+    if ((firstLine.match(d[1]) || []).length > (firstLine.match(new RegExp(delim === ',' ? ',' : '\\' + delim, 'g')) || []).length) delim = d[0];
+  });
+  var rows = [], row = [], field = '', i = 0, q = false, n = text.length;
+  while (i < n) {
+    var c = text[i];
+    if (q) {
+      if (c === '"') { if (text[i + 1] === '"') { field += '"'; i += 2; continue; } q = false; i++; continue; }
+      field += c; i++; continue;
+    }
+    if (c === '"') { q = true; i++; continue; }
+    if (c === delim) { row.push(field); field = ''; i++; continue; }
+    if (c === '\r') { i++; continue; }
+    if (c === '\n') { row.push(field); rows.push(row); row = []; field = ''; i++; continue; }
+    field += c; i++;
+  }
+  if (field !== '' || row.length) { row.push(field); rows.push(row); }
+  return rows;
+}
+
+function sheetToRows(sheet) {
+  var rows = [];
+  for (var r = 1; r <= sheet.cells.maxR; r++) {
+    var row = [];
+    for (var c = 1; c <= sheet.cells.maxC; c++) { var v = sheet.cells.get(r, c); row.push(v == null ? '' : v); }
+    rows.push(row);
+  }
+  return rows;
+}
+
+// Column finders. Each pattern is tried in order against the normalised headings.
+var COLS = {
+  id: [/^(id ?code|student ?id|student ?code|student ?number|student ?no\.?|id|code|vsn|cases ?21( ?(id|code))?|sussi ?id|external ?id|student ?key|import ?identifier|uid)$/],
+  name: [/^(student|student ?name|name|full ?name|student full name|student \(last, first\)|display ?name)$/],
+  first: [/^(first ?name|given ?names?|first)$/, /^preferred ?(first )?name$/],
+  last: [/^(surname|last ?name|family ?name|last)$/],
+  yl: [/^(year ?level|yr ?level|yr|year ?lvl|grade|year ?group|level)$/],
+  form: [/^(form|form ?group|home ?group|homegroup|roll ?class|roll ?group|house|mentor ?group|tutor ?group)$/],
+  calYear: [/^(year|calendar ?year|school ?year|academic ?year|cal\.? ?year)$/]
+};
+function findCol(headers, key, used) {
+  var pats = COLS[key] || key;
+  for (var p = 0; p < pats.length; p++) {
+    for (var i = 0; i < headers.length; i++) {
+      if (used && used[i]) continue;
+      if (pats[p].test(headers[i])) return i;
+    }
+  }
+  return -1;
+}
+function findHeaderRow(rows) {
+  for (var r = 0; r < Math.min(rows.length, 25); r++) {
+    var hs = rows[r].map(normHeader), filled = hs.filter(Boolean).length;
+    if (filled >= 2 && (findCol(hs, 'id') > -1 || findCol(hs, 'name') > -1 || (findCol(hs, 'first') > -1 && findCol(hs, 'last') > -1))) return r;
+  }
+  return -1;
+}
+
+// Turns rows into { headers, raw, rows } and works out the identity columns.
+function makeTable(rows) {
+  var h = findHeaderRow(rows);
+  if (h < 0) return null;
+  var raw = rows[h].map(clean), headers = raw.map(normHeader);
+  var data = rows.slice(h + 1).filter(function (r) { return r.some(function (v) { return clean(v) !== ''; }); });
+  var t = { raw: raw, headers: headers, rows: data, idx: {} };
+  ['id', 'name', 'first', 'last', 'yl', 'form'].forEach(function (k) { t.idx[k] = findCol(headers, k); });
+  // "Year" can be a calendar year (2026) or a year level (7). Decide by the values.
+  var y = findCol(headers, 'calYear');
+  t.idx.calYear = -1;
+  if (y > -1) {
+    var big = 0, small = 0;
+    data.slice(0, 200).forEach(function (r) { var v = num(r[y]); if (v != null) { if (v >= 1990) big++; else small++; } });
+    if (big >= small && big > 0) t.idx.calYear = y;
+    else if (t.idx.yl < 0) t.idx.yl = y;
+  }
+  return t;
+}
+
+function detectType(t) {
+  var hs = t.headers, joined = '|' + hs.join('|') + '|';
+  var has = function (re) { return hs.some(function (h) { return re.test(h); }); };
+  if (has(/^(am|pm)$/) && has(/date/)) return 'halfday';
+  if (has(/^(class|sch(oo)?l|ac'?c?t'?d|accounted|vce|attendance|att) ?%$/) || has(/attendance ?(rate|percent)/) || has(/^np un'?d$/)) return 'attendance';
+  if (has(/(^|\b)(iep|bsp|nccd)(\b|$)|individual education|behaviou?r support|safety plan|adjustment|disability/)) return 'plans';
+  if (has(/stanine|percentile|scale ?score|proficiency|naplan|^pat\b|^band$|raw ?score|^score$|^result$|reading level|^test( name)?$|^assessment( name)?$/)) return 'testing';
+  if (has(/^(plan|plan ?type|document ?type)$/)) return 'plans';
+  if (findCol(hs, [/^(class|class ?code|class ?name|class ?group|teaching ?group|subject ?class|course|class ?id|group)$/]) > -1) return 'classes';
+  if (joined.indexOf('|form|') > -1 || joined.indexOf('|home group|') > -1) return 'classes';
+  return null;
+}
+
+// ---- Identity ----------------------------------------------------------------------
+function normKey(s) {
+  return clean(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+}
+function splitName(full, first, last) {
+  first = clean(first); last = clean(last); full = clean(full);
+  if (!first && !last && full) {
+    if (full.indexOf(',') > -1) { last = clean(full.slice(0, full.indexOf(','))); first = clean(full.slice(full.indexOf(',') + 1)); }
+    else { var p = full.split(/\s+/); last = p.length > 1 ? p.pop() : ''; first = p.join(' '); }
+  }
+  var display = clean(first + ' ' + last);
+  return { first: first, last: last, display: display, sort: last ? last + ', ' + first : first, key: normKey(first + ' ' + last) };
+}
+function normYear(v) {
+  var s = clean(v);
+  if (!s) return '';
+  if (/prep|^f$|^p$|foundation|kinder/i.test(s)) return 'Prep';
+  var m = /(\d{1,2})/.exec(s);
+  return m ? String(parseInt(m[1], 10)) : s;
+}
+function whoFrom(t, r) {
+  var i = t.idx, nm = splitName(i.name > -1 ? r[i.name] : '', i.first > -1 ? r[i.first] : '', i.last > -1 ? r[i.last] : '');
+  return {
+    id: i.id > -1 ? clean(r[i.id]).toUpperCase() : '',
+    first: nm.first, last: nm.last, display: nm.display, sort: nm.sort, key: nm.key,
+    yl: i.yl > -1 ? normYear(r[i.yl]) : '', form: i.form > -1 ? clean(r[i.form]) : ''
+  };
+}
+function identityCols(t) {
+  var u = {};
+  ['id', 'name', 'first', 'last', 'yl', 'form', 'calYear'].forEach(function (k) { if (t.idx[k] > -1) u[t.idx[k]] = true; });
+  return u;
+}
+
+// ---- Extracting records from each kind of file ---------------------------------------
+// Each extractor returns { records: [{who, data}], skipped: n, note: '' }.
+var EXTRACT = {};
+
+EXTRACT.attendance = function (t, fileName) {
+  var hs = t.headers, out = [], skipped = 0;
+  var c = {
+    cls: findCol(hs, [/^class ?%$/, /^class attendance ?%?$/]),
+    schl: findCol(hs, [/^sch(oo)?l ?%$/, /^school attendance ?%?$/]),
+    actd: findCol(hs, [/^ac'?c?t'?d ?%$/, /^accounted( for)? ?%$/]),
+    vce: findCol(hs, [/^vce ?%$/]),
+    gen: findCol(hs, [/^(attendance|att|present) ?%$/, /attendance ?(rate|percent(age)?)/, /^% ?(attendance|present|attended)$/]),
+    np: findCol(hs, [/^np un'?d$/, /unexplained|unapproved|unauthori[sz]ed/]),
+    late: findCol(hs, [/^late un'?d$/]),
+    daysAbs: findCol(hs, [/^(days|total) absen(t|ces)$/, /^absences$/])
+  };
+  var fy = yearFromText(fileName);
+  t.rows.forEach(function (r) {
+    var who = whoFrom(t, r);
+    if (!who.id && !who.key) { skipped++; return; }
+    var d = {
+      year: t.idx.calYear > -1 ? num(r[t.idx.calYear]) : fy,
+      yl: who.yl, form: who.form,
+      cls: c.cls > -1 ? num(r[c.cls]) : null, schl: c.schl > -1 ? num(r[c.schl]) : null,
+      actd: c.actd > -1 ? num(r[c.actd]) : null, vce: c.vce > -1 ? num(r[c.vce]) : null,
+      gen: c.gen > -1 ? num(r[c.gen]) : null, np: c.np > -1 ? num(r[c.np]) : null,
+      late: c.late > -1 ? num(r[c.late]) : null, daysAbs: c.daysAbs > -1 ? num(r[c.daysAbs]) : null
+    };
+    if (d.cls == null && d.schl == null && d.actd == null && d.gen == null && d.np == null && d.daysAbs == null) { skipped++; return; }
+    out.push({ who: who, data: d });
+  });
+  return { records: out, skipped: skipped };
+};
+
+function isPresentCode(s) {
+  return /^(present|p|l|late|in attendance|school activity|excursion|camp|educational activity)\b/i.test(s) && !/not present/i.test(s);
+}
+EXTRACT.halfday = function (t) {
+  var hs = t.headers;
+  var dc = findCol(hs, [/^date$/, /date/]), am = findCol(hs, [/^am$/]), pm = findCol(hs, [/^pm$/]);
+  if (dc < 0 || (am < 0 && pm < 0)) return { records: [], skipped: t.rows.length, note: 'Needs Date, AM and PM columns.' };
+  var groups = {}, order = [], skipped = 0, maxDate = 0;
+  t.rows.forEach(function (r) {
+    var d = parseDate(r[dc]);
+    if (d && +d > maxDate) maxDate = +d;
+  });
+  var recentFrom = maxDate - 27 * 86400000;
+  t.rows.forEach(function (r) {
+    var who = whoFrom(t, r), d = parseDate(r[dc]);
+    if ((!who.id && !who.key) || !d) { skipped++; return; }
+    var k = (who.id || who.key) + '|' + d.getFullYear();
+    var g = groups[k];
+    if (!g) {
+      g = groups[k] = { who: who, data: { year: d.getFullYear(), halves: 0, present: 0, absent: 0, unexpl: 0, late: 0, reasons: {}, wd: [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0]], rHalves: 0, rAbsent: 0, from: +d, to: +d } };
+      order.push(k);
+    }
+    var x = g.data, wd = d.getDay() - 1;
+    if (+d < x.from) x.from = +d;
+    if (+d > x.to) x.to = +d;
+    [am, pm].forEach(function (col) {
+      if (col < 0) return;
+      var code = clean(r[col]);
+      if (!code) return;
+      x.halves++;
+      var abs = !isPresentCode(code);
+      if (/^late/i.test(code)) x.late++;
+      if (abs) {
+        x.absent++;
+        x.reasons[code] = (x.reasons[code] || 0) + 1;
+        if (/un'?d|unexplained|unapproved|unauthori[sz]ed|no reason/i.test(code)) x.unexpl++;
+      } else x.present++;
+      if (wd >= 0 && wd < 5) { x.wd[wd][0]++; if (abs) x.wd[wd][1]++; }
+      if (+d >= recentFrom) { x.rHalves++; if (abs) x.rAbsent++; }
+    });
+  });
+  return { records: order.map(function (k) { return groups[k]; }).filter(function (g) { return g.data.halves > 0; }), skipped: skipped };
+};
+
+var LOW_TEXT = /needs additional support|well below|below (the )?(standard|expected|benchmark|level)|at risk|intervention|concern|^nas$|^below$/i;
+var HIGH_TEXT = /^exceeding|well above|above (the )?(standard|expected|benchmark|level)|high achiev|^above$/i;
+EXTRACT.testing = function (t, fileName) {
+  var hs = t.headers, used = identityCols(t), out = [], skipped = 0;
+  var tc = findCol(hs, [/^(test|test ?name|assessment|assessment ?name|exam|instrument|test ?type|testing)$/], used);
+  if (tc > -1) used[tc] = true;
+  var ac = findCol(hs, [/^(domain|area|subject|strand|test ?area|learning ?area|skill|component|test ?domain)$/], used);
+  if (ac > -1) used[ac] = true;
+  var dc = findCol(hs, [/^(test ?date|date ?tested|assessment ?date|date|completed|date ?completed|sat on)$/, /date/], used);
+  if (dc > -1) used[dc] = true;
+  hs.forEach(function (h, i) { if (/^(class|teacher|gender|sex|dob|date of birth|email|campus)$/.test(h)) used[i] = true; });
+  var measures = [];
+  hs.forEach(function (h, i) { if (!used[i] && h) measures.push(i); });
+  var defaultTest = fileTitle(fileName);
+  t.rows.forEach(function (r) {
+    var who = whoFrom(t, r);
+    if (!who.id && !who.key) { skipped++; return; }
+    var m = [];
+    measures.forEach(function (i) { var v = clean(r[i]); if (v !== '') m.push([t.raw[i], v]); });
+    if (!m.length) { skipped++; return; }
+    var dRaw = dc > -1 ? r[dc] : '', d = parseDate(dRaw);
+    out.push({ who: who, data: { test: tc > -1 && clean(r[tc]) ? clean(r[tc]) : defaultTest, area: ac > -1 ? clean(r[ac]) : '', date: d ? isoDate(d) : clean(dRaw), yl: who.yl, m: m } });
+  });
+  return { records: out, skipped: skipped };
+};
+
+var TRUE_RE = /^(y|yes|true|1|x|✓|✔|active|current|on file|in place|completed|done)$/i;
+var FALSE_RE = /^(n|no|false|0|none|nil|-|–|n\/a|na|not applicable|no plan|inactive|expired)$/i;
+function canonPlan(s) {
+  s = String(s || '');
+  if (/(^|\b)iep(\b|$)|individual education|individual learning plan|(^|\b)ilp(\b|$)/i.test(s)) return 'IEP';
+  if (/(^|\b)bsp(\b|$)|behaviou?r support|behaviou?r management plan/i.test(s)) return 'BSP';
+  if (/safety/i.test(s)) return 'Safety plan';
+  if (/adjust|(^|\b)dip(\b|$)|disability inclusion profile|accommodat/i.test(s)) return 'Adjustments';
+  return '';
+}
+EXTRACT.plans = function (t) {
+  var hs = t.headers, used = identityCols(t), out = [], skipped = 0;
+  var pick = function (pats) { var i = findCol(hs, pats, used); if (i > -1) used[i] = true; return i; };
+  var c = {
+    nccdLevel: pick([/nccd.*level|level of adjustment|adjustment level|^nccd$|^loa$/]),
+    nccdCat: pick([/nccd.*categ|disability categ|^categ(ory)?$|^disability( type)?$|imputed disability/]),
+    adjust: pick([/classroom adjust|^adjustments?$|adjust|strateg|accommodat|modification|support needs|^dip\b/]),
+    contact: pick([/contact|case ?manager|key ?worker|support ?person|teacher aide|^staff/]),
+    review: pick([/review|due date|expir|next meeting/]),
+    type: pick([/^(plan|plan ?type|type|category|document|document ?type|template|record ?type|support ?type|chronicle ?type)$/]),
+    start: pick([/^(start|start ?date|created|date|date ?created|commenced)$/])
+  };
+  // Yes/No style columns become flags (IEP, BSP, Safety Plan, Medical Plan, SSG, ...)
+  var flagCols = [], textCols = [];
+  hs.forEach(function (h, i) {
+    if (used[i] || !h) return;
+    var vals = t.rows.map(function (r) { return clean(r[i]); }).filter(Boolean);
+    var boolish = vals.filter(function (v) { return TRUE_RE.test(v) || FALSE_RE.test(v); }).length;
+    if (canonPlan(h) === 'IEP' || canonPlan(h) === 'BSP' || canonPlan(h) === 'Safety plan' || (vals.length && boolish / vals.length >= 0.8) || /plan$/.test(h)) flagCols.push(i);
+    else textCols.push(i);
+  });
+  t.rows.forEach(function (r) {
+    var who = whoFrom(t, r);
+    if (!who.id && !who.key) { skipped++; return; }
+    var d = { flags: [], adjust: [], other: [], entries: [], nccdLevel: '', nccdCat: '', contact: '', review: '', notes: [] };
+    flagCols.forEach(function (i) {
+      var v = clean(r[i]);
+      if (!v || FALSE_RE.test(v)) return;
+      d.flags.push({ name: canonPlan(t.raw[i]) || t.raw[i], detail: TRUE_RE.test(v) ? '' : v });
+    });
+    if (c.nccdLevel > -1) d.nccdLevel = clean(r[c.nccdLevel]);
+    if (c.nccdCat > -1) d.nccdCat = clean(r[c.nccdCat]);
+    if (FALSE_RE.test(d.nccdLevel)) d.nccdLevel = '';
+    if (c.adjust > -1) d.adjust = clean(r[c.adjust]).split(/\s*(?:;|\n|•|\|)\s*/).map(clean).filter(function (v) { return v && !FALSE_RE.test(v); });
+    if (c.contact > -1) d.contact = clean(r[c.contact]);
+    if (c.review > -1) { var rv = parseDate(r[c.review]); d.review = rv ? isoDate(rv) : clean(r[c.review]); }
+    textCols.forEach(function (i) {
+      var v = clean(r[i]);
+      if (!v || FALSE_RE.test(v)) return;
+      if (/note|comment|detail|summary|info|goal|strength|interest|trigger|medical|health|alert/.test(hs[i])) d.notes.push([t.raw[i], v]);
+      else d.other.push([t.raw[i], v]);
+    });
+    if (c.type > -1 && clean(r[c.type])) {
+      var tp = clean(r[c.type]);
+      d.entries.push({ type: tp, canon: canonPlan(tp), start: c.start > -1 ? clean(r[c.start]) : '' });
+    }
+    if (!d.flags.length && !d.adjust.length && !d.entries.length && !d.nccdLevel && !d.notes.length && !d.other.length) { skipped++; return; }
+    out.push({ who: who, data: d });
+  });
+  return { records: out, skipped: skipped };
+};
+
+EXTRACT.classes = function (t, fileName) {
+  var hs = t.headers, used = identityCols(t), out = [], skipped = 0;
+  var cc = findCol(hs, [/^(class|class ?code|class ?name|class ?group|teaching ?group|subject ?class|course|class ?id|group)$/, /class/], used);
+  var sc = findCol(hs, [/^(subject|learning ?area|course ?name|subject ?name)$/], used);
+  var tc = findCol(hs, [/teacher|staff/], used);
+  var formAsClass = false;
+  if (cc < 0 && t.idx.form > -1) { cc = t.idx.form; formAsClass = true; }
+  if (cc < 0) return { records: [], skipped: t.rows.length, note: 'Needs a Class column.' };
+  var label = yearFromText(fileName);
+  t.rows.forEach(function (r) {
+    var who = whoFrom(t, r), cls = clean(r[cc]);
+    if ((!who.id && !who.key) || !cls) { skipped++; return; }
+    var subj = sc > -1 ? clean(r[sc]) : '';
+    var name = subj && cls.toLowerCase().indexOf(subj.toLowerCase()) < 0 ? cls + ' ' + subj : cls;
+    if (formAsClass) who.form = '';
+    out.push({ who: who, data: { cls: name, teacher: tc > -1 ? clean(r[tc]) : '', yl: who.yl, year: label } });
+  });
+  return { records: out, skipped: skipped };
+};
+
+// ---- State -------------------------------------------------------------------------
+// files: [{ uid, name, type, table (in memory only), records, skipped, note, saved }]
+var state = { files: [], settings: loadSettings(), model: null, selected: null, view: 'import', remember: false, nextUid: 1 };
+
+function storageOk() { try { var k = 'day-1-test'; localStorage.setItem(k, '1'); localStorage.removeItem(k); return true; } catch (e) { return false; } }
+function loadSettings() {
+  var s = {};
+  for (var k in DEFAULT_SETTINGS) s[k] = DEFAULT_SETTINGS[k];
+  try { var saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null'); if (saved) for (var j in s) if (typeof saved[j] === 'number') s[j] = saved[j]; } catch (e) { /* ignore */ }
+  return s;
+}
+
+function addTable(name, table) {
+  var type = detectType(table) || 'ignore';
+  var f = { uid: state.nextUid++, name: name, type: type, table: table, guessed: !!detectType(table) };
+  extractFile(f);
+  state.files.push(f);
+  return f;
+}
+function extractFile(f) {
+  if (f.type === 'ignore' || !f.table) { if (f.type === 'ignore') { f.records = []; f.skipped = 0; f.note = f.guessed ? '' : 'Day 1 couldn’t tell what this file holds. Choose one.'; } return; }
+  var res = EXTRACT[f.type](f.table, f.name);
+  f.records = res.records; f.skipped = res.skipped; f.note = res.note || '';
+}
+
+// ---- Building the joined-up model ---------------------------------------------------
+function buildModel() {
+  var students = {}, list = [], nameToKey = {};
+  var all = [];
+  state.files.forEach(function (f) {
+    if (f.type === 'ignore') return;
+    (f.records || []).forEach(function (rec) { all.push({ f: f, rec: rec }); });
+  });
+  function ensure(key, who) {
+    var s = students[key];
+    if (!s) {
+      s = students[key] = { key: key, id: who.id || '', first: who.first, last: who.last, display: who.display, sort: who.sort, nameKey: who.key,
+        att: [], half: [], tests: [], plan: { flags: {}, adjust: [], nccdLevel: '', nccdCat: '', contacts: [], reviews: [], notes: [], other: [], entries: [] },
+        classes: [], sources: {}, yls: [] };
+      list.push(s);
+    }
+    if (!s.display && who.display) { s.first = who.first; s.last = who.last; s.display = who.display; s.sort = who.sort; s.nameKey = who.key; }
+    if (!s.id && who.id) s.id = who.id;
+    return s;
+  }
+  // Pass 1: everything with an ID; remember which name goes with which ID.
+  all.forEach(function (x) {
+    var w = x.rec.who;
+    if (!w.id) return;
+    x.s = ensure('id:' + w.id, w);
+    if (w.key && !nameToKey[w.key]) nameToKey[w.key] = 'id:' + w.id;
+  });
+  // Pass 2: rows with only a name join the student with that name, if there is one.
+  all.forEach(function (x) {
+    if (x.s) return;
+    var w = x.rec.who;
+    x.s = ensure(nameToKey[w.key] || ('name:' + w.key), w);
+  });
+  all.forEach(function (x) {
+    var s = x.s, d = x.rec.data, f = x.f;
+    s.sources[f.name] = true;
+    if (f.type === 'attendance') {
+      s.att.push(d);
+      if (x.rec.who.yl) s.yls.push({ yl: x.rec.who.yl, form: x.rec.who.form, year: d.year || 0, rank: 2 });
+    } else if (f.type === 'halfday') {
+      s.half.push(d);
+      if (x.rec.who.yl) s.yls.push({ yl: x.rec.who.yl, form: x.rec.who.form, year: d.year || 0, rank: 3 });
+    } else if (f.type === 'testing') {
+      s.tests.push(d);
+      if (x.rec.who.yl) s.yls.push({ yl: x.rec.who.yl, form: x.rec.who.form, year: yearFromText(d.date) || 0, rank: 1 });
+    } else if (f.type === 'plans') {
+      var p = s.plan;
+      d.flags.forEach(function (fl) {
+        var cur = p.flags[fl.name] || (p.flags[fl.name] = { on: true, details: [] });
+        if (fl.detail && cur.details.indexOf(fl.detail) < 0) cur.details.push(fl.detail);
+      });
+      d.adjust.forEach(function (a) { if (p.adjust.indexOf(a) < 0) p.adjust.push(a); });
+      if (d.nccdLevel) p.nccdLevel = d.nccdLevel;
+      if (d.nccdCat) p.nccdCat = d.nccdCat;
+      if (d.contact && p.contacts.indexOf(d.contact) < 0) p.contacts.push(d.contact);
+      if (d.review && p.reviews.indexOf(d.review) < 0) p.reviews.push(d.review);
+      d.notes.forEach(function (n) { p.notes.push(n); });
+      d.other.forEach(function (n) { p.other.push(n); });
+      d.entries.forEach(function (e) {
+        p.entries.push(e);
+        var fname = e.canon || e.type;
+        if (e.canon !== 'Adjustments' && !p.flags[fname]) p.flags[fname] = { on: true, details: [] };
+      });
+      if (x.rec.who.yl) s.yls.push({ yl: x.rec.who.yl, form: x.rec.who.form, year: 0, rank: 0 });
+    } else if (f.type === 'classes') {
+      if (!s.classes.some(function (c) { return c.cls === d.cls; })) s.classes.push(d);
+    }
+  });
+  list.forEach(function (s) { summarise(s); });
+  list.sort(function (a, b) { return byText(a.sort, b.sort); });
+  // Class groups
+  var classes = {};
+  list.forEach(function (s) {
+    s.classes.forEach(function (c) { (classes[c.cls] = classes[c.cls] || { name: c.cls, teacher: c.teacher, year: c.year, members: [] }).members.push(s); });
+  });
+  return { students: students, list: list, classes: classes };
+}
+
+function attValue(a) { return a.cls != null ? a.cls : a.gen != null ? a.gen : a.schl != null ? a.schl : a.actd; }
+function attLevel(v) { var st = state.settings; return v == null ? '' : v < st.attBad ? 'bad' : v < st.attWarn ? 'warn' : 'ok'; }
+
+// Rates one test measure: 'low', 'high' or ''.
+function rateMeasure(label, value) {
+  var h = normHeader(label), n = num(value), st = state.settings;
+  if (/stanine/.test(h) && n != null) return n <= st.stanineLow ? 'low' : n >= 8 ? 'high' : '';
+  if (/percentile|%ile|^pr$/.test(h) && n != null) return n <= st.pctLow ? 'low' : n >= 89 ? 'high' : '';
+  if (n == null) { if (LOW_TEXT.test(value)) return 'low'; if (HIGH_TEXT.test(value)) return 'high'; }
+  return '';
+}
+
+function summarise(s) {
+  s.att.sort(function (a, b) { return (b.year || 0) - (a.year || 0); });
+  // The same year loaded twice (say, one file per year and one file for all years): keep one.
+  s.att = s.att.filter(function (a, i) { return !a.year || !s.att.slice(0, i).some(function (b) { return b.year === a.year; }); });
+  s.half = s.half.filter(function (a, i) { return !s.half.slice(0, i).some(function (b) { return b.year === a.year; }); });
+  s.half.sort(function (a, b) { return b.year - a.year; });
+  s.tests.sort(function (a, b) { return byText(b.date, a.date) || byText(a.test, b.test) || byText(a.area, b.area); });
+  // Current year level and form: the most recent year, preferring attendance records.
+  var best = null;
+  s.yls.forEach(function (y) { if (!best || y.year > best.year || (y.year === best.year && y.rank > best.rank)) best = y; });
+  s.yl = best ? best.yl : ''; s.form = best ? best.form : ''; s.ylYear = best ? best.year : 0;
+  if (!s.form) s.yls.some(function (y) { if (y.form && y.year === (best && best.year)) { s.form = y.form; return true; } return false; });
+  var nextYl = '';
+  s.classes.forEach(function (c) { if (c.yl) nextYl = c.yl; });
+  s.nextYl = nextYl;
+  // Attendance
+  var latest = s.att[0] || null, prev = s.att[1] || null;
+  s.attLatest = latest ? attValue(latest) : null;
+  s.attYear = latest ? latest.year : null;
+  s.attPrev = prev ? attValue(prev) : null;
+  if (s.attLatest == null && s.half[0]) { s.attLatest = 100 * s.half[0].present / s.half[0].halves; s.attYear = s.half[0].year; }
+  s.attLevel = attLevel(s.attLatest);
+  // Testing
+  // testLow / testHigh: one label per test, listing the areas, e.g. "NAPLAN 2026 (Reading, Numeracy)".
+  var low = {}, high = {}, lowOrder = [], highOrder = [];
+  s.tests.forEach(function (t) {
+    t.rates = t.m.map(function (m) { return rateMeasure(m[0], m[1]); });
+    var bucket = t.rates.indexOf('low') > -1 ? [low, lowOrder] : t.rates.indexOf('high') > -1 ? [high, highOrder] : null;
+    if (!bucket) return;
+    if (!bucket[0][t.test]) { bucket[0][t.test] = []; bucket[1].push(t.test); }
+    if (t.area && bucket[0][t.test].indexOf(t.area) < 0) bucket[0][t.test].push(t.area);
+  });
+  var label = function (map) { return function (k) { return k + (map[k].length ? ' (' + map[k].join(', ') + ')' : ''); }; };
+  s.testLow = lowOrder.map(label(low)); s.testHigh = highOrder.map(label(high));
+  s.testLowShort = lowOrder; s.testHighShort = highOrder;
+  // Plans
+  var p = s.plan;
+  s.hasIEP = !!p.flags.IEP; s.hasBSP = !!p.flags.BSP; s.hasSafety = !!p.flags['Safety plan'];
+  s.hasAdj = p.adjust.length > 0 || p.entries.some(function (e) { return e.canon === 'Adjustments'; });
+  s.otherFlags = Object.keys(p.flags).filter(function (k) { return k !== 'IEP' && k !== 'BSP' && k !== 'Safety plan'; });
+  s.hasPlan = s.hasIEP || s.hasBSP || s.hasSafety || s.hasAdj || !!p.nccdLevel || s.otherFlags.length > 0;
+  s.isNew = !s.att.length && !s.half.length;
+  s.flagged = s.hasPlan || s.attLevel === 'bad' || s.attLevel === 'warn' || s.testLow.length > 0;
+  s.search = normKey([s.display, s.sort, s.id, s.form].join(' '));
+}
+
+// ---- Rendering helpers ----------------------------------------------------------------
+function ylLabel(yl) { return !yl ? '' : yl === 'Prep' ? 'Prep' : 'Year ' + yl; }
+function metaLine(s) {
+  var bits = [];
+  if (s.id) bits.push(s.id);
+  if (s.yl) bits.push(ylLabel(s.yl) + (s.ylYear ? ' in ' + s.ylYear : ''));
+  if (s.form) bits.push(s.form);
+  return bits.join(' · ');
+}
+function chip(text, kind, title) { return '<span class="chip' + (kind ? ' chip-' + kind : '') + '"' + (title ? ' title="' + esc(title) + '"' : '') + '>' + esc(text) + '</span>'; }
+function chipsFor(s) {
+  var h = '';
+  if (s.hasIEP) h += chip('IEP', 'plan', 'Individual Education Plan');
+  if (s.hasBSP) h += chip('BSP', 'plan', 'Behaviour Support Plan');
+  if (s.hasSafety) h += chip('Safety plan', 'plan');
+  s.otherFlags.forEach(function (f) { h += chip(f, 'plan'); });
+  if (s.hasAdj) h += chip('Adjustments', 'plan');
+  if (s.plan.nccdLevel) h += chip('NCCD ' + s.plan.nccdLevel, 'info', 'Level of adjustment (NCCD)');
+  if (s.attLatest != null) h += chip('Att ' + pct(s.attLatest), s.attLevel === 'ok' ? '' : s.attLevel, 'Attendance' + (s.attYear ? ' ' + s.attYear : ''));
+  if (s.testLow.length) h += chip(plural(s.testLow.length, 'test concern'), 'warn', s.testLow.join('; '));
+  if (s.isNew) h += chip('No attendance history', 'info');
+  return h ? '<div class="chips">' + h + '</div>' : '';
+}
+function bar(v, level) { var w = Math.max(0, Math.min(100, v || 0)); return '<div class="bar"><i class="' + (level === 'ok' ? '' : level) + '" style="width:' + w + '%"></i></div>'; }
+
+// "What to know": plain-English points that sit at the top of a student's page.
+function knowPoints(s) {
+  var pts = [], p = s.plan;
+  if (s.hasIEP) pts.push(['plan', 'Has an Individual Education Plan (IEP)' + (p.flags.IEP.details.length ? ': ' + p.flags.IEP.details.join('; ') : '') + '.']);
+  if (s.hasBSP) pts.push(['plan', 'Has a Behaviour Support Plan (BSP)' + (p.flags.BSP.details.length ? ': ' + p.flags.BSP.details.join('; ') : '') + '.']);
+  if (s.hasSafety) pts.push(['plan', 'Has a Safety Plan. Read it before the first lesson.']);
+  s.otherFlags.forEach(function (f) { pts.push(['plan', 'Has: ' + f + (p.flags[f].details.length ? ' (' + p.flags[f].details.join('; ') + ')' : '') + '.']); });
+  if (s.hasAdj) pts.push(['plan', plural(p.adjust.length || 1, 'classroom adjustment') + ' listed' + (p.nccdLevel ? ' (NCCD: ' + p.nccdLevel + (p.nccdCat ? ', ' + p.nccdCat : '') + ')' : '') + '.']);
+  else if (p.nccdLevel) pts.push(['plan', 'NCCD level of adjustment: ' + p.nccdLevel + (p.nccdCat ? ' (' + p.nccdCat + ')' : '') + '.']);
+  if (p.reviews.length) pts.push(['plan', 'Plan review due ' + p.reviews.map(showDate).join(', ') + '.']);
+  if (s.attLatest != null) {
+    var t = 'Attendance ' + pct(s.attLatest) + (s.attYear ? ' in ' + s.attYear : '');
+    if (s.attPrev != null) {
+      var diff = s.attLatest - s.attPrev;
+      if (Math.abs(diff) >= 3) t += ', ' + (diff < 0 ? 'down' : 'up') + ' from ' + pct(s.attPrev) + ' the year before';
+    }
+    pts.push([s.attLevel === 'ok' ? 'ok' : s.attLevel, t + '.']);
+  }
+  var latestAtt = s.att[0];
+  if (latestAtt && latestAtt.np) pts.push([latestAtt.np >= 20 ? 'warn' : '', plural(latestAtt.np, 'unexplained absence') + ' (NP Un’d)' + (latestAtt.year ? ' in ' + latestAtt.year : '') + '.']);
+  var h = s.half[0];
+  if (h) {
+    var worst = -1, worstRate = 0;
+    h.wd.forEach(function (w, i) { var r = w[0] ? w[1] / w[0] : 0; if (r > worstRate) { worstRate = r; worst = i; } });
+    var avg = h.halves ? h.absent / h.halves : 0;
+    if (worst > -1 && worstRate >= 0.1 && worstRate >= avg * 1.5) pts.push(['warn', 'Misses ' + WEEKDAYS[worst] + 'days most: ' + Math.round(worstRate * 100) + '% of ' + WEEKDAYS[worst] + ' half-days absent.']);
+    if (h.rHalves) {
+      var rp = 100 * (h.rHalves - h.rAbsent) / h.rHalves;
+      if (rp < state.settings.attWarn) pts.push([attLevel(rp), 'Last 4 weeks of records: ' + pct(rp) + ' attendance.']);
+    }
+  }
+  if (s.testLow.length) pts.push(['warn', 'Testing concern: ' + s.testLow.join('; ') + '.']);
+  if (s.testHigh.length) pts.push(['ok', 'Strength: ' + s.testHigh.join('; ') + '.']);
+  if (s.isNew) pts.push(['', 'No attendance history in the imported data. They may be new to the school.']);
+  return pts;
+}
+function uniq(a) { return a.filter(function (v, i) { return a.indexOf(v) === i; }); }
+
+function overviewHtml(s, forPrint) {
+  var p = s.plan, h = '';
+  h += '<div class="ov-head"><div><p class="ov-name">' + esc(s.display || s.id) + '</p><p class="ov-meta">' + esc(metaLine(s)) + '</p>';
+  if (s.classes.length) h += '<p class="ov-meta"><b>' + esc((s.classes[0].year ? s.classes[0].year + ' ' : 'New ') + 'classes') + ':</b> ' + esc(s.classes.map(function (c) { return c.cls; }).join(', ')) + (s.nextYl ? ' (' + esc(ylLabel(s.nextYl)) + ')' : '') + '</p>';
+  h += '</div>' + (forPrint ? '' : '<div class="row no-print"><button type="button" class="btn btn-small" data-act="print-one">Print</button></div>') + '</div>';
+  var pts = knowPoints(s);
+  h += '<div class="know"><h3>What to know</h3>' + (pts.length ? '<ul>' + pts.map(function (x) { return '<li class="' + x[0] + '">' + esc(x[1]) + '</li>'; }).join('') + '</ul>' : '<p class="none">Nothing flagged in the imported data.</p>') + '</div>';
+  h += '<div class="sections">';
+
+  // Plans and adjustments
+  h += '<div class="sec"><h3>Plans and adjustments</h3>';
+  if (!s.hasPlan && !p.notes.length && !p.other.length && !p.entries.length) h += '<p class="none">No plans or adjustments in the imported data.</p>';
+  else {
+    var c = '';
+    c += chip('IEP: ' + (s.hasIEP ? 'Yes' : 'No'), s.hasIEP ? 'plan' : '');
+    c += chip('BSP: ' + (s.hasBSP ? 'Yes' : 'No'), s.hasBSP ? 'plan' : '');
+    c += chip('Safety plan: ' + (s.hasSafety ? 'Yes' : 'No'), s.hasSafety ? 'plan' : '');
+    s.otherFlags.forEach(function (f) { c += chip(f, 'plan'); });
+    h += '<div class="chips">' + c + '</div>';
+    var kv = '';
+    if (p.nccdLevel) kv += '<dt>NCCD level</dt><dd>' + esc(p.nccdLevel) + '</dd>';
+    if (p.nccdCat) kv += '<dt>NCCD category</dt><dd>' + esc(p.nccdCat) + '</dd>';
+    if (p.contacts.length) kv += '<dt>Key contact</dt><dd>' + esc(p.contacts.join(', ')) + '</dd>';
+    if (p.reviews.length) kv += '<dt>Review due</dt><dd>' + esc(p.reviews.map(showDate).join(', ')) + '</dd>';
+    p.entries.forEach(function (e) { kv += '<dt>' + esc(e.type) + '</dt><dd>' + esc(e.start ? 'From ' + showDate(e.start) : 'On file') + '</dd>'; });
+    p.other.forEach(function (o) { kv += '<dt>' + esc(o[0]) + '</dt><dd>' + esc(o[1]) + '</dd>'; });
+    if (kv) h += '<dl class="kv">' + kv + '</dl>';
+    if (p.adjust.length) h += '<p style="margin:12px 0 0"><b>Classroom adjustments</b></p><ul class="adj">' + p.adjust.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ul>';
+    p.notes.forEach(function (n) { h += '<p style="margin:10px 0 0"><b>' + esc(n[0]) + ':</b> ' + esc(n[1]) + '</p>'; });
+  }
+  h += '</div>';
+
+  // Attendance
+  h += '<div class="sec"><h3>Attendance</h3>';
+  if (!s.att.length && !s.half.length) h += '<p class="none">No attendance in the imported data.</p>';
+  if (s.att.length) {
+    var hasSchl = s.att.some(function (a) { return a.schl != null; }), hasActd = s.att.some(function (a) { return a.actd != null; }), hasNp = s.att.some(function (a) { return a.np != null; });
+    h += '<div class="table-wrap"><table><thead><tr><th>Year</th><th>Level</th><th class="num">Attendance</th>' + (hasSchl ? '<th class="num">School %</th>' : '') + (hasActd ? '<th class="num">Accounted</th>' : '') + (hasNp ? '<th class="num">Unexplained</th>' : '') + '</tr></thead><tbody>';
+    s.att.forEach(function (a) {
+      var v = attValue(a), lv = attLevel(v);
+      h += '<tr><td>' + esc(a.year || '–') + '</td><td style="white-space:nowrap">' + esc([a.yl ? ylLabel(a.yl) : '', a.form].filter(Boolean).join(' · ')) + '</td><td class="num"><span class="val-' + lv + '">' + pct(v) + '</span>' + bar(v, lv) + '</td>' +
+        (hasSchl ? '<td class="num">' + pct(a.schl) + '</td>' : '') + (hasActd ? '<td class="num">' + pct(a.actd) + '</td>' : '') + (hasNp ? '<td class="num">' + (a.np == null ? '–' : esc(a.np)) + '</td>' : '') + '</tr>';
+    });
+    h += '</tbody></table></div>';
+  }
+  s.half.slice(0, 1).forEach(function (x) {
+    var ap = 100 * x.present / x.halves;
+    h += '<p style="margin:12px 0 4px"><b>Day by day, ' + esc(x.year) + '</b> <span class="muted small">(' + esc(showDate(new Date(x.from))) + ' to ' + esc(showDate(new Date(x.to))) + ')</span></p>';
+    h += '<dl class="kv"><dt>Half-days present</dt><dd>' + x.present + ' of ' + x.halves + ' (<span class="val-' + attLevel(ap) + '">' + pct(ap) + '</span>)</dd>';
+    h += '<dt>Unexplained</dt><dd>' + plural(x.unexpl, 'half-day') + '</dd><dt>Late</dt><dd>' + x.late + '</dd>';
+    if (x.rHalves) h += '<dt>Last 4 weeks</dt><dd>' + pct(100 * (x.rHalves - x.rAbsent) / x.rHalves) + '</dd>';
+    var reasons = Object.keys(x.reasons).sort(function (a, b) { return x.reasons[b] - x.reasons[a]; }).slice(0, 4);
+    if (reasons.length) h += '<dt>Main reasons</dt><dd>' + esc(reasons.map(function (r) { return r + ' (' + x.reasons[r] + ')'; }).join(', ')) + '</dd>';
+    h += '</dl><p class="small muted" style="margin:10px 0 0">Share of half-days absent, by weekday</p><div class="weekdays">';
+    x.wd.forEach(function (w, i) {
+      var r = w[0] ? 100 * w[1] / w[0] : 0;
+      h += '<div class="wd"><div class="col"><i class="' + (r >= 20 ? 'bad' : '') + '" style="height:' + Math.min(100, r * 2) + '%"></i></div><b>' + Math.round(r) + '%</b>' + WEEKDAYS[i] + '</div>';
+    });
+    h += '</div>';
+  });
+  h += '</div>';
+
+  // Testing
+  h += '<div class="sec wide"><h3>Testing</h3>';
+  if (!s.tests.length) h += '<p class="none">No testing results in the imported data.</p>';
+  else {
+    var groups = [], byName = {};
+    s.tests.forEach(function (t) { if (!byName[t.test]) { byName[t.test] = []; groups.push(t.test); } byName[t.test].push(t); });
+    groups.forEach(function (g) {
+      var rows = byName[g], labels = [];
+      rows.forEach(function (t) { t.m.forEach(function (m) { if (labels.indexOf(m[0]) < 0) labels.push(m[0]); }); });
+      var hasArea = rows.some(function (t) { return t.area; }), hasDate = rows.some(function (t) { return t.date; });
+      h += '<p style="margin:10px 0 4px"><b>' + esc(g) + '</b></p><div class="table-wrap"><table><thead><tr>' + (hasArea ? '<th>Area</th>' : '') + (hasDate ? '<th>Date</th>' : '') + labels.map(function (l) { return '<th>' + esc(l) + '</th>'; }).join('') + '</tr></thead><tbody>';
+      rows.forEach(function (t) {
+        h += '<tr>' + (hasArea ? '<td>' + esc(t.area) + '</td>' : '') + (hasDate ? '<td>' + esc(showDate(t.date)) + '</td>' : '');
+        labels.forEach(function (l) {
+          var i = -1;
+          t.m.forEach(function (m, j) { if (m[0] === l) i = j; });
+          var cls = i < 0 ? '' : t.rates[i] === 'low' ? 'val-warn' : t.rates[i] === 'high' ? 'val-ok' : '';
+          h += '<td><span class="' + cls + '">' + (i < 0 ? '' : esc(t.m[i][1])) + '</span></td>';
+        });
+        h += '</tr>';
+      });
+      h += '</tbody></table></div>';
+    });
+    h += '<p class="hint">Amber: at or below stanine ' + state.settings.stanineLow + ', percentile ' + state.settings.pctLow + ', or &ldquo;Needs additional support&rdquo;. Green: stanine 8+, percentile 89+, or &ldquo;Exceeding&rdquo;.</p>';
+  }
+  h += '</div></div>';
+  h += '<p class="sources">From: ' + esc(Object.keys(s.sources).join(', ')) + '</p>';
+  h += '<p class="print-foot">Printed from Day 1 on ' + esc(showDate(new Date())) + '. Confidential student information: store securely and destroy when no longer needed.</p>';
+  return h;
+}
+
+// ---- App ---------------------------------------------------------------------------
+(function () {
+  function $(id) { return document.getElementById(id); }
+  var canStore = storageOk();
+
+  // Tabs
+  var VIEWS = { import: ['tab-import', 'view-import'], find: ['tab-find', 'view-find'], class: ['tab-class', 'view-class'] };
+  function show(view) {
+    state.view = view;
+    Object.keys(VIEWS).forEach(function (v) {
+      $(VIEWS[v][0]).setAttribute('aria-selected', v === view ? 'true' : 'false');
+      $(VIEWS[v][1]).hidden = v !== view;
+    });
+    if (view === 'find') { renderResults(); renderOverview(); setTimeout(function () { $('search').focus(); }, 0); }
+    if (view === 'class') renderClassView();
+  }
+  $('tab-import').onclick = function () { show('import'); };
+  $('tab-find').onclick = function () { show('find'); };
+  $('tab-class').onclick = function () { show('class'); };
+  $('btn-go-find').onclick = function () { show('find'); };
+
+  // ---- Import ----
+  function message(text, kind) {
+    var m = $('import-msg');
+    m.hidden = !text; m.className = 'alert alert-' + (kind || 'ok'); m.innerHTML = text || '';
+  }
+  $('btn-choose').onclick = function () { $('file-input').click(); };
+  $('file-input').onchange = function () { readFiles(this.files); this.value = ''; };
+  var drop = $('drop');
+  ['dragenter', 'dragover'].forEach(function (e) { drop.addEventListener(e, function (ev) { ev.preventDefault(); drop.classList.add('over'); }); });
+  ['dragleave', 'drop'].forEach(function (e) { drop.addEventListener(e, function (ev) { ev.preventDefault(); drop.classList.remove('over'); }); });
+  drop.addEventListener('drop', function (ev) { if (ev.dataTransfer && ev.dataTransfer.files) readFiles(ev.dataTransfer.files); });
+  // Stop a file dropped elsewhere from opening in the browser tab.
+  window.addEventListener('dragover', function (e) { e.preventDefault(); });
+  window.addEventListener('drop', function (e) { e.preventDefault(); });
+
+  function readAsText(file) { return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; r.readAsText(file); }); }
+  function readAsBuffer(file) { return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; r.readAsArrayBuffer(file); }); }
+
+  function tablesFromFile(name, getText, getBuffer) {
+    if (/\.xlsx$/i.test(name)) {
+      return getBuffer().then(function (buf) {
+        var sheets = readXlsx(buf).filter(function (s) { return s.state === 'visible'; });
+        var out = [];
+        sheets.forEach(function (sh) {
+          var t = makeTable(sheetToRows(sh));
+          if (t) out.push({ name: sheets.length > 1 ? name + ' › ' + sh.name : name, table: t });
+        });
+        return out;
+      });
+    }
+    if (/\.xls$/i.test(name)) return Promise.reject(new UserError(name + ' is an old Excel file (.xls). Open it in Excel and use File > Save As > Excel Workbook (.xlsx) or CSV.'));
+    return getText().then(function (text) {
+      var t = makeTable(parseCsv(text));
+      return t ? [{ name: name, table: t }] : [];
+    });
+  }
+
+  function readFiles(fileList) {
+    var files = Array.prototype.slice.call(fileList || []);
+    if (!files.length) return;
+    message('Reading ' + plural(files.length, 'file') + '…', 'ok');
+    var added = [], problems = [];
+    var chain = Promise.resolve();
+    files.forEach(function (file) {
+      chain = chain.then(function () {
+        return tablesFromFile(file.name, function () { return readAsText(file); }, function () { return readAsBuffer(file); }).then(function (tables) {
+          if (!tables.length) problems.push(esc(file.name) + ': couldn’t find a student ID or student name column.');
+          tables.forEach(function (x) {
+            state.files = state.files.filter(function (f) { return f.name !== x.name; }); // re-importing replaces
+            added.push(addTable(x.name, x.table));
+          });
+        }).catch(function (err) {
+          problems.push(esc(file.name) + ': ' + esc(err && err.message ? err.message : 'couldn’t be read.'));
+        });
+      });
+    });
+    chain.then(function () { afterImport(added, problems); });
+  }
+
+  function afterImport(added, problems) {
+    refresh();
+    var unsure = added.filter(function (f) { return f.type === 'ignore'; });
+    var text = '';
+    if (added.length) text += 'Added ' + plural(added.length, 'file') + '. ';
+    if (unsure.length) text += 'Choose what ' + (unsure.length === 1 ? 'this file holds' : 'these files hold') + ': ' + unsure.map(function (f) { return '<b>' + esc(f.name) + '</b>'; }).join(', ') + '. ';
+    if (problems.length) text += '<br />' + problems.join('<br />');
+    message(text, problems.length ? 'bad' : unsure.length ? 'warn' : 'ok');
+  }
+
+  $('btn-sample').onclick = function () {
+    var added = [];
+    SAMPLE_FILES.forEach(function (sf) {
+      var bytes = Uint8Array.from(atob(sf.data), function (c) { return c.charCodeAt(0); });
+      var text = new TextDecoder('utf-8').decode(inflateRaw(bytes, sf.size));
+      var t = makeTable(parseCsv(text));
+      state.files = state.files.filter(function (f) { return f.name !== sf.name; });
+      if (t) added.push(addTable(sf.name, t));
+    });
+    afterImport(added, []);
+    message('Loaded the sample data: made-up students, attendance, NAPLAN and PAT results, support plans and 2027 class lists. Try searching for <b>Nina</b>, or open <b>Class overview</b>.', 'ok');
+  };
+
+  function refresh() {
+    state.model = buildModel();
+    if (state.selected && !state.model.students[state.selected]) state.selected = null;
+    renderFiles();
+    persist();
+    if (state.view === 'find') { renderResults(); renderOverview(); }
+    if (state.view === 'class') renderClassView();
+  }
+
+  function renderFiles() {
+    var m = state.model, files = state.files;
+    $('files-card').hidden = !files.length;
+    $('count-files').hidden = !files.length; $('count-files').textContent = files.length;
+    $('count-students').hidden = !m.list.length; $('count-students').textContent = m.list.length;
+    var n = function (fn) { return m.list.filter(fn).length; };
+    $('stats').innerHTML = [
+      [m.list.length, 'students'],
+      [n(function (s) { return s.att.length || s.half.length; }), 'with attendance'],
+      [n(function (s) { return s.tests.length; }), 'with testing'],
+      [n(function (s) { return s.hasPlan; }), 'with plans or adjustments'],
+      [n(function (s) { return s.classes.length; }), 'in class lists']
+    ].map(function (x) { return '<div class="stat"><b>' + x[0] + '</b><span>' + esc(x[1]) + '</span></div>'; }).join('');
+    $('files-body').innerHTML = files.map(function (f) {
+      var students = {};
+      (f.records || []).forEach(function (r) { students[r.who.id || r.who.key] = 1; });
+      var opts = TYPE_ORDER.map(function (t) { return '<option value="' + t + '"' + (t === f.type ? ' selected' : '') + '>' + esc(TYPE_LABELS[t]) + '</option>'; }).join('');
+      if (f.type === 'ignore' && !f.guessed) opts = '<option value="ignore" selected>Choose…</option>' + TYPE_ORDER.slice(0, -1).map(function (t) { return '<option value="' + t + '">' + esc(TYPE_LABELS[t]) + '</option>'; }).join('');
+      var note = f.note ? '<div class="hint">' + esc(f.note) + '</div>' : '';
+      if (f.skipped) note += '<div class="hint">' + plural(f.skipped, 'row') + ' skipped (no student, or nothing to use).</div>';
+      return '<tr><td><b>' + esc(f.name) + '</b>' + note + '</td><td>' +
+        (f.table ? '<select data-uid="' + f.uid + '" aria-label="What ' + esc(f.name) + ' holds">' + opts + '</select>' : esc(TYPE_LABELS[f.type]) + '<div class="hint">Saved on this device. Import the file again to change this.</div>') +
+        '</td><td class="num">' + (f.records ? f.records.length : 0) + '</td><td class="num">' + Object.keys(students).length + '</td><td><button type="button" class="btn btn-small btn-danger" data-remove="' + f.uid + '">Remove</button></td></tr>';
+    }).join('');
+  }
+  $('files-body').addEventListener('change', function (e) {
+    var uid = +e.target.getAttribute('data-uid');
+    state.files.forEach(function (f) { if (f.uid === uid) { f.type = e.target.value; f.guessed = true; extractFile(f); } });
+    refresh();
+  });
+  $('files-body').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-remove]');
+    if (!b) return;
+    var uid = +b.getAttribute('data-remove');
+    state.files = state.files.filter(function (f) { return f.uid !== uid; });
+    refresh();
+    if (!state.files.length) message('', 'ok');
+  });
+
+  // Settings
+  var SET_INPUTS = { 'set-att-warn': 'attWarn', 'set-att-bad': 'attBad', 'set-stanine': 'stanineLow', 'set-pct': 'pctLow' };
+  Object.keys(SET_INPUTS).forEach(function (id) {
+    var el = $(id), key = SET_INPUTS[id];
+    el.value = state.settings[key];
+    el.addEventListener('change', function () {
+      var v = parseFloat(el.value);
+      if (isNaN(v)) { el.value = state.settings[key]; return; }
+      state.settings[key] = v;
+      if (canStore) try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings)); } catch (e) { /* ignore */ }
+      refresh();
+    });
+  });
+
+  // ---- Remember on this device ----
+  function persist() {
+    if (!canStore) return;
+    if (!state.remember) { localStorage.removeItem(STORE_KEY); $('saved-note').textContent = ''; return; }
+    var data = { v: 1, saved: Date.now(), files: state.files.map(function (f) { return { name: f.name, type: f.type, records: f.records || [], skipped: f.skipped || 0, note: f.note || '' }; }) };
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(data));
+      $('saved-note').textContent = state.files.length ? 'Saved on this device.' : '';
+    } catch (e) {
+      $('saved-note').textContent = 'Too much data to remember on this device. It will work until you close this page.';
+    }
+  }
+  function restore() {
+    if (!canStore) { $('remember').disabled = true; $('saved-note').textContent = 'This browser can’t keep data, so imports last until you close the page.'; return; }
+    var raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return;
+    try {
+      var data = JSON.parse(raw);
+      state.remember = true; $('remember').checked = true;
+      state.files = (data.files || []).map(function (f) { return { uid: state.nextUid++, name: f.name, type: f.type, records: f.records, skipped: f.skipped, note: f.note, guessed: true }; });
+      refresh();
+      if (state.files.length) {
+        message('Opened the data saved on this device on ' + esc(showDate(new Date(data.saved))) + '. Untick &ldquo;Remember&rdquo; or use &ldquo;Clear everything&rdquo; to remove it.', 'ok');
+        show('find');
+      }
+    } catch (e) { localStorage.removeItem(STORE_KEY); }
+  }
+  $('remember').onchange = function () { state.remember = this.checked; persist(); };
+  $('btn-clear').onclick = function () {
+    state.files = []; state.selected = null;
+    if (canStore) { localStorage.removeItem(STORE_KEY); localStorage.removeItem(SETTINGS_KEY); }
+    $('search').value = '';
+    refresh();
+    message('Cleared. Nothing from Day 1 is stored on this device' + (state.remember ? ' until you import again (Remember is still ticked).' : '.'), 'ok');
+  };
+
+  // ---- Find a student ----
+  function fillYearFilter() {
+    var sel = $('filter-year'), cur = sel.value, yls = {};
+    state.model.list.forEach(function (s) { if (s.yl) yls[s.yl] = 1; });
+    var keys = Object.keys(yls).sort(function (a, b) { return (a === 'Prep' ? 0 : +a) - (b === 'Prep' ? 0 : +b); });
+    sel.innerHTML = '<option value="">All year levels</option>' + keys.map(function (k) { return '<option value="' + esc(k) + '">' + esc(ylLabel(k)) + '</option>'; }).join('');
+    if (yls[cur]) sel.value = cur;
+  }
+  var currentResults = [];
+  function renderResults() {
+    var m = state.model;
+    fillYearFilter();
+    var q = normKey($('search').value), yl = $('filter-year').value, showWhat = $('filter-show').value;
+    var terms = q ? q.split(' ') : [];
+    var res = m.list.filter(function (s) {
+      if (yl && s.yl !== yl) return false;
+      if (showWhat === 'any' && !s.flagged) return false;
+      if (showWhat === 'plan' && !s.hasPlan) return false;
+      if (showWhat === 'att' && !(s.attLevel === 'warn' || s.attLevel === 'bad')) return false;
+      if (showWhat === 'test' && !s.testLow.length) return false;
+      if (showWhat === 'new' && !s.isNew) return false;
+      return terms.every(function (t) { return s.search.indexOf(t) > -1; });
+    });
+    if (terms.length) {
+      var score = function (s) { var f = normKey(s.first), l = normKey(s.last); return (s.id.toLowerCase() === q ? -3 : 0) + (f.indexOf(terms[0]) === 0 ? -2 : 0) + (l.indexOf(terms[0]) === 0 ? -1 : 0); };
+      res.sort(function (a, b) { return score(a) - score(b) || byText(a.sort, b.sort); });
+    }
+    currentResults = res;
+    var shown = res.slice(0, 200);
+    $('result-count').textContent = !m.list.length ? '' : res.length === m.list.length ? plural(res.length, 'student') : res.length + ' of ' + plural(m.list.length, 'student') + (res.length > shown.length ? ' (showing the first ' + shown.length + ')' : '');
+    if (!m.list.length) { $('results').innerHTML = '<li class="empty">Import some data first.<br /><button type="button" class="btn btn-small" data-act="go-import" style="margin-top:8px">Import data</button></li>'; return; }
+    $('results').innerHTML = shown.length ? shown.map(function (s) {
+      return '<li><button type="button" class="result" data-key="' + esc(s.key) + '"' + (s.key === state.selected ? ' aria-current="true"' : '') + '><div class="nm">' + esc(s.display || s.id) + '</div><div class="meta">' + esc(metaLine(s)) + '</div>' + chipsFor(s) + '</button></li>';
+    }).join('') : '<li class="empty">No students match.</li>';
+  }
+  function renderOverview() {
+    var s = state.selected && state.model.students[state.selected];
+    if (!s) {
+      $('overview').innerHTML = state.model.list.length
+        ? '<div class="placeholder"><b>Search for a student</b>Type a name or ID on the left, then choose the student to see everything about them.</div>'
+        : '<div class="placeholder"><b>No data yet</b>Import your files, or try the sample data, on the Import data tab.</div>';
+      return;
+    }
+    $('overview').innerHTML = overviewHtml(s, false);
+  }
+  function select(key) {
+    state.selected = key;
+    renderOverview();
+    Array.prototype.forEach.call(document.querySelectorAll('.result'), function (b) { b.setAttribute('aria-current', b.getAttribute('data-key') === key ? 'true' : 'false'); });
+    if (window.innerWidth <= 860) $('overview-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  $('search').addEventListener('input', renderResults);
+  $('search').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && currentResults.length) { e.preventDefault(); select(currentResults[0].key); }
+  });
+  $('filter-year').onchange = renderResults;
+  $('filter-show').onchange = renderResults;
+  $('results').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-key]');
+    if (b) select(b.getAttribute('data-key'));
+    if (e.target.closest('[data-act="go-import"]')) show('import');
+  });
+  $('overview').addEventListener('click', function (e) {
+    if (e.target.closest('[data-act="print-one"]')) {
+      var s = state.model.students[state.selected];
+      if (s) printPages([overviewHtml(s, true)]);
+    }
+  });
+
+  // ---- Class overview ----
+  function groupings() {
+    var m = state.model, g = [];
+    var classNames = Object.keys(m.classes).sort(byText);
+    if (classNames.length) g.push({ id: 'classes', label: 'Class lists', groups: classNames.map(function (n) { var c = m.classes[n]; return { id: n, label: n + (c.teacher ? ' (' + c.teacher + ')' : ''), members: c.members }; }) });
+    var forms = {}, yls = {};
+    m.list.forEach(function (s) {
+      if (s.form) (forms[s.form] = forms[s.form] || []).push(s);
+      if (s.yl) (yls[s.yl] = yls[s.yl] || []).push(s);
+    });
+    var fk = Object.keys(forms).sort(byText);
+    if (fk.length) g.push({ id: 'form', label: 'Current form group', groups: fk.map(function (k) { return { id: k, label: k, members: forms[k] }; }) });
+    var yk = Object.keys(yls).sort(function (a, b) { return (a === 'Prep' ? 0 : +a) - (b === 'Prep' ? 0 : +b); });
+    if (yk.length) g.push({ id: 'yl', label: 'Current year level', groups: yk.map(function (k) { return { id: k, label: ylLabel(k), members: yls[k] }; }) });
+    g.push({ id: 'all', label: 'Everyone', groups: [{ id: 'all', label: 'All students', members: m.list }] });
+    return g;
+  }
+  var classState = { group: '', pick: '' };
+  function currentGroup() {
+    var gs = groupings(), g = gs.filter(function (x) { return x.id === classState.group; })[0] || gs[0];
+    classState.group = g.id;
+    var c = g.groups.filter(function (x) { return x.id === classState.pick; })[0] || g.groups[0];
+    classState.pick = c ? c.id : '';
+    return { all: gs, g: g, c: c };
+  }
+  function renderClassView() {
+    var cur = currentGroup();
+    $('class-group').innerHTML = cur.all.map(function (g) { return '<option value="' + esc(g.id) + '"' + (g.id === cur.g.id ? ' selected' : '') + '>' + esc(g.label) + '</option>'; }).join('');
+    $('class-pick').innerHTML = cur.g.groups.map(function (c) { return '<option value="' + esc(c.id) + '"' + (cur.c && c.id === cur.c.id ? ' selected' : '') + '>' + esc(c.label) + ' – ' + c.members.length + '</option>'; }).join('');
+    var members = cur.c ? cur.c.members.slice().sort(function (a, b) { return byText(a.sort, b.sort); }) : [];
+    var all = members;
+    if ($('class-flagged').checked) members = members.filter(function (s) { return s.flagged; });
+    var n = function (fn) { return all.filter(fn).length; };
+    $('class-stats').innerHTML = !state.model.list.length ? '' : [
+      [all.length, 'students'],
+      [n(function (s) { return s.hasIEP; }), 'IEP'], [n(function (s) { return s.hasBSP; }), 'BSP'], [n(function (s) { return s.hasSafety; }), 'safety plan'],
+      [n(function (s) { return s.hasAdj; }), 'with adjustments'],
+      [n(function (s) { return s.attLevel === 'warn' || s.attLevel === 'bad'; }), 'attendance below ' + state.settings.attWarn + '%'],
+      [n(function (s) { return s.testLow.length > 0; }), 'testing concern'],
+      [n(function (s) { return s.isNew; }), 'no attendance history']
+    ].map(function (x) { return '<div class="stat"><b>' + x[0] + '</b><span>' + esc(x[1]) + '</span></div>'; }).join('');
+    $('class-table').innerHTML = !state.model.list.length ? '<div class="placeholder"><b>No data yet</b>Import your files, or try the sample data, on the Import data tab.</div>' : classTableHtml(members, false);
+    $('btn-print-class').disabled = !members.length; $('btn-print-all').disabled = !members.length;
+  }
+  function classTableHtml(members, forPrint) {
+    if (!members.length) return '<p class="empty">No students to show.</p>';
+    return '<div class="table-wrap"><table><thead><tr><th>Student</th><th>Plans</th><th class="num">Attendance</th><th>Testing</th><th>Key adjustments</th></tr></thead><tbody>' + members.map(function (s) {
+      var plans = '';
+      if (s.hasIEP) plans += chip('IEP', 'plan');
+      if (s.hasBSP) plans += chip('BSP', 'plan');
+      if (s.hasSafety) plans += chip('Safety', 'plan');
+      s.otherFlags.forEach(function (f) { plans += chip(f, 'plan'); });
+      if (s.plan.nccdLevel) plans += chip(s.plan.nccdLevel, 'info');
+      var trend = '';
+      if (s.attLatest != null && s.attPrev != null && Math.abs(s.attLatest - s.attPrev) >= 3) trend = s.attLatest < s.attPrev ? ' ↓' : ' ↑';
+      var att = s.attLatest == null ? '<span class="muted">–</span>' : '<span class="val-' + s.attLevel + '">' + pct(s.attLatest) + trend + '</span>';
+      var tests = s.testLowShort.map(function (t, i) { return chip(t, 'warn', s.testLow[i]); }).join('');
+      if (s.testHigh.length) tests += chip(plural(s.testHigh.length, 'strength'), 'ok', s.testHigh.join('; '));
+      var adj = s.plan.adjust.slice(0, forPrint ? 6 : 2).map(esc).join('<br />') + (s.plan.adjust.length > (forPrint ? 6 : 2) ? '<br /><span class="muted">+' + (s.plan.adjust.length - (forPrint ? 6 : 2)) + ' more</span>' : '');
+      return '<tr class="' + (forPrint ? '' : 'clickable') + '" data-key="' + esc(s.key) + '"><td><b>' + esc(s.display || s.id) + '</b><div class="small muted">' + esc(metaLine(s)) + '</div>' + (s.isNew ? chip('No attendance history', 'info') : '') + '</td><td><div class="chips">' + plans + '</div></td><td class="num">' + att + '</td><td><div class="chips">' + tests + '</div></td><td class="small">' + adj + '</td></tr>';
+    }).join('') + '</tbody></table></div>';
+  }
+  $('class-group').onchange = function () { classState.group = this.value; classState.pick = ''; renderClassView(); };
+  $('class-pick').onchange = function () { classState.pick = this.value; renderClassView(); };
+  $('class-flagged').onchange = renderClassView;
+  $('class-table').addEventListener('click', function (e) {
+    var tr = e.target.closest('tr[data-key]');
+    if (!tr) return;
+    state.selected = tr.getAttribute('data-key');
+    show('find');
+  });
+  function classMembers() {
+    var cur = currentGroup();
+    var members = cur.c ? cur.c.members.slice().sort(function (a, b) { return byText(a.sort, b.sort); }) : [];
+    if ($('class-flagged').checked) members = members.filter(function (s) { return s.flagged; });
+    return { label: cur.c ? cur.c.label : '', members: members };
+  }
+  $('btn-print-class').onclick = function () {
+    var c = classMembers();
+    printPages(['<h2>' + esc(c.label) + '</h2><p class="muted">' + plural(c.members.length, 'student') + ' · Day 1 class overview</p>' + classTableHtml(c.members, true) +
+      '<p class="print-foot">Printed from Day 1 on ' + esc(showDate(new Date())) + '. Confidential student information: store securely and destroy when no longer needed.</p>']);
+  };
+  $('btn-print-all').onclick = function () {
+    printPages(classMembers().members.map(function (s) { return overviewHtml(s, true); }));
+  };
+
+  // ---- Printing ----
+  function printPages(pages) {
+    var area = $('print-area');
+    area.innerHTML = pages.map(function (p) { return '<div class="page">' + p + '</div>'; }).join('');
+    document.body.classList.add('print-mode');
+    var done = function () { document.body.classList.remove('print-mode'); area.innerHTML = ''; window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    setTimeout(function () { window.print(); }, 50);
+  }
+
+  restore();
+  refresh();
+  renderOverview();
+})();
+</script>
+</body>
+</html>

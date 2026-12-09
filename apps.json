@@ -232,6 +232,38 @@
           ]
         }
       ]
+    },
+    {
+      "id": "day-1",
+      "name": "Day 1",
+      "short_name": "Day 1",
+      "version": "1.0.0",
+      "description": "Import attendance, testing (NAPLAN, PAT and more), IEP, BSP and classroom adjustment data, then search any student, or open a whole class, and see everything you need to know before the school year starts.",
+      "audience": "Teachers, year level coordinators, learning support and wellbeing staff",
+      "data_note": "Files are read on the device only. Nothing is saved unless you tick “Remember the imported data on this device”, and “Clear everything” removes it.",
+      "devices": "Windows, Mac, Chromebook (a laptop screen is best; iPad works)",
+      "source": "builds/day-1/Day 1.html",
+      "download_name": "Day 1.html",
+      "extra_downloads": [
+        {
+          "file": "builds/day-1/Day 1 sample data.zip",
+          "label": "Sample data (made-up students)"
+        }
+      ],
+      "theme_color": "#047857",
+      "icon_text": "D1",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-12",
+          "notes": [
+            "First release, as part of Generate4U.",
+            "Imports Compass attendance (yearly summaries and day-by-day), testing results, support plans and adjustments, and class lists, from .csv or .xlsx files.",
+            "Search any student for a one-page overview with a “What to know” summary, or view and print a whole class.",
+            "Built-in made-up sample data to try it out."
+          ]
+        }
+      ]
     }
   ]
 }

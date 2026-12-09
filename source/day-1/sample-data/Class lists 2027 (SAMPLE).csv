@@ -1,0 +1,577 @@
+Class,Student,ID Code,Year Level
+07A,"Ali, Aisha",SAM1286,07
+07B,"Ali, Ava",SAM1258,07
+07C,"Brown, Mateo",SAM1276,07
+07D,"Ellis, Jasper",SAM1268,07
+07A,"Ellis, Mia",SAM1274,07
+07B,"Ellis, Noah",SAM1280,07
+07C,"Ellis, Zara",SAM1282,07
+07D,"Garcia, Tom",SAM1265,07
+07A,"Kelly, Noah",SAM1269,07
+07B,"Khan, Aisha",SAM1270,07
+07C,"Khan, Maya",SAM1277,07
+07D,"Khan, Oliver",SAM1257,07
+07A,"Khan, Zara",SAM1260,07
+07B,"Murphy, Eli",SAM1283,07
+07C,"Murphy, Noah",SAM1273,07
+07D,"Nguyen, Harvey",SAM1287,07
+07A,"Nguyen, Zara",SAM1259,07
+07B,"Patel, Hannah",SAM1285,07
+07C,"Rossi, Maya",SAM1266,07
+07D,"Taylor, Amelia",SAM1271,07
+07A,"Taylor, Grace",SAM1256,07
+07B,"Taylor, Hugo",SAM1272,07
+07C,"Taylor, Zara",SAM1278,07
+07D,"Walsh, Eli",SAM1284,07
+07A,"Wilson, Aisha",SAM1279,07
+07B,"Wilson, Isla",SAM1281,07
+07C,"Xu, Arjun",SAM1275,07
+07D,"Xu, Ava",SAM1263,07
+07A,"Xu, Mateo",SAM1261,07
+07B,"Zhang, Chloe",SAM1264,07
+07C,"Zhang, Max",SAM1267,07
+07D,"Zhang, Zara",SAM1262,07
+07 English 1,"Kelly, Noah",SAM1269,07
+07 English 2,"Patel, Hannah",SAM1285,07
+07 English 3,"Xu, Ava",SAM1263,07
+07 English 4,"Ellis, Zara",SAM1282,07
+07 English 1,"Walsh, Eli",SAM1284,07
+07 English 2,"Taylor, Grace",SAM1256,07
+07 English 3,"Ellis, Jasper",SAM1268,07
+07 English 4,"Nguyen, Harvey",SAM1287,07
+07 English 1,"Zhang, Zara",SAM1262,07
+07 English 2,"Taylor, Amelia",SAM1271,07
+07 English 3,"Wilson, Aisha",SAM1279,07
+07 English 4,"Zhang, Max",SAM1267,07
+07 English 1,"Ellis, Mia",SAM1274,07
+07 English 2,"Rossi, Maya",SAM1266,07
+07 English 3,"Taylor, Hugo",SAM1272,07
+07 English 4,"Brown, Mateo",SAM1276,07
+07 English 1,"Khan, Zara",SAM1260,07
+07 English 2,"Xu, Arjun",SAM1275,07
+07 English 3,"Khan, Oliver",SAM1257,07
+07 English 4,"Khan, Aisha",SAM1270,07
+07 English 1,"Garcia, Tom",SAM1265,07
+07 English 2,"Ellis, Noah",SAM1280,07
+07 English 3,"Khan, Maya",SAM1277,07
+07 English 4,"Nguyen, Zara",SAM1259,07
+07 English 1,"Murphy, Noah",SAM1273,07
+07 English 2,"Murphy, Eli",SAM1283,07
+07 English 3,"Zhang, Chloe",SAM1264,07
+07 English 4,"Xu, Mateo",SAM1261,07
+07 English 1,"Taylor, Zara",SAM1278,07
+07 English 2,"Ali, Ava",SAM1258,07
+07 English 3,"Wilson, Isla",SAM1281,07
+07 English 4,"Ali, Aisha",SAM1286,07
+07 Maths 1,"Ellis, Noah",SAM1280,07
+07 Maths 2,"Taylor, Amelia",SAM1271,07
+07 Maths 3,"Khan, Maya",SAM1277,07
+07 Maths 4,"Murphy, Eli",SAM1283,07
+07 Maths 1,"Zhang, Max",SAM1267,07
+07 Maths 2,"Wilson, Aisha",SAM1279,07
+07 Maths 3,"Rossi, Maya",SAM1266,07
+07 Maths 4,"Nguyen, Harvey",SAM1287,07
+07 Maths 1,"Patel, Hannah",SAM1285,07
+07 Maths 2,"Xu, Arjun",SAM1275,07
+07 Maths 3,"Ali, Aisha",SAM1286,07
+07 Maths 4,"Khan, Aisha",SAM1270,07
+07 Maths 1,"Khan, Zara",SAM1260,07
+07 Maths 2,"Walsh, Eli",SAM1284,07
+07 Maths 3,"Ellis, Jasper",SAM1268,07
+07 Maths 4,"Nguyen, Zara",SAM1259,07
+07 Maths 1,"Zhang, Chloe",SAM1264,07
+07 Maths 2,"Khan, Oliver",SAM1257,07
+07 Maths 3,"Taylor, Hugo",SAM1272,07
+07 Maths 4,"Zhang, Zara",SAM1262,07
+07 Maths 1,"Wilson, Isla",SAM1281,07
+07 Maths 2,"Xu, Ava",SAM1263,07
+07 Maths 3,"Kelly, Noah",SAM1269,07
+07 Maths 4,"Garcia, Tom",SAM1265,07
+07 Maths 1,"Ali, Ava",SAM1258,07
+07 Maths 2,"Ellis, Mia",SAM1274,07
+07 Maths 3,"Murphy, Noah",SAM1273,07
+07 Maths 4,"Taylor, Grace",SAM1256,07
+07 Maths 1,"Taylor, Zara",SAM1278,07
+07 Maths 2,"Ellis, Zara",SAM1282,07
+07 Maths 3,"Brown, Mateo",SAM1276,07
+07 Maths 4,"Xu, Mateo",SAM1261,07
+08A,"Barnes, Ethan",SAM1007,08
+08B,"Brennan, Noah",SAM1019,08
+08C,"Brennan, Ruby",SAM1008,08
+08D,"Chen, Hamish",SAM1021,08
+08A,"Costa, Lucas",SAM1001,08
+08B,"Costa, Matilda",SAM1006,08
+08C,"Dawson, Arjun",SAM1023,08
+08D,"Garcia, Sienna",SAM1014,08
+08A,"Grant, Sienna",SAM1016,08
+08B,"Huang, Zara",SAM1028,08
+08C,"Hughes, Liam",SAM1017,08
+08D,"Ivanov, Matilda",SAM1027,08
+08A,"Jensen, Leo",SAM1030,08
+08B,"Kelly, Ruby",SAM1005,08
+08C,"Lee, Max",SAM1010,08
+08D,"Morales, Hassan",SAM1029,08
+08A,"Nguyen, Ruby",SAM1022,08
+08B,"Novak, Jai",SAM1018,08
+08C,"O’Brien, Finn",SAM1024,08
+08D,"Quinn, Layla",SAM1026,08
+08A,"Rossi, Freya",SAM1031,08
+08B,"Rossi, Sami",SAM1011,08
+08C,"Singh, Hannah",SAM1002,08
+08D,"Singh, Hassan",SAM1012,08
+08A,"Upton, Hassan",SAM1004,08
+08B,"Upton, Ned",SAM1025,08
+08C,"Upton, Sami",SAM1003,08
+08D,"Vella, Jack",SAM1015,08
+08A,"Walsh, Freya",SAM1013,08
+08B,"Walsh, Nina",SAM1009,08
+08C,"Young, Hassan",SAM1020,08
+08D,"Young, Nina",SAM1000,08
+08 English 1,"Young, Nina",SAM1000,08
+08 English 2,"Rossi, Freya",SAM1031,08
+08 English 3,"Quinn, Layla",SAM1026,08
+08 English 4,"Novak, Jai",SAM1018,08
+08 English 1,"Morales, Hassan",SAM1029,08
+08 English 2,"Barnes, Ethan",SAM1007,08
+08 English 3,"Brennan, Noah",SAM1019,08
+08 English 4,"Chen, Hamish",SAM1021,08
+08 English 1,"Upton, Ned",SAM1025,08
+08 English 2,"Huang, Zara",SAM1028,08
+08 English 3,"Jensen, Leo",SAM1030,08
+08 English 4,"Young, Hassan",SAM1020,08
+08 English 1,"Hughes, Liam",SAM1017,08
+08 English 2,"Brennan, Ruby",SAM1008,08
+08 English 3,"Walsh, Nina",SAM1009,08
+08 English 4,"Nguyen, Ruby",SAM1022,08
+08 English 1,"Costa, Lucas",SAM1001,08
+08 English 2,"Grant, Sienna",SAM1016,08
+08 English 3,"Upton, Hassan",SAM1004,08
+08 English 4,"Singh, Hassan",SAM1012,08
+08 English 1,"Vella, Jack",SAM1015,08
+08 English 2,"O’Brien, Finn",SAM1024,08
+08 English 3,"Dawson, Arjun",SAM1023,08
+08 English 4,"Walsh, Freya",SAM1013,08
+08 English 1,"Upton, Sami",SAM1003,08
+08 English 2,"Costa, Matilda",SAM1006,08
+08 English 3,"Singh, Hannah",SAM1002,08
+08 English 4,"Garcia, Sienna",SAM1014,08
+08 English 1,"Ivanov, Matilda",SAM1027,08
+08 English 2,"Rossi, Sami",SAM1011,08
+08 English 3,"Lee, Max",SAM1010,08
+08 English 4,"Kelly, Ruby",SAM1005,08
+08 Maths 1,"Quinn, Layla",SAM1026,08
+08 Maths 2,"Nguyen, Ruby",SAM1022,08
+08 Maths 3,"Jensen, Leo",SAM1030,08
+08 Maths 4,"Lee, Max",SAM1010,08
+08 Maths 1,"Huang, Zara",SAM1028,08
+08 Maths 2,"Chen, Hamish",SAM1021,08
+08 Maths 3,"Brennan, Noah",SAM1019,08
+08 Maths 4,"Garcia, Sienna",SAM1014,08
+08 Maths 1,"Kelly, Ruby",SAM1005,08
+08 Maths 2,"Singh, Hannah",SAM1002,08
+08 Maths 3,"Hughes, Liam",SAM1017,08
+08 Maths 4,"Singh, Hassan",SAM1012,08
+08 Maths 1,"Vella, Jack",SAM1015,08
+08 Maths 2,"Young, Hassan",SAM1020,08
+08 Maths 3,"Upton, Hassan",SAM1004,08
+08 Maths 4,"Costa, Lucas",SAM1001,08
+08 Maths 1,"Grant, Sienna",SAM1016,08
+08 Maths 2,"Morales, Hassan",SAM1029,08
+08 Maths 3,"Upton, Sami",SAM1003,08
+08 Maths 4,"Novak, Jai",SAM1018,08
+08 Maths 1,"Walsh, Freya",SAM1013,08
+08 Maths 2,"Barnes, Ethan",SAM1007,08
+08 Maths 3,"Costa, Matilda",SAM1006,08
+08 Maths 4,"Rossi, Sami",SAM1011,08
+08 Maths 1,"Upton, Ned",SAM1025,08
+08 Maths 2,"Young, Nina",SAM1000,08
+08 Maths 3,"Rossi, Freya",SAM1031,08
+08 Maths 4,"Dawson, Arjun",SAM1023,08
+08 Maths 1,"Walsh, Nina",SAM1009,08
+08 Maths 2,"Brennan, Ruby",SAM1008,08
+08 Maths 3,"O’Brien, Finn",SAM1024,08
+08 Maths 4,"Ivanov, Matilda",SAM1027,08
+09A,"Abbott, Jai",SAM1036,09
+09B,"Ahmed, Hassan",SAM1046,09
+09C,"Ahmed, Hugo",SAM1053,09
+09D,"Ahmed, Lucas",SAM1061,09
+09A,"Ahmed, Priya",SAM1056,09
+09B,"Barnes, Max",SAM1060,09
+09C,"Barnes, Oscar",SAM1040,09
+09D,"Chen, Layla",SAM1045,09
+09A,"Dawson, Ruby",SAM1038,09
+09B,"Evans, Eli",SAM1048,09
+09C,"Fitzgerald, Freya",SAM1043,09
+09D,"Fitzgerald, Grace",SAM1044,09
+09A,"Garcia, Ned",SAM1032,09
+09B,"Lam, Kai",SAM1049,09
+09C,"Lam, Matilda",SAM1039,09
+09D,"Lee, Ivy",SAM1051,09
+09A,"Morales, Ivy",SAM1058,09
+09B,"Morales, Matilda",SAM1062,09
+09C,"Morales, Max",SAM1047,09
+09D,"Nguyen, Max",SAM1054,09
+09A,"Nguyen, Willow",SAM1035,09
+09B,"Papadopoulos, Layla",SAM1055,09
+09C,"Papadopoulos, Leo",SAM1057,09
+09D,"Quinn, Lucy",SAM1037,09
+09A,"Vella, Amelia",SAM1052,09
+09B,"Vella, Ava",SAM1063,09
+09C,"Walsh, Amelia",SAM1050,09
+09D,"Walsh, Anika",SAM1059,09
+09A,"Walsh, Lucy",SAM1034,09
+09B,"Zhang, Arjun",SAM1041,09
+09C,"Zhang, Eli",SAM1033,09
+09D,"Zhang, Jack",SAM1042,09
+09 English 1,"Ahmed, Hassan",SAM1046,09
+09 English 2,"Quinn, Lucy",SAM1037,09
+09 English 3,"Walsh, Lucy",SAM1034,09
+09 English 4,"Lam, Matilda",SAM1039,09
+09 English 1,"Abbott, Jai",SAM1036,09
+09 English 2,"Zhang, Eli",SAM1033,09
+09 English 3,"Zhang, Arjun",SAM1041,09
+09 English 4,"Morales, Ivy",SAM1058,09
+09 English 1,"Nguyen, Max",SAM1054,09
+09 English 2,"Lee, Ivy",SAM1051,09
+09 English 3,"Morales, Matilda",SAM1062,09
+09 English 4,"Ahmed, Lucas",SAM1061,09
+09 English 1,"Ahmed, Hugo",SAM1053,09
+09 English 2,"Walsh, Anika",SAM1059,09
+09 English 3,"Garcia, Ned",SAM1032,09
+09 English 4,"Chen, Layla",SAM1045,09
+09 English 1,"Evans, Eli",SAM1048,09
+09 English 2,"Walsh, Amelia",SAM1050,09
+09 English 3,"Nguyen, Willow",SAM1035,09
+09 English 4,"Papadopoulos, Layla",SAM1055,09
+09 English 1,"Fitzgerald, Freya",SAM1043,09
+09 English 2,"Papadopoulos, Leo",SAM1057,09
+09 English 3,"Barnes, Oscar",SAM1040,09
+09 English 4,"Zhang, Jack",SAM1042,09
+09 English 1,"Lam, Kai",SAM1049,09
+09 English 2,"Morales, Max",SAM1047,09
+09 English 3,"Ahmed, Priya",SAM1056,09
+09 English 4,"Vella, Amelia",SAM1052,09
+09 English 1,"Dawson, Ruby",SAM1038,09
+09 English 2,"Fitzgerald, Grace",SAM1044,09
+09 English 3,"Barnes, Max",SAM1060,09
+09 English 4,"Vella, Ava",SAM1063,09
+09 Maths 1,"Barnes, Oscar",SAM1040,09
+09 Maths 2,"Dawson, Ruby",SAM1038,09
+09 Maths 3,"Zhang, Eli",SAM1033,09
+09 Maths 4,"Vella, Amelia",SAM1052,09
+09 Maths 1,"Nguyen, Willow",SAM1035,09
+09 Maths 2,"Quinn, Lucy",SAM1037,09
+09 Maths 3,"Fitzgerald, Freya",SAM1043,09
+09 Maths 4,"Morales, Max",SAM1047,09
+09 Maths 1,"Walsh, Lucy",SAM1034,09
+09 Maths 2,"Zhang, Jack",SAM1042,09
+09 Maths 3,"Zhang, Arjun",SAM1041,09
+09 Maths 4,"Lee, Ivy",SAM1051,09
+09 Maths 1,"Evans, Eli",SAM1048,09
+09 Maths 2,"Chen, Layla",SAM1045,09
+09 Maths 3,"Ahmed, Hugo",SAM1053,09
+09 Maths 4,"Morales, Ivy",SAM1058,09
+09 Maths 1,"Barnes, Max",SAM1060,09
+09 Maths 2,"Ahmed, Lucas",SAM1061,09
+09 Maths 3,"Nguyen, Max",SAM1054,09
+09 Maths 4,"Ahmed, Hassan",SAM1046,09
+09 Maths 1,"Abbott, Jai",SAM1036,09
+09 Maths 2,"Fitzgerald, Grace",SAM1044,09
+09 Maths 3,"Lam, Matilda",SAM1039,09
+09 Maths 4,"Lam, Kai",SAM1049,09
+09 Maths 1,"Papadopoulos, Layla",SAM1055,09
+09 Maths 2,"Ahmed, Priya",SAM1056,09
+09 Maths 3,"Vella, Ava",SAM1063,09
+09 Maths 4,"Walsh, Amelia",SAM1050,09
+09 Maths 1,"Garcia, Ned",SAM1032,09
+09 Maths 2,"Walsh, Anika",SAM1059,09
+09 Maths 3,"Morales, Matilda",SAM1062,09
+09 Maths 4,"Papadopoulos, Leo",SAM1057,09
+10A,"Abbott, Tom",SAM1084,10
+10B,"Ahmed, Archie",SAM1090,10
+10C,"Barnes, Ava",SAM1087,10
+10D,"Brennan, Oscar",SAM1086,10
+10A,"Dawson, Lily",SAM1091,10
+10B,"Evans, Willow",SAM1088,10
+10C,"Grant, Kai",SAM1079,10
+10D,"Grant, Layla",SAM1070,10
+10A,"Ivanov, Priya",SAM1092,10
+10B,"Ivanov, Tom",SAM1072,10
+10C,"Kaur, Hannah",SAM1095,10
+10D,"Kaur, Nina",SAM1074,10
+10A,"Lee, Jack",SAM1075,10
+10B,"Morales, Arjun",SAM1081,10
+10C,"Morales, Arjun",SAM1089,10
+10D,"Morales, Willow",SAM1071,10
+10A,"Murphy, Mateo",SAM1066,10
+10B,"Nguyen, Freya",SAM1083,10
+10C,"Nguyen, Matilda",SAM1078,10
+10D,"Nguyen, Mia",SAM1082,10
+10A,"Novak, Oscar",SAM1069,10
+10B,"O’Brien, Chloe",SAM1085,10
+10C,"O’Brien, Freya",SAM1076,10
+10D,"Quinn, Matilda",SAM1073,10
+10A,"Walsh, Liam",SAM1077,10
+10B,"Xu, Matilda",SAM1093,10
+10C,"Xu, Maya",SAM1067,10
+10D,"Young, Grace",SAM1094,10
+10A,"Young, Max",SAM1065,10
+10B,"Young, Noah",SAM1064,10
+10C,"Young, Ruby",SAM1068,10
+10D,"Zhang, Hugo",SAM1080,10
+10 English 1,"Kaur, Nina",SAM1074,10
+10 English 2,"Novak, Oscar",SAM1069,10
+10 English 3,"Morales, Arjun",SAM1089,10
+10 English 4,"Nguyen, Matilda",SAM1078,10
+10 English 1,"Barnes, Ava",SAM1087,10
+10 English 2,"Morales, Arjun",SAM1081,10
+10 English 3,"Ahmed, Archie",SAM1090,10
+10 English 4,"Young, Grace",SAM1094,10
+10 English 1,"Walsh, Liam",SAM1077,10
+10 English 2,"O’Brien, Freya",SAM1076,10
+10 English 3,"Zhang, Hugo",SAM1080,10
+10 English 4,"Evans, Willow",SAM1088,10
+10 English 1,"Grant, Kai",SAM1079,10
+10 English 2,"Murphy, Mateo",SAM1066,10
+10 English 3,"Lee, Jack",SAM1075,10
+10 English 4,"Nguyen, Freya",SAM1083,10
+10 English 1,"Dawson, Lily",SAM1091,10
+10 English 2,"Young, Ruby",SAM1068,10
+10 English 3,"O’Brien, Chloe",SAM1085,10
+10 English 4,"Morales, Willow",SAM1071,10
+10 English 1,"Quinn, Matilda",SAM1073,10
+10 English 2,"Brennan, Oscar",SAM1086,10
+10 English 3,"Nguyen, Mia",SAM1082,10
+10 English 4,"Ivanov, Tom",SAM1072,10
+10 English 1,"Xu, Maya",SAM1067,10
+10 English 2,"Young, Noah",SAM1064,10
+10 English 3,"Xu, Matilda",SAM1093,10
+10 English 4,"Abbott, Tom",SAM1084,10
+10 English 1,"Kaur, Hannah",SAM1095,10
+10 English 2,"Ivanov, Priya",SAM1092,10
+10 English 3,"Grant, Layla",SAM1070,10
+10 English 4,"Young, Max",SAM1065,10
+10 Maths 1,"Grant, Layla",SAM1070,10
+10 Maths 2,"Kaur, Nina",SAM1074,10
+10 Maths 3,"Young, Noah",SAM1064,10
+10 Maths 4,"Young, Max",SAM1065,10
+10 Maths 1,"Morales, Arjun",SAM1089,10
+10 Maths 2,"Barnes, Ava",SAM1087,10
+10 Maths 3,"Ivanov, Tom",SAM1072,10
+10 Maths 4,"O’Brien, Chloe",SAM1085,10
+10 Maths 1,"Ahmed, Archie",SAM1090,10
+10 Maths 2,"Morales, Arjun",SAM1081,10
+10 Maths 3,"Zhang, Hugo",SAM1080,10
+10 Maths 4,"Murphy, Mateo",SAM1066,10
+10 Maths 1,"Dawson, Lily",SAM1091,10
+10 Maths 2,"Young, Ruby",SAM1068,10
+10 Maths 3,"Kaur, Hannah",SAM1095,10
+10 Maths 4,"Grant, Kai",SAM1079,10
+10 Maths 1,"Young, Grace",SAM1094,10
+10 Maths 2,"Quinn, Matilda",SAM1073,10
+10 Maths 3,"Xu, Maya",SAM1067,10
+10 Maths 4,"Nguyen, Freya",SAM1083,10
+10 Maths 1,"Evans, Willow",SAM1088,10
+10 Maths 2,"Brennan, Oscar",SAM1086,10
+10 Maths 3,"Nguyen, Matilda",SAM1078,10
+10 Maths 4,"Walsh, Liam",SAM1077,10
+10 Maths 1,"Xu, Matilda",SAM1093,10
+10 Maths 2,"Nguyen, Mia",SAM1082,10
+10 Maths 3,"Abbott, Tom",SAM1084,10
+10 Maths 4,"Morales, Willow",SAM1071,10
+10 Maths 1,"Novak, Oscar",SAM1069,10
+10 Maths 2,"O’Brien, Freya",SAM1076,10
+10 Maths 3,"Ivanov, Priya",SAM1092,10
+10 Maths 4,"Lee, Jack",SAM1075,10
+11A,"Barnes, Eli",SAM1112,11
+11B,"Barnes, Oscar",SAM1117,11
+11C,"Barnes, Rafael",SAM1108,11
+11D,"Chen, Amelia",SAM1106,11
+11A,"Costa, Sienna",SAM1109,11
+11B,"Dawson, Hugo",SAM1122,11
+11C,"Grant, Freya",SAM1127,11
+11D,"Hughes, Eli",SAM1119,11
+11A,"Jensen, Mateo",SAM1121,11
+11B,"Kelly, Tom",SAM1110,11
+11C,"Lam, Ella",SAM1097,11
+11D,"Lam, Max",SAM1123,11
+11A,"Lee, Oliver",SAM1125,11
+11B,"Morales, Aisha",SAM1101,11
+11C,"Morales, Anika",SAM1113,11
+11D,"Morales, Sofia",SAM1103,11
+11A,"Murphy, Hassan",SAM1120,11
+11B,"Murphy, Priya",SAM1098,11
+11C,"Novak, Mateo",SAM1118,11
+11D,"Novak, Mia",SAM1104,11
+11A,"Reid, Jack",SAM1102,11
+11B,"Reid, Matilda",SAM1099,11
+11C,"Rossi, Anika",SAM1100,11
+11D,"Rossi, Ivy",SAM1107,11
+11A,"Singh, Freya",SAM1096,11
+11B,"Tran, Eli",SAM1124,11
+11C,"Tran, Sofia",SAM1114,11
+11D,"Vella, Hassan",SAM1115,11
+11A,"Vella, Lily",SAM1116,11
+11B,"Walsh, Isla",SAM1111,11
+11C,"Xu, Lily",SAM1126,11
+11D,"Young, Noah",SAM1105,11
+11 English 1,"Barnes, Rafael",SAM1108,11
+11 English 2,"Costa, Sienna",SAM1109,11
+11 English 3,"Grant, Freya",SAM1127,11
+11 English 4,"Barnes, Oscar",SAM1117,11
+11 English 1,"Barnes, Eli",SAM1112,11
+11 English 2,"Hughes, Eli",SAM1119,11
+11 English 3,"Jensen, Mateo",SAM1121,11
+11 English 4,"Novak, Mia",SAM1104,11
+11 English 1,"Murphy, Hassan",SAM1120,11
+11 English 2,"Rossi, Ivy",SAM1107,11
+11 English 3,"Novak, Mateo",SAM1118,11
+11 English 4,"Lee, Oliver",SAM1125,11
+11 English 1,"Singh, Freya",SAM1096,11
+11 English 2,"Lam, Max",SAM1123,11
+11 English 3,"Vella, Lily",SAM1116,11
+11 English 4,"Walsh, Isla",SAM1111,11
+11 English 1,"Chen, Amelia",SAM1106,11
+11 English 2,"Morales, Aisha",SAM1101,11
+11 English 3,"Morales, Anika",SAM1113,11
+11 English 4,"Reid, Jack",SAM1102,11
+11 English 1,"Kelly, Tom",SAM1110,11
+11 English 2,"Xu, Lily",SAM1126,11
+11 English 3,"Young, Noah",SAM1105,11
+11 English 4,"Rossi, Anika",SAM1100,11
+11 English 1,"Vella, Hassan",SAM1115,11
+11 English 2,"Tran, Sofia",SAM1114,11
+11 English 3,"Lam, Ella",SAM1097,11
+11 English 4,"Tran, Eli",SAM1124,11
+11 English 1,"Dawson, Hugo",SAM1122,11
+11 English 2,"Murphy, Priya",SAM1098,11
+11 English 3,"Morales, Sofia",SAM1103,11
+11 English 4,"Reid, Matilda",SAM1099,11
+11 Maths 1,"Vella, Lily",SAM1116,11
+11 Maths 2,"Morales, Sofia",SAM1103,11
+11 Maths 3,"Rossi, Ivy",SAM1107,11
+11 Maths 4,"Jensen, Mateo",SAM1121,11
+11 Maths 1,"Barnes, Eli",SAM1112,11
+11 Maths 2,"Tran, Sofia",SAM1114,11
+11 Maths 3,"Hughes, Eli",SAM1119,11
+11 Maths 4,"Rossi, Anika",SAM1100,11
+11 Maths 1,"Singh, Freya",SAM1096,11
+11 Maths 2,"Costa, Sienna",SAM1109,11
+11 Maths 3,"Morales, Aisha",SAM1101,11
+11 Maths 4,"Dawson, Hugo",SAM1122,11
+11 Maths 1,"Lee, Oliver",SAM1125,11
+11 Maths 2,"Vella, Hassan",SAM1115,11
+11 Maths 3,"Reid, Matilda",SAM1099,11
+11 Maths 4,"Lam, Max",SAM1123,11
+11 Maths 1,"Chen, Amelia",SAM1106,11
+11 Maths 2,"Murphy, Priya",SAM1098,11
+11 Maths 3,"Reid, Jack",SAM1102,11
+11 Maths 4,"Novak, Mia",SAM1104,11
+11 Maths 1,"Morales, Anika",SAM1113,11
+11 Maths 2,"Grant, Freya",SAM1127,11
+11 Maths 3,"Novak, Mateo",SAM1118,11
+11 Maths 4,"Kelly, Tom",SAM1110,11
+11 Maths 1,"Lam, Ella",SAM1097,11
+11 Maths 2,"Xu, Lily",SAM1126,11
+11 Maths 3,"Barnes, Oscar",SAM1117,11
+11 Maths 4,"Young, Noah",SAM1105,11
+11 Maths 1,"Tran, Eli",SAM1124,11
+11 Maths 2,"Walsh, Isla",SAM1111,11
+11 Maths 3,"Barnes, Rafael",SAM1108,11
+11 Maths 4,"Murphy, Hassan",SAM1120,11
+12A,"Abbott, Ben",SAM1145,12
+12B,"Abbott, Isla",SAM1141,12
+12C,"Ahmed, Finn",SAM1135,12
+12D,"Ahmed, Jai",SAM1148,12
+12A,"Chen, Hugo",SAM1136,12
+12B,"Doyle, Hassan",SAM1154,12
+12C,"Doyle, Lucas",SAM1155,12
+12D,"Garcia, Jai",SAM1140,12
+12A,"Garcia, Lily",SAM1133,12
+12B,"Grant, Ruby",SAM1139,12
+12C,"Ivanov, Layla",SAM1143,12
+12D,"Jensen, Mia",SAM1144,12
+12A,"Morales, Ivy",SAM1131,12
+12B,"Murphy, Mia",SAM1128,12
+12C,"Nguyen, Eli",SAM1129,12
+12D,"Novak, Liam",SAM1149,12
+12A,"O’Brien, Ivy",SAM1134,12
+12B,"Papadopoulos, Isla",SAM1153,12
+12C,"Patel, Hassan",SAM1137,12
+12D,"Reid, Archie",SAM1152,12
+12A,"Rossi, Lucy",SAM1157,12
+12B,"Rossi, Sienna",SAM1132,12
+12C,"Tran, Jack",SAM1158,12
+12D,"Upton, Grace",SAM1138,12
+12A,"Upton, Sienna",SAM1130,12
+12B,"Vella, Hugo",SAM1146,12
+12C,"Vella, Jack",SAM1142,12
+12D,"Walsh, Freya",SAM1151,12
+12A,"Walsh, Sami",SAM1150,12
+12B,"Young, Hugo",SAM1147,12
+12C,"Zhang, Nina",SAM1156,12
+12D,"Zhang, Nina",SAM1159,12
+12 English 1,"Abbott, Isla",SAM1141,12
+12 English 2,"Morales, Ivy",SAM1131,12
+12 English 3,"Chen, Hugo",SAM1136,12
+12 English 4,"Vella, Hugo",SAM1146,12
+12 English 1,"Ahmed, Finn",SAM1135,12
+12 English 2,"Tran, Jack",SAM1158,12
+12 English 3,"O’Brien, Ivy",SAM1134,12
+12 English 4,"Garcia, Jai",SAM1140,12
+12 English 1,"Novak, Liam",SAM1149,12
+12 English 2,"Garcia, Lily",SAM1133,12
+12 English 3,"Walsh, Freya",SAM1151,12
+12 English 4,"Patel, Hassan",SAM1137,12
+12 English 1,"Ahmed, Jai",SAM1148,12
+12 English 2,"Rossi, Lucy",SAM1157,12
+12 English 3,"Vella, Jack",SAM1142,12
+12 English 4,"Papadopoulos, Isla",SAM1153,12
+12 English 1,"Grant, Ruby",SAM1139,12
+12 English 2,"Nguyen, Eli",SAM1129,12
+12 English 3,"Walsh, Sami",SAM1150,12
+12 English 4,"Doyle, Hassan",SAM1154,12
+12 English 1,"Zhang, Nina",SAM1156,12
+12 English 2,"Abbott, Ben",SAM1145,12
+12 English 3,"Doyle, Lucas",SAM1155,12
+12 English 4,"Young, Hugo",SAM1147,12
+12 English 1,"Zhang, Nina",SAM1159,12
+12 English 2,"Murphy, Mia",SAM1128,12
+12 English 3,"Jensen, Mia",SAM1144,12
+12 English 4,"Rossi, Sienna",SAM1132,12
+12 English 1,"Ivanov, Layla",SAM1143,12
+12 English 2,"Upton, Sienna",SAM1130,12
+12 English 3,"Upton, Grace",SAM1138,12
+12 English 4,"Reid, Archie",SAM1152,12
+12 Maths 1,"Vella, Jack",SAM1142,12
+12 Maths 2,"Patel, Hassan",SAM1137,12
+12 Maths 3,"Doyle, Hassan",SAM1154,12
+12 Maths 4,"Upton, Sienna",SAM1130,12
+12 Maths 1,"Walsh, Sami",SAM1150,12
+12 Maths 2,"Grant, Ruby",SAM1139,12
+12 Maths 3,"Abbott, Ben",SAM1145,12
+12 Maths 4,"Novak, Liam",SAM1149,12
+12 Maths 1,"Reid, Archie",SAM1152,12
+12 Maths 2,"Chen, Hugo",SAM1136,12
+12 Maths 3,"Garcia, Jai",SAM1140,12
+12 Maths 4,"Rossi, Lucy",SAM1157,12
+12 Maths 1,"Papadopoulos, Isla",SAM1153,12
+12 Maths 2,"Vella, Hugo",SAM1146,12
+12 Maths 3,"Young, Hugo",SAM1147,12
+12 Maths 4,"Nguyen, Eli",SAM1129,12
+12 Maths 1,"Ahmed, Jai",SAM1148,12
+12 Maths 2,"Doyle, Lucas",SAM1155,12
+12 Maths 3,"Jensen, Mia",SAM1144,12
+12 Maths 4,"Abbott, Isla",SAM1141,12
+12 Maths 1,"Murphy, Mia",SAM1128,12
+12 Maths 2,"Rossi, Sienna",SAM1132,12
+12 Maths 3,"Ahmed, Finn",SAM1135,12
+12 Maths 4,"Garcia, Lily",SAM1133,12
+12 Maths 1,"Morales, Ivy",SAM1131,12
+12 Maths 2,"Ivanov, Layla",SAM1143,12
+12 Maths 3,"O’Brien, Ivy",SAM1134,12
+12 Maths 4,"Zhang, Nina",SAM1156,12
+12 Maths 1,"Tran, Jack",SAM1158,12
+12 Maths 2,"Walsh, Freya",SAM1151,12
+12 Maths 3,"Upton, Grace",SAM1138,12
+12 Maths 4,"Zhang, Nina",SAM1159,12

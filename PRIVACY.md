@@ -25,6 +25,8 @@ information never leaves the device.
 - Learning Walks: the timetable, only if the user ticks "Remember this timetable on this device".
   "Forget saved timetable" removes it.
 - Classroom Starters stores nothing.
+- Day 1: the data it has read from imported files, only if the user ticks "Remember the imported data on
+  this device". "Clear everything" removes it, along with Day 1's flag settings.
 - Every program keeps its saved data under its own names, so one program's "clear" button never touches another's.
 - PDFs and images people export go to their Downloads folder and should be handled as confidential records.
 

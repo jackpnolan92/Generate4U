@@ -69,3 +69,11 @@ Generated from `apps.json` by `tools/build.py`. Edit `apps.json`, not this file.
 ### 1.2.0 (2026-12)
 - First release in Generate4U.
 - Adds a DIP adjustment table for every lesson of your own Word unit plan, using the six Disability Inclusion Profile areas.
+
+## Day 1
+
+### 1.0.0 (2026-12)
+- First release, as part of Generate4U.
+- Imports Compass attendance (yearly summaries and day-by-day), testing results, support plans and adjustments, and class lists, from .csv or .xlsx files.
+- Search any student for a one-page overview with a “What to know” summary, or view and print a whole class.
+- Built-in made-up sample data to try it out.
