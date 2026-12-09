@@ -70,6 +70,13 @@ Generated from `apps.json` by `tools/build.py`. Edit `apps.json`, not this file.
 - First release in Generate4U.
 - Adds a DIP adjustment table for every lesson of your own Word unit plan, using the six Disability Inclusion Profile areas.
 
+## Attendance Tracker
+
+### 1.0.0 (2026-12)
+- First release, as part of Generate4U.
+- Compare attendance across years, year levels, form groups and students from Compass “Attendance By Students” and half-day exports.
+- Built-in made-up sample data to try it out.
+
 ## Day 1
 
 ### 1.0.0 (2026-12)

@@ -9,6 +9,7 @@ Free offline programs for Victorian schools, in one package.
 | Learning Walks | `builds/learning-walks/` | 1.0.0 |
 | Generate4U IEP & BSP Planner | `builds/plan-generator/` (built from `source/plan-generator/`) | 1.3.1 |
 | Adjust Me | `builds/adjust-me/` (built from `source/adjust-me/`) | 1.0.0 |
+| Attendance Tracker | `builds/attendance-tracker/` | 1.0.0 |
 | Day 1 | `builds/day-1/` (built from `source/day-1/`) | 1.0.0 |
 
 People get everything in one of two ways:

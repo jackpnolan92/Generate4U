@@ -234,6 +234,37 @@
       ]
     },
     {
+      "id": "attendance-tracker",
+      "name": "Attendance Tracker",
+      "short_name": "Attendance",
+      "version": "1.0.0",
+      "description": "Load Compass attendance CSV exports to compare years, year levels, low days and weeks, and individual students.",
+      "audience": "Leadership, year level coordinators and wellbeing staff",
+      "data_note": "Compass exports are read on the device only. Nothing is saved: close the page and the data is gone.",
+      "devices": "Windows, Mac, Chromebook, iPad (laptop or tablet screen recommended)",
+      "source": "builds/attendance-tracker/Attendance Tracker.html",
+      "download_name": "Attendance Tracker.html",
+      "extra_downloads": [
+        {
+          "file": "builds/attendance-tracker/Attendance Tracker sample data.zip",
+          "label": "Sample data (made-up students)"
+        }
+      ],
+      "theme_color": "#4f46e5",
+      "icon_text": "AT",
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-12",
+          "notes": [
+            "First release, as part of Generate4U.",
+            "Compare attendance across years, year levels, form groups and students from Compass “Attendance By Students” and half-day exports.",
+            "Built-in made-up sample data to try it out."
+          ]
+        }
+      ]
+    },
+    {
       "id": "day-1",
       "name": "Day 1",
       "short_name": "Day 1",
