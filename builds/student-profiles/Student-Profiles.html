@@ -8,7 +8,7 @@
     Offline-only: this page handles student information and must never contact a server.
     The policy below blocks every network request; all scripts, styles and fonts load from this folder.
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EoZs2zk/IxFvUFvDmpGgO8pbS2RM6AwWhYr8oSiTOR0=' 'sha256-PokNZ11bJs8lpdmUgaMONhXO/VeMdD68HO8UD4do3SE=' 'sha256-pn/pM7ezZfa02XZjfK8GbgqGnbRxQ7f34EI14FT1JL4=' 'sha256-7gq8c4TDerDU9Y6ZbKJq2lb03zRRZqTGdnyVoxbg4fs=' 'sha256-vMp5RfqeXvlj9BUqpmljcAt81OWjmLprdZoE6FyiRn8=' 'sha256-o4JX/dvD6o4jbEgHg90sBjEDLyOmGIl0Xq5V6pMCjLE=' 'sha256-DfPxF/U0H18K05+XnGpnFk29yIu+6CeQa6KxZk6omS8='; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EoZs2zk/IxFvUFvDmpGgO8pbS2RM6AwWhYr8oSiTOR0=' 'sha256-PokNZ11bJs8lpdmUgaMONhXO/VeMdD68HO8UD4do3SE=' 'sha256-pn/pM7ezZfa02XZjfK8GbgqGnbRxQ7f34EI14FT1JL4=' 'sha256-7gq8c4TDerDU9Y6ZbKJq2lb03zRRZqTGdnyVoxbg4fs=' 'sha256-vMp5RfqeXvlj9BUqpmljcAt81OWjmLprdZoE6FyiRn8=' 'sha256-o4JX/dvD6o4jbEgHg90sBjEDLyOmGIl0Xq5V6pMCjLE=' 'sha256-cYc40oE0sZ1Cfb57Ls48GwDJlnP1lIdNBm6+5a6KeJo='; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
   <meta name="referrer" content="no-referrer">
   <style>
 /* Local copies of DM Sans and Fraunces (SIL Open Font License, see vendor/licenses).
@@ -6452,6 +6452,127 @@ body {
 /* Case Management: how tiers are set */
 .case-mgmt-banner-rule { margin: 0; font-size: 0.88rem; line-height: 1.5; color: var(--text-muted); }
 
+/* ===== Data files panel (sidebar) ===== */
+.files-panel { display: grid; gap: 0.6rem; margin-bottom: 1rem; }
+.files-panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; }
+.files-panel-title { margin: 0; font-family: var(--font-display); font-size: 1.1rem; color: var(--navy); }
+.files-panel-progress { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
+.files-panel-progress.is-complete { color: #1b6e2a; }
+.files-panel-intro { margin: 0; font-size: 0.82rem; color: var(--text-muted); line-height: 1.45; }
+.files-panel .upload-zones { gap: 0.6rem; margin: 0; }
+.files-panel-guide-btn { justify-self: start; padding: 0; border: 0; background: none; font: inherit; font-size: 0.85rem; font-weight: 600; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+
+.file-card { position: relative; display: grid; gap: 0.45rem; padding: 0.8rem 0.85rem; border: 2px dashed var(--border); border-radius: var(--radius); background: var(--bg); transition: border-color 0.15s ease, background 0.15s ease; }
+.file-card.is-dragover { border-color: var(--accent); background: #fff4ec; }
+.file-card-top { display: flex; align-items: center; gap: 0.65rem; }
+.file-card-icon { flex: 0 0 2.1rem; width: 2.1rem; height: 2.1rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--surface); font-size: 1.1rem; }
+.file-card-text { min-width: 0; }
+.file-card-title { margin: 0; font-weight: 700; color: var(--text); line-height: 1.3; display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+.file-card-sub { margin: 0.1rem 0 0; font-size: 0.78rem; color: var(--text-muted); line-height: 1.35; }
+.file-card-badge { display: inline-block; padding: 0.08rem 0.45rem; border-radius: 999px; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; vertical-align: middle; }
+.file-card-badge--required { background: #1e2d3a; color: #fff; }
+.file-card-badge--recommended { background: #e8eef5; color: #1e2d3a; }
+.file-card-badge--optional { background: #ece8e1; color: #5c5c5c; }
+.file-card-name { margin: 0; font-size: 0.8rem; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.file-card .upload-status { margin: 0; font-size: 0.82rem; line-height: 1.4; }
+.file-card .upload-status:empty { display: none; }
+.file-card-actions { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.file-card-btn { display: inline-flex; align-items: center; justify-content: center; padding: 0.45rem 0.9rem; border-radius: 8px; background: var(--navy); color: #fff; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+.file-card-btn:hover { background: #2a3f52; }
+.file-card-help { padding: 0; border: 0; background: none; font: inherit; font-size: 0.78rem; color: var(--text-muted); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.file-card input[type="file"]:focus-visible + .file-card-top, .file-card-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Loading */
+.file-card[data-state="loading"] { border-style: solid; border-color: #c27c0e; background: #fff8eb; }
+.file-card[data-state="loading"] .file-card-icon { font-size: 0; border: 3px solid #f3d9a8; border-top-color: #c27c0e; animation: busy-spin 0.8s linear infinite; }
+.file-card[data-state="loading"] .upload-status { color: #7a4d06; }
+/* Done: green card, tick, file name and counts */
+.file-card[data-state="done"] { border-style: solid; border-color: #1b6e2a; background: #eef8ef; }
+.file-card[data-state="done"] .file-card-icon { font-size: 0; background: #1b6e2a; }
+.file-card[data-state="done"] .file-card-icon::after { content: "✓"; font-size: 1.1rem; font-weight: 700; color: #fff; }
+.file-card[data-state="done"] .upload-status { color: #1b6e2a; font-weight: 600; }
+.file-card[data-state="done"] .file-card-btn,
+.file-card[data-state="warning"] .file-card-btn { background: transparent; color: var(--navy); border: 1px solid var(--border); }
+/* Problems */
+.file-card[data-state="warning"] { border-style: solid; border-color: #c27c0e; background: #fff8eb; }
+.file-card[data-state="error"] { border-style: solid; border-color: #c62828; background: #fdeeee; }
+.file-card[data-state="warning"] .file-card-icon,
+.file-card[data-state="error"] .file-card-icon { font-size: 0; background: #c62828; }
+.file-card[data-state="warning"] .file-card-icon { background: #c27c0e; }
+.file-card[data-state="warning"] .file-card-icon::after,
+.file-card[data-state="error"] .file-card-icon::after { content: "!"; font-size: 1.1rem; font-weight: 700; color: #fff; }
+.file-card[data-state="error"] .upload-status { color: #a32020; font-weight: 600; }
+.file-card[data-state="warning"] .upload-status { color: #7a4d06; font-weight: 600; }
+
+/* ===== Welcome / getting started ===== */
+.welcome { max-width: 46rem; margin: 0 auto; width: 100%; }
+.welcome .placeholder-intro { margin-bottom: 1.5rem; }
+.welcome-files { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+.welcome-file { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.15rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 2px 10px rgba(30, 45, 58, 0.05); }
+.welcome-file-mark { flex: 0 0 1.9rem; width: 1.9rem; height: 1.9rem; border-radius: 50%; border: 2px dashed #b9b2a6; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; color: #fff; }
+.welcome-file[data-state="done"] { border-color: #1b6e2a; background: #eef8ef; }
+.welcome-file[data-state="done"] .welcome-file-mark { border: 0; background: #1b6e2a; }
+.welcome-file[data-state="done"] .welcome-file-mark::after { content: "✓"; }
+.welcome-file[data-state="loading"] .welcome-file-mark { border: 3px solid #f3d9a8; border-top-color: #c27c0e; animation: busy-spin 0.8s linear infinite; }
+.welcome-file[data-state="error"] .welcome-file-mark, .welcome-file[data-state="warning"] .welcome-file-mark { border: 0; background: #c62828; }
+.welcome-file[data-state="error"] .welcome-file-mark::after, .welcome-file[data-state="warning"] .welcome-file-mark::after { content: "!"; }
+.welcome-file-text { flex: 1; min-width: 0; }
+.profile-placeholder .welcome-file-title { margin: 0; font-weight: 700; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.profile-placeholder .welcome-file-desc { margin: 0.2rem 0 0; font-size: 0.9rem; color: var(--text-muted); line-height: 1.45; }
+.welcome-file-help { flex: 0 0 auto; padding: 0.4rem 0.75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); font: inherit; font-size: 0.85rem; font-weight: 600; color: var(--navy); cursor: pointer; }
+.welcome-file-help:hover { border-color: var(--accent); }
+.profile-placeholder .welcome-note { margin: 1.25rem 0 0; font-size: 0.88rem; color: var(--text-muted); text-align: center; }
+
+/* ===== Help drawer ===== */
+.help-drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: 9000; width: min(420px, 92vw); display: flex; flex-direction: column; background: var(--surface); border-left: 1px solid var(--border); box-shadow: -12px 0 32px rgba(30, 45, 58, 0.16); }
+.help-drawer[hidden] { display: none; }
+.help-drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); }
+.help-drawer-title { margin: 0; font-family: var(--font-display); font-size: 1.15rem; color: var(--navy); }
+.help-drawer-close { width: 2.2rem; height: 2.2rem; border: 1px solid var(--border); border-radius: 50%; background: var(--bg); font-size: 1.3rem; line-height: 1; cursor: pointer; }
+.help-drawer-body { overflow-y: auto; padding: 1rem 1.25rem 1.5rem; display: grid; gap: 1rem; }
+.help-file { padding: 0.9rem 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); scroll-margin-top: 1rem; }
+.help-file.is-focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.help-file h3 { margin: 0 0 0.5rem; font-size: 1rem; display: flex; align-items: center; gap: 0.4rem; }
+.help-file ol { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.35rem; font-size: 0.9rem; line-height: 1.45; }
+.help-file p { margin: 0.5rem 0 0; font-size: 0.85rem; color: var(--text-muted); }
+.help-drawer-note { margin: 0; font-size: 0.82rem; color: var(--text-muted); }
+
+/* ===== Landing page ===== */
+.landing-files { list-style: none; margin: 1.1rem auto 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; max-width: 64rem; text-align: left; }
+.landing-file { display: flex; align-items: flex-start; gap: 0.55rem; padding: 0.6rem 0.75rem; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); font-size: 0.82rem; }
+.landing-file-mark { flex: 0 0 1.4rem; height: 1.4rem; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8rem; background: #ece8e1; color: var(--text-muted); }
+.landing-file--done { border-color: #b9dcbd; background: #eef8ef; }
+.landing-file--done .landing-file-mark { background: #1b6e2a; color: #fff; }
+.landing-file--error .landing-file-mark, .landing-file--warning .landing-file-mark { background: #c62828; color: #fff; }
+.landing-file-body { display: grid; gap: 0.1rem; min-width: 0; flex: 1; }
+.landing-file-detail { color: var(--text-muted); overflow-wrap: anywhere; }
+.landing-file-add { align-self: center; padding: 0.25rem 0.6rem; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); font-weight: 600; color: var(--navy); cursor: pointer; }
+.landing-card:hover { transform: none; }
+@media (max-width: 1100px) { .landing-files { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .landing-files { grid-template-columns: minmax(0, 1fr); } .welcome-file { flex-wrap: wrap; } }
+@media (min-width: 1200px) { .landing-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.landing-card { gap: 0.7rem; }
+.landing-page-header { margin-bottom: 1.5rem; }
+
+/* Overview attendance panel */
+.attendance-summary .attendance-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 0.75rem; }
+.attendance-summary .analysis-stat-value { font-size: 1.35rem; }
+.attendance-day-note { margin: 0.6rem 0 0; font-size: 0.8rem; color: var(--text-muted); line-height: 1.45; }
+#macro-attendance-chart-container.hidden { display: none; }
+.ews-dual-grid--single { grid-template-columns: minmax(0, 1fr) !important; }
+
+/* Action Centre sections */
+.action-centre-sections { display: flex; gap: 0.4rem; margin: 0.25rem 0 0.9rem; border-bottom: 1px solid var(--border, #d8dee4); }
+.action-centre-section-btn { appearance: none; border: 0; background: none; padding: 0.55rem 0.9rem; font: inherit; font-weight: 600; color: var(--text-muted, #5b6670); border-bottom: 3px solid transparent; margin-bottom: -1px; cursor: pointer; }
+.action-centre-section-btn[aria-selected="true"] { color: var(--navy, #1e2d3a); border-bottom-color: var(--navy, #1e2d3a); }
+.action-centre-section-btn:focus-visible { outline: 2px solid var(--navy, #1e2d3a); outline-offset: 2px; }
+.action-centre-section-count { font-weight: 500; color: var(--text-muted, #5b6670); }
+.action-centre-attendance-desc { margin-top: 0; }
+#action-centre-attendance .tier-name-btn { font-weight: 600; }
+.ews-tier-chip { display: inline-block; padding: 0.1rem 0.45rem; border-radius: 999px; font-size: 0.72rem; font-weight: 600; background: #eef1f4; color: #33404b; }
+.ews-tier-chip--2 { background: #fff2df; color: #7a4b00; }
+.ews-tier-chip--3 { background: #fde4e4; color: #9b1c1c; }
+
 </style>
   <script>
 /*!
@@ -6573,7 +6694,7 @@ body {
   <header class="header">
     <div class="header-inner">
       <h1 class="logo">Student Profiles</h1>
-      <p class="tagline">Select behaviour and/or attendance data files — profiles and tier summaries from your data</p>
+      <p class="tagline">Behaviour, attendance and wellbeing insights from your Compass exports. Everything stays on this device.</p>
     </div>
   </header>
 
@@ -6618,46 +6739,82 @@ body {
 
   <main class="main">
     <aside class="sidebar">
-      <div class="upload-zones">
-        <div class="upload-zone" id="upload-zone-behaviour">
-          <input type="file" id="file-input-behaviour" accept=".csv" aria-label="Select Behaviour data file" hidden>
-          <label for="file-input-behaviour" class="upload-label">
-            <span class="upload-icon" aria-hidden="true">📄</span>
-            <span class="upload-text">Behaviour data file</span>
-            <span class="upload-hint">.csv</span>
-          </label>
+      <section class="files-panel" aria-labelledby="files-panel-title">
+        <div class="files-panel-head">
+          <h2 class="files-panel-title" id="files-panel-title">Your data files</h2>
+          <span class="files-panel-progress" id="files-progress">0 of 4 loaded</span>
         </div>
-        <div class="upload-zone" id="upload-zone-attendance">
-          <input type="file" id="file-input-attendance" accept=".csv" aria-label="Select Attendance data file" hidden>
-          <label for="file-input-attendance" class="upload-label">
-            <span class="upload-icon" aria-hidden="true">📋</span>
-            <span class="upload-text">Attendance data file</span>
-            <span class="upload-hint">.csv</span>
-          </label>
+        <p class="files-panel-intro">Start with the Behaviour file. Files are read on this device only.</p>
+        <div class="upload-zones">
+        <div class="file-card" id="upload-zone-behaviour" data-file-kind="behaviour" data-state="empty">
+          <input type="file" id="file-input-behaviour" accept=".csv" aria-label="Choose the Behaviour CSV" hidden>
+          <div class="file-card-top">
+            <span class="file-card-icon" aria-hidden="true">📄</span>
+            <div class="file-card-text">
+              <p class="file-card-title">Behaviour <span class="file-card-badge file-card-badge--required">Required</span></p>
+              <p class="file-card-sub">Compass Chronicle detailed report</p>
+            </div>
+          </div>
+          <p class="file-card-name" data-file-name hidden></p>
+          <p class="upload-status" id="upload-status-behaviour" aria-live="polite"></p>
+          <div class="file-card-actions">
+            <label for="file-input-behaviour" class="file-card-btn">Choose CSV</label>
+            <button type="button" class="file-card-help" data-help-file="behaviour">How to export</button>
+          </div>
         </div>
-        <div class="upload-card" id="upload-zone-wandering">
-          <label for="csv-wandering-file" class="upload-label">
-            <span class="upload-icon" aria-hidden="true">🚶</span>
-            <span class="upload-title">Upload Wandering CSV</span>
-            <span class="upload-subtitle">Dedicated Wandering Export</span>
-          </label>
-          <input type="file" id="csv-wandering-file" accept=".csv" class="csv-input" aria-label="Select Wandering data file" hidden>
-          <span class="file-status" id="wandering-file-status">No file chosen</span>
+        <div class="file-card" id="upload-zone-attendance" data-file-kind="attendance" data-state="empty">
+          <input type="file" id="file-input-attendance" accept=".csv" aria-label="Choose the Attendance CSV" hidden>
+          <div class="file-card-top">
+            <span class="file-card-icon" aria-hidden="true">📋</span>
+            <div class="file-card-text">
+              <p class="file-card-title">Attendance <span class="file-card-badge file-card-badge--recommended">Recommended</span></p>
+              <p class="file-card-sub">Compass Attendance – BY Students</p>
+            </div>
+          </div>
+          <p class="file-card-name" data-file-name hidden></p>
+          <p class="upload-status" id="upload-status-attendance" aria-live="polite"></p>
+          <div class="file-card-actions">
+            <label for="file-input-attendance" class="file-card-btn">Choose CSV</label>
+            <button type="button" class="file-card-help" data-help-file="attendance">How to export</button>
+          </div>
         </div>
-        <div class="upload-card" id="upload-zone-communication">
-          <label for="csv-communication-file" class="upload-label">
-            <span class="upload-icon" aria-hidden="true">✉️</span>
-            <span class="upload-title">Upload Parent Communication CSV</span>
-            <span class="upload-subtitle">Staff contact with families</span>
-          </label>
-          <input type="file" id="csv-communication-file" accept=".csv" class="csv-input" aria-label="Select Parent Communication data file" hidden>
-          <span class="file-status" id="communication-file-status">No file chosen</span>
+        <div class="file-card" id="upload-zone-wandering" data-file-kind="wandering" data-state="empty">
+          <input type="file" id="csv-wandering-file" accept=".csv" class="csv-input" aria-label="Choose the Wandering CSV" hidden>
+          <div class="file-card-top">
+            <span class="file-card-icon" aria-hidden="true">🚶</span>
+            <div class="file-card-text">
+              <p class="file-card-title">Wandering <span class="file-card-badge file-card-badge--optional">Optional</span></p>
+              <p class="file-card-sub">Wandering / out-of-class export</p>
+            </div>
+          </div>
+          <p class="file-card-name" data-file-name hidden></p>
+          <span class="file-status visually-hidden" id="wandering-file-status">No file chosen</span>
+          <p class="upload-status" id="upload-status-wandering" aria-live="polite"></p>
+          <div class="file-card-actions">
+            <label for="csv-wandering-file" class="file-card-btn">Choose CSV</label>
+            <button type="button" class="file-card-help" data-help-file="wandering">How to export</button>
+          </div>
         </div>
-      </div>
-      <p class="upload-status" id="upload-status-behaviour" aria-live="polite"></p>
-      <p class="upload-status" id="upload-status-attendance" aria-live="polite"></p>
-      <p class="upload-status" id="upload-status-wandering" aria-live="polite"></p>
-      <p class="upload-status" id="upload-status-communication" aria-live="polite"></p>
+        <div class="file-card" id="upload-zone-communication" data-file-kind="communication" data-state="empty">
+          <input type="file" id="csv-communication-file" accept=".csv" class="csv-input" aria-label="Choose the Parent Communication CSV" hidden>
+          <div class="file-card-top">
+            <span class="file-card-icon" aria-hidden="true">✉️</span>
+            <div class="file-card-text">
+              <p class="file-card-title">Parent communication <span class="file-card-badge file-card-badge--optional">Optional</span></p>
+              <p class="file-card-sub">Compass parent communication export</p>
+            </div>
+          </div>
+          <p class="file-card-name" data-file-name hidden></p>
+          <span class="file-status visually-hidden" id="communication-file-status">No file chosen</span>
+          <p class="upload-status" id="upload-status-communication" aria-live="polite"></p>
+          <div class="file-card-actions">
+            <label for="csv-communication-file" class="file-card-btn">Choose CSV</label>
+            <button type="button" class="file-card-help" data-help-file="communication">How to export</button>
+          </div>
+        </div>
+        </div>
+        <button type="button" class="files-panel-guide-btn" data-help-file="behaviour">How do I get these files from Compass?</button>
+      </section>
 
       <div class="search-box">
         <input type="search" id="search" placeholder="Search by student name..." aria-label="Search students" disabled>
@@ -6688,63 +6845,64 @@ body {
       </div>
 
       <div class="profile-placeholder" id="profile-placeholder">
-        <h2 class="placeholder-title">How to get started</h2>
-        <p class="placeholder-intro">Upload one or both CSV files from the sidebar to see student profiles and tier summaries.</p>
-        <div class="download-guide-columns">
-          <div class="download-guide-col download-guide-col-start">
-            <div class="download-guide-card">
-              <h3 class="download-guide-card-title">1. Upload your files</h3>
-              <p class="download-guide-card-desc">Use the buttons in the left sidebar to choose your CSV files.</p>
-              <ul class="download-guide-card-list">
-                <li><strong>Behaviour data file</strong> — for profiles, behaviour summaries and trends</li>
-                <li><strong>Attendance data file</strong> — for attendance tiers and stats</li>
-              </ul>
-              <p class="download-guide-card-note">You can load one or both. Students are matched by name.</p>
-            </div>
-          </div>
-          <div class="download-guide-col">
-            <div class="download-guide-card">
-              <h3 class="download-guide-card-title">2. Behaviour file from Compass</h3>
-              <ol class="download-guide-steps">
-                <li>Compass → <strong>Organisation</strong> (9 dots) → <strong>Chronicle</strong></li>
-                <li><strong>Chronicle Reports</strong> → <strong>Detailed Report</strong></li>
-                <li>Set <strong>File Type:</strong> CSV and your date range</li>
-                <li><strong>Templates:</strong> include BEHAVIOUR – Disruptive, Unsafe, Positive Celebration, Positive Recognition; Student support group; Behaviour support plan; IEP; Parent communication; Left class without permission; Present/not present; Red out of class pass</li>
-                <li>Choose students (e.g. form group or year level)</li>
-                <li>Click <strong>Generate Report</strong></li>
-              </ol>
-            </div>
-          </div>
-          <div class="download-guide-col">
-            <div class="download-guide-card">
-              <h3 class="download-guide-card-title">3. Attendance file from Compass</h3>
-              <ol class="download-guide-steps">
-                <li>Compass → <strong>Organisation</strong> (9 dots) → <strong>Attendance</strong></li>
-                <li>Select the profile (e.g. Year 9, 9A)</li>
-                <li>Open the <strong>Attendance – BY Students</strong> tab</li>
-                <li>Click <strong>Export</strong> on the right</li>
-              </ol>
-            </div>
-          </div>
+        <div class="welcome">
+          <h2 class="placeholder-title">Welcome! Load your Compass files to begin</h2>
+          <p class="placeholder-intro">Use the <strong>Your data files</strong> panel on the left. You only need the Behaviour file to start. The others add more detail.</p>
+          <ol class="welcome-files" id="welcome-files">
+            <li class="welcome-file" data-file-kind="behaviour" data-state="empty">
+              <span class="welcome-file-mark" aria-hidden="true"></span>
+              <div class="welcome-file-text">
+                <p class="welcome-file-title">Behaviour <span class="file-card-badge file-card-badge--required">Required</span></p>
+                <p class="welcome-file-desc">Student profiles, behaviour trends, tiers, Case Management and Compare &amp; Growth.</p>
+              </div>
+              <button type="button" class="welcome-file-help" data-help-file="behaviour">How to export</button>
+            </li>
+            <li class="welcome-file" data-file-kind="attendance" data-state="empty">
+              <span class="welcome-file-mark" aria-hidden="true"></span>
+              <div class="welcome-file-text">
+                <p class="welcome-file-title">Attendance <span class="file-card-badge file-card-badge--recommended">Recommended</span></p>
+                <p class="welcome-file-desc">Attendance rates, attendance tiers and the Action Centre attendance list. Also links students across files.</p>
+              </div>
+              <button type="button" class="welcome-file-help" data-help-file="attendance">How to export</button>
+            </li>
+            <li class="welcome-file" data-file-kind="wandering" data-state="empty">
+              <span class="welcome-file-mark" aria-hidden="true"></span>
+              <div class="welcome-file-text">
+                <p class="welcome-file-title">Wandering <span class="file-card-badge file-card-badge--optional">Optional</span></p>
+                <p class="welcome-file-desc">Out-of-class and wandering incidents, peak times and wandering tiers.</p>
+              </div>
+              <button type="button" class="welcome-file-help" data-help-file="wandering">How to export</button>
+            </li>
+            <li class="welcome-file" data-file-kind="communication" data-state="empty">
+              <span class="welcome-file-mark" aria-hidden="true"></span>
+              <div class="welcome-file-text">
+                <p class="welcome-file-title">Parent communication <span class="file-card-badge file-card-badge--optional">Optional</span></p>
+                <p class="welcome-file-desc">How many students had parent contact and which staff made it.</p>
+              </div>
+              <button type="button" class="welcome-file-help" data-help-file="communication">How to export</button>
+            </li>
+          </ol>
+          <p class="welcome-note">Load one week, a term or a whole year. Nothing is uploaded anywhere: the files are read by this browser only and are cleared when you close the page.</p>
         </div>
       </div>
 
       <div id="landing-page-view" class="hidden">
         <header class="landing-page-header">
           <h2 class="landing-page-title">Where would you like to start?</h2>
-          <p class="landing-page-intro">Your data is loaded. Choose a path to begin exploring school-wide insights.</p>
+          <p class="landing-page-intro">Your data is loaded. Choose where to start.</p>
+          <ul class="landing-files" id="landing-files" aria-label="Loaded files"></ul>
         </header>
 
         <div class="landing-grid">
           <article class="landing-card" data-landing-target="school">
             <h3 class="landing-card-title">Whole School Overview</h3>
-            <p class="landing-card-desc">Aggregate analytics across all cohorts, year levels, and form groups.</p>
+            <p class="landing-card-desc">Every student: dashboard, trends, tiers and Compare &amp; Growth.</p>
             <button type="button" class="landing-card-btn" data-landing-action="school">Open Overview</button>
           </article>
 
           <article class="landing-card" data-landing-target="year">
             <h3 class="landing-card-title">Year Level Focus</h3>
-            <p class="landing-card-desc">Drill down into specific year level trends and cohort performance.</p>
+            <p class="landing-card-desc">One year level, with its homerooms compared.</p>
             <label class="landing-card-label" for="landing-select-year">Quick select year</label>
             <select id="landing-select-year" class="landing-card-select" aria-label="Quick select year level">
               <option value="">Choose a year level…</option>
@@ -6753,8 +6911,8 @@ body {
           </article>
 
           <article class="landing-card" data-landing-target="class">
-            <h3 class="landing-card-title">Class / Form Group Focus</h3>
-            <p class="landing-card-desc">Analyze specific classrooms, form groups, and their student populations.</p>
+            <h3 class="landing-card-title">Homeroom Focus</h3>
+            <p class="landing-card-desc">One homeroom, highlighted against the rest of its year.</p>
             <label class="landing-card-label" for="landing-select-class">Quick select class</label>
             <select id="landing-select-class" class="landing-card-select" aria-label="Quick select form group">
               <option value="">Choose a class…</option>
@@ -6763,8 +6921,8 @@ body {
           </article>
 
           <article class="landing-card" data-landing-target="student">
-            <h3 class="landing-card-title">Individual Student Tracking</h3>
-            <p class="landing-card-desc">Roster quick access — search and open individual student tracking profiles.</p>
+            <h3 class="landing-card-title">Individual Students</h3>
+            <p class="landing-card-desc">Search the roster and open a student profile.</p>
             <button type="button" class="landing-card-btn" data-landing-action="student">Browse Student Roster</button>
           </article>
         </div>
@@ -6831,16 +6989,18 @@ body {
 
           <article class="macro-analytics-panel macro-analytics-panel--attendance" id="macro-attendance-trends">
             <header class="macro-panel-header">
-              <h3 class="macro-panel-title">Attendance Day &amp; Period Analytics</h3>
-              <p class="macro-panel-desc">Absence and attendance patterns by day of week and session period.</p>
+              <h3 class="macro-panel-title">Attendance</h3>
+              <p class="macro-panel-desc" id="macro-attendance-desc">Attendance rate by year level, from the attendance file.</p>
             </header>
+            <div id="macro-attendance-summary" class="attendance-summary"></div>
             <div id="attendance-timeline-notice" class="hidden alert-info">
               <span class="alert-icon" aria-hidden="true">ℹ️</span>
               <p class="alert-text"><strong>Note:</strong> Attendance analytics are calculated based on the cumulative snapshot provided in the imported CSV file. Dynamic term and week slicing only applies to behavioral Chronicle logs.</p>
             </div>
             <div id="macro-attendance-chart-container" class="macro-chart-wrap macro-chart-wrap--analytics">
-              <canvas id="macro-attendance-trends-canvas" aria-label="Attendance day and period analytics chart"></canvas>
+              <canvas id="macro-attendance-trends-canvas" aria-label="Average attendance rate by group"></canvas>
             </div>
+            <div id="macro-attendance-extra"></div>
           </article>
 
           <article class="macro-analytics-panel macro-analytics-panel--wandering" id="macro-wandering-timeline">
@@ -6856,15 +7016,9 @@ body {
           <article class="macro-analytics-panel macro-analytics-panel--ews macro-analytics-panel--full" id="ews-dashboard-panel">
             <header class="macro-panel-header">
               <h3 class="macro-panel-title">Early Warning System (EWS)</h3>
-              <p class="macro-panel-desc">Separate attendance and behavioural priority queues for coordinator intervention.</p>
+              <p class="macro-panel-desc">Behavioural and safety priority queue for coordinator intervention.</p>
             </header>
-            <div class="ews-dual-grid">
-              <div id="ews-attendance-wrapper" class="ews-table-block">
-                <h4 class="ews-block-title">Attendance Priority Early Warning System</h4>
-                <div class="ews-matrix-wrap" id="ews-attendance-table-host" role="region" aria-label="Attendance priority early warning table">
-                  <p class="ews-matrix-placeholder">Attendance EWS will populate when scoped data is loaded.</p>
-                </div>
-              </div>
+            <div class="ews-dual-grid ews-dual-grid--single">
               <div id="ews-behaviour-wrapper" class="ews-table-block">
                 <h4 class="ews-block-title">Behavioral &amp; Safety Early Warning System</h4>
                 <div class="ews-matrix-wrap" id="ews-behaviour-table-host" role="region" aria-label="Behavioral and safety early warning table">
@@ -6979,9 +7133,19 @@ body {
             <span class="btn-icon" aria-hidden="true">📊</span> Generate Weekly Leadership Bulletin
           </button>
         </div>
-        <div class="action-centre-workspace" id="action-centre-workspace">
+        <div class="action-centre-sections" role="tablist" aria-label="Action Centre sections">
+          <button type="button" class="action-centre-section-btn" role="tab" id="ac-tab-behaviour" data-ac-section="behaviour" aria-selected="true" aria-controls="action-centre-workspace">Behaviour &amp; support</button>
+          <button type="button" class="action-centre-section-btn" role="tab" id="ac-tab-attendance" data-ac-section="attendance" aria-selected="false" aria-controls="action-centre-attendance">Attendance<span class="action-centre-section-count" id="ac-attendance-count"></span></button>
+        </div>
+        <div class="action-centre-workspace" id="action-centre-workspace" role="tabpanel" aria-labelledby="ac-tab-behaviour">
           <div class="table-responsive action-centre-table-wrap" id="action-centre-host" role="region" aria-label="Leadership action centre consolidated tracker">
             <p class="ews-matrix-placeholder">Load behaviour data to populate the action centre ledger.</p>
+          </div>
+        </div>
+        <div class="action-centre-workspace hidden" id="action-centre-attendance" role="tabpanel" aria-labelledby="ac-tab-attendance">
+          <p class="section-desc action-centre-attendance-desc">Students with attendance of 91% or lower in the active scope, lowest first. Click a name to open their profile.</p>
+          <div class="table-responsive" id="ews-attendance-table-host" role="region" aria-label="Attendance priority list">
+            <p class="ews-matrix-placeholder">Load the attendance file to see who needs attendance follow-up.</p>
           </div>
         </div>
       </div>
@@ -7157,7 +7321,7 @@ body {
           </div>
           <div id="attendance-container"></div>
           <div class="profile-deep-dive profile-deep-dive--attendance" id="student-absence-dow-profile">
-            <h4 class="subsection-title">Day-of-Week Absence Profile</h4>
+            <h4 class="subsection-title">Not-present records by day (from Chronicle)</h4>
             <div class="profile-chart-wrap">
               <canvas id="student-absence-dow-chart" aria-label="Day-of-week absence profile for this student"></canvas>
             </div>
@@ -7394,6 +7558,54 @@ body {
       </div>
     </div>
   </div>
+
+  <aside class="help-drawer" id="help-drawer" aria-labelledby="help-drawer-title" hidden>
+    <div class="help-drawer-head">
+      <h2 class="help-drawer-title" id="help-drawer-title">Getting your files from Compass</h2>
+      <button type="button" class="help-drawer-close" id="help-drawer-close" aria-label="Close help">×</button>
+    </div>
+    <div class="help-drawer-body">
+      <section class="help-file" id="help-file-behaviour">
+        <h3>Behaviour <span class="file-card-badge file-card-badge--required">Required</span></h3>
+        <ol>
+          <li>Compass → <strong>Organisation</strong> (9 dots) → <strong>Chronicle</strong></li>
+          <li><strong>Chronicle Reports</strong> → <strong>Detailed Report</strong></li>
+          <li>Set <strong>File Type:</strong> CSV and your date range (a week, a term or the whole year)</li>
+          <li><strong>Templates:</strong> include BEHAVIOUR – Disruptive, Unsafe, Positive Celebration, Positive Recognition; Student support group; Behaviour support plan; IEP; Parent communication; Left class without permission; Present/not present; Red out of class pass</li>
+          <li>Choose students (for example the whole school, a year level or a form group)</li>
+          <li>Click <strong>Generate Report</strong>, then choose the file in <strong>Behaviour</strong></li>
+        </ol>
+      </section>
+      <section class="help-file" id="help-file-attendance">
+        <h3>Attendance <span class="file-card-badge file-card-badge--recommended">Recommended</span></h3>
+        <ol>
+          <li>Compass → <strong>Organisation</strong> (9 dots) → <strong>Attendance</strong></li>
+          <li>Select the profile (for example Year 9 or 9A)</li>
+          <li>Open the <strong>Attendance – BY Students</strong> tab</li>
+          <li>Click <strong>Export</strong> on the right, then choose the file in <strong>Attendance</strong></li>
+        </ol>
+      </section>
+      <section class="help-file" id="help-file-wandering">
+        <h3>Wandering <span class="file-card-badge file-card-badge--optional">Optional</span></h3>
+        <ol>
+          <li>Compass → <strong>Chronicle</strong> → <strong>Chronicle Reports</strong> → <strong>Detailed Report</strong></li>
+          <li>Pick only the wandering templates (Left class without permission, Present/not present, Red out of class pass)</li>
+          <li>Export as CSV, then choose the file in <strong>Wandering</strong></li>
+        </ol>
+        <p>Columns used: Student Name, Display Code, Category, Overview, Details, Form Group, Year Level and the recorded time.</p>
+      </section>
+      <section class="help-file" id="help-file-communication">
+        <h3>Parent communication <span class="file-card-badge file-card-badge--optional">Optional</span></h3>
+        <ol>
+          <li>Compass → <strong>Chronicle</strong> → <strong>Chronicle Reports</strong> → <strong>Detailed Report</strong></li>
+          <li>Pick only the <strong>Parent communication</strong> template(s)</li>
+          <li>Export as CSV, then choose the file in <strong>Parent communication</strong></li>
+        </ol>
+        <p>Each row counts as one communication. <strong>Original Publisher</strong> is the staff member who made it.</p>
+      </section>
+      <p class="help-drawer-note">Files are read by this browser only. Nothing is uploaded, and the data is cleared when you close the page.</p>
+    </div>
+  </aside>
 
   <div id="busy-overlay" class="busy-overlay hidden" role="status" aria-live="polite">
     <div class="busy-box">
@@ -13498,23 +13710,17 @@ function getActiveData() {
     if (masterStudentDirectory.size > 0) {
       const linkResult = linkBehaviourDataToMasterDirectory(behaviourData);
       if (linkResult && linkResult.orphaned > 0) {
-        statusDetail = ` Linked to attendance roster; ${linkResult.orphaned} Chronicle name(s) had no attendance match.`;
-      } else if (linkResult) {
-        statusDetail = " Linked to attendance master directory.";
-      }
-      if (linkResult && (linkResult.matchedWandering != null || linkResult.unlinkedWandering != null)) {
-        statusDetail += ` Wandering linked ${linkResult.matchedWandering || 0}, unlinked ${linkResult.unlinkedWandering || 0}.`;
+        statusDetail = ` · ${linkResult.orphaned} not found in the attendance file`;
       }
     } else if (studentsByName.length) {
       // Behaviour-first upload: seed registry so later Attendance/Wandering CSVs cannot drop metrics.
       seedMasterDirectoryFromBehaviour(behaviourData);
-      statusDetail = " Seeded master directory from behaviour data.";
     }
     if (wanderingParseStats && wanderingParseStats.unlinkedWandering > 0) {
-      statusDetail += ` ${wanderingParseStats.unlinkedWandering} wandering row(s) need name/ID review (see console).`;
+      statusDetail += ` · ${wanderingParseStats.unlinkedWandering} wandering row(s) need a name check`;
     }
     uploadStatusBehaviour.textContent = studentsByName.length
-      ? `Loaded ${studentsByName.length} student(s) from behaviour data.${statusDetail}`
+      ? `${studentsByName.length.toLocaleString("en-AU")} students · ${behaviourData.rawData.length.toLocaleString("en-AU")} entries${statusDetail}`
       : "No students found. Use a file with headers; first column or a column named like 'Name' is used for the student.";
     uploadStatusBehaviour.className = "upload-status " + (studentsByName.length ? "success" : "warning");
     refreshAfterDataLoad();
@@ -13576,7 +13782,7 @@ function getActiveData() {
       linkBehaviourDataToMasterDirectory(behaviourData);
     }
     uploadStatusAttendance.textContent = studentsByName.length
-      ? `Loaded ${studentsByName.length} unique student(s) into master directory from attendance.`
+      ? `${studentsByName.length.toLocaleString("en-AU")} students`
       : "No students found. Use a file with headers; first column or a column named like 'Name' is used for the student.";
     uploadStatusAttendance.className = "upload-status " + (studentsByName.length ? "success" : "warning");
     refreshAfterDataLoad();
@@ -13991,10 +14197,8 @@ function getActiveData() {
     }
     if (uploadStatusWandering) {
       uploadStatusWandering.textContent = stats.totalWanderingIncidents
-        ? `Loaded ${stats.totalWanderingIncidents} wandering incident(s) from CSV`
-          + ` · ${stats.studentsWithWandering} student(s)`
-          + ` — Left class: ${stats.leftClassHits}, Not present: ${stats.notPresentHits}.`
-        : "No rows found in Wandering CSV.";
+        ? `${stats.totalWanderingIncidents.toLocaleString("en-AU")} incidents · ${stats.studentsWithWandering} students`
+        : "No rows found in this file.";
       uploadStatusWandering.className = "upload-status " + (stats.totalWanderingIncidents ? "success" : "warning");
     }
 
@@ -14116,6 +14320,7 @@ function getActiveData() {
    * Source of truth: student.wandering / wanderingLeftClass / wanderingNotPresent.
    */
   function refreshWanderingUiAfterCsvLoad() {
+    const phaseBeforeLoad = layoutPhase;
     syncSchoolState();
     refreshScopedCohortAverages();
     if (typeof window.refreshCaseManagementTab === "function") {
@@ -14127,11 +14332,15 @@ function getActiveData() {
     }
     // Force every macro summary chart + tier breakdown onto dedicated CSV metrics.
     updateDashboard();
-    // Land on the Wandering tab so KPI cards + tiers are visible immediately.
-    activateDashboardWorkspace(
-      { level: "school", year: null, class: null, studentId: null },
-      "wandering"
-    );
+    // Stay where the user is: refresh the open dashboard view, or show the landing hub so the
+    // remaining files can still be loaded. (It used to jump straight to the Wandering tab.)
+    if (phaseBeforeLoad === "dashboard") {
+      updateDashboardView();
+    } else if (schoolState.allStudents.length) {
+      showLandingHub();
+    } else {
+      showUploadGuide();
+    }
     renderWanderingKpiCards(computeWanderingKpiValues(getActiveData()));
   }
 
@@ -14239,10 +14448,9 @@ function getActiveData() {
         .then((result) => {
           const stats = pc.setRows(result.rawData, file.name);
           if (uploadStatusCommunication) {
-            uploadStatusCommunication.textContent = "Loaded " + stats.count + " parent communication(s) · "
-              + stats.students + " student(s) · " + stats.staff + " staff"
-              + (stats.undated ? " · " + stats.undated + " without a date" : "")
-              + (schoolState.allStudents.length ? "." : ". Load the behaviour or attendance file too to see students who haven't been contacted.");
+            uploadStatusCommunication.textContent = stats.count.toLocaleString("en-AU") + " communications · "
+              + stats.students + " students · " + stats.staff + " staff"
+              + (stats.undated ? " · " + stats.undated + " without a date" : "");
             uploadStatusCommunication.className = "upload-status success";
           }
           if (layoutPhase === "dashboard") updateDashboardView();
@@ -18331,7 +18539,8 @@ function getActiveData() {
     return '<span class="ews-risk-badge ews-risk-badge--' + risk + " risk-" + risk + '">' + risk + "</span>";
   }
 
-  function buildEwsTableHtml(rows, columns) {
+  function buildEwsTableHtml(rows, columns, opts) {
+    const clickableNames = !!(opts && opts.clickableNames);
     const metricColumns = columns.filter((col) => !col.student);
     let html = '<div class="table-responsive"><table class="ews-matrix-table">';
     html += "<thead><tr>";
@@ -18343,7 +18552,9 @@ function getActiveData() {
     rows.forEach((row) => {
       const riskClass = row.risk === "high" ? "ews-row--high" : row.risk === "medium" ? "ews-row--medium" : "ews-row--low";
       html += '<tr class="ews-row ' + riskClass + '" data-ews-risk="' + row.risk + '">';
-      html += '<td class="col-name"><strong>' + escapeHtml(row.student.name) + "</strong></td>";
+      html += clickableNames
+        ? '<td class="col-name"><button type="button" class="tier-name-btn" data-student-name="' + escapeHtml(row.student.name).replace(/"/g, "&quot;") + '">' + escapeHtml(row.student.name) + "</button></td>"
+        : '<td class="col-name"><strong>' + escapeHtml(row.student.name) + "</strong></td>";
       metricColumns.forEach((col) => {
         const cell = col.render(row);
         const cls = col.numeric ? "ews-cell-numeric" : "";
@@ -18361,6 +18572,10 @@ function getActiveData() {
       ewsAttendanceHost.innerHTML = '<p class="ews-matrix-placeholder">No students in the active scope.</p>';
       return;
     }
+    if (!attendanceData.schema) {
+      ewsAttendanceHost.innerHTML = '<p class="ews-matrix-placeholder">Load the attendance file to see who needs attendance follow-up.</p>';
+      return;
+    }
 
     const displayRows = students
       .map((student) => {
@@ -18370,12 +18585,12 @@ function getActiveData() {
           attendancePct: metrics.attendancePct,
           absentDays: metrics.absentDays,
           unexcusedPeriods: metrics.unexcusedPeriods,
-          risk: classifyAttendanceEwsRisk(metrics.attendancePct),
+          tier: metrics.attendancePct == null ? null : getStudentSupportTier("attendance", student, metrics.attendancePct),
         };
       })
       .filter(hasAttendanceEwsEligibility)
       .sort(compareAttendanceEwsPriority)
-      .slice(0, EWS_PRIORITY_DISPLAY_LIMIT);
+      .map((row) => ({ ...row, risk: row.tier === 3 ? "high" : row.tier === 2 ? "medium" : "low" }));
 
     if (!displayRows.length) {
       ewsAttendanceHost.innerHTML = '<p class="ews-matrix-placeholder">No attendance priority students in this scope (near-perfect attendance or no attendance records).</p>';
@@ -18389,9 +18604,18 @@ function getActiveData() {
         render: (r) => escapeHtml(r.attendancePct != null ? r.attendancePct.toFixed(1) + "%" : "—"),
       },
       { label: "Absent Days", numeric: true, render: (r) => String(r.absentDays) },
-      { label: "Unexcused Periods", numeric: true, render: (r) => String(r.unexcusedPeriods) },
-      { label: "Risk Status", render: (r) => renderEwsRiskBadge(r.risk) },
-    ]);
+      { label: "Unexplained Periods", numeric: true, render: (r) => String(Math.round(r.unexcusedPeriods)) },
+      {
+        label: "Support tier",
+        render: (r) => (r.tier ? '<span class="ews-tier-chip ews-tier-chip--' + r.tier + '">Tier ' + r.tier + "</span>" : "—"),
+      },
+    ], { clickableNames: true });
+    const descEl = document.querySelector(".action-centre-attendance-desc");
+    if (descEl) {
+      descEl.textContent = "Students with attendance of " + ATTENDANCE_EWS_NEAR_PERFECT_THRESHOLD + "% or lower, lowest first. Tiers use the same 80 / 15 / 5 rule as Case Management (Tier 3: "
+        + describeSupportTierRange("attendance", 3) + "; Tier 2: " + describeSupportTierRange("attendance", 2) + "). Click a name to open the profile.";
+    }
+    attachTierNameListeners(ewsAttendanceHost, true);
   }
 
   function renderBehaviourEWS(students) {
@@ -23410,6 +23634,7 @@ function getActiveData() {
 
   function renderActionCentreView(students) {
     if (!actionCentreHost || currentView !== "action-centre") return;
+    renderActionCentreAttendance(students);
 
     if (!students || !students.length || !schema) {
       actionCentreHost.innerHTML = "<p class=\"ews-matrix-placeholder\">No student data in scope. Upload a behaviour CSV to populate the action centre status matrix.</p>";
@@ -23523,6 +23748,31 @@ function getActiveData() {
 
     attachTierNameListeners(actionCentreHost);
   }
+
+  /** Action Centre → Attendance section (moved here from the Overview in v1.9). */
+  function renderActionCentreAttendance(students) {
+    renderAttendanceEWS(students || []);
+    const countEl = document.getElementById("ac-attendance-count");
+    if (countEl && ewsAttendanceHost) {
+      const n = ewsAttendanceHost.querySelectorAll("tbody tr").length;
+      countEl.textContent = n ? " (" + n + ")" : "";
+    }
+  }
+
+  (function wireActionCentreSections() {
+    const buttons = Array.from(document.querySelectorAll("[data-ac-section]"));
+    const panels = {
+      behaviour: document.getElementById("action-centre-workspace"),
+      attendance: document.getElementById("action-centre-attendance"),
+    };
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const section = btn.getAttribute("data-ac-section");
+        buttons.forEach((b) => b.setAttribute("aria-selected", b === btn ? "true" : "false"));
+        Object.keys(panels).forEach((k) => { if (panels[k]) panels[k].classList.toggle("hidden", k !== section); });
+      });
+    });
+  })();
 
   function setSchoolMacroPanelsVisible(visible) {
     if (macroYearInsightsSection) macroYearInsightsSection.classList.toggle("hidden", !visible);
@@ -23730,7 +23980,6 @@ function getActiveData() {
   function renderForensicDashboard(students) {
     renderMacroAttendanceDowChart(students);
     renderMacroWanderingTimelineChart(students);
-    renderAttendanceEWS(students);
     renderBehaviourEWS(students);
     syncAttendanceTimelineNotices();
   }
@@ -24495,59 +24744,162 @@ function getActiveData() {
    * Attendance Day & Period Analytics — unexcused absences vs Wandering incidents.
    * Purple bars use Recorded-timestamp day buckets from wanderingData.
    */
-  function renderAttendanceVsWanderingChart(students, wanderingData) {
+  /**
+   * Overview "Attendance" panel. The Compass "Attendance – BY Students" export is one summary
+   * row per student (classes run, present, not present unapproved, %), with no dates. So this
+   * panel shows rates by year level (or by homeroom once a year is picked) instead of absences
+   * by weekday. It used to plot Chronicle "not present" entries by weekday next to wandering
+   * incidents on one axis, which made absences look tiny.
+   */
+  function getStudentAttendanceSummary(student) {
+    const rate = getStudentAttendanceRate(student);
+    const entries = student.attendanceEntries || [];
+    const keyMap = attendanceData.schema ? getAttendanceKeyMap(attendanceData.schema) : null;
+    let run = null;
+    let unexplained = null;
+    if (keyMap && entries.length) {
+      const row = pickAttendanceSummaryRow(entries, keyMap) || entries[entries.length - 1];
+      run = parseAttendanceNumericValue(getAttendanceRowValue(row, keyMap, "run"));
+      unexplained = parseAttendanceNumericValue(getAttendanceRowValue(row, keyMap, "npunap"));
+    }
+    return { rate, run, unexplained };
+  }
+
+  function summariseAttendanceGroup(label, students) {
+    let rateSum = 0;
+    let rateN = 0;
+    let below90 = 0;
+    let below80 = 0;
+    let runSum = 0;
+    let unexplainedSum = 0;
+    students.forEach((st) => {
+      const a = getStudentAttendanceSummary(st);
+      if (a.rate != null) {
+        rateSum += a.rate;
+        rateN += 1;
+        if (a.rate < 90) below90 += 1;
+        if (a.rate < 80) below80 += 1;
+      }
+      if (a.run != null && a.run > 0 && a.unexplained != null) {
+        runSum += a.run;
+        unexplainedSum += a.unexplained;
+      }
+    });
+    return {
+      label,
+      students: rateN,
+      rate: rateN ? rateSum / rateN : null,
+      unexplainedPct: runSum ? (unexplainedSum / runSum) * 100 : null,
+      below90,
+      below80,
+    };
+  }
+
+  function renderAttendanceVsWanderingChart(students) {
     if (!macroAttendanceCanvas || typeof Chart === "undefined") return null;
     const cohort = Array.isArray(students) ? students : getActiveData();
-    if (Array.isArray(wanderingData) && wanderingData.length && wanderingCsvData) {
-      wanderingCsvData.rawData = wanderingData;
-    }
-
-    const buckets = buildWanderingChartBucketsFromRecordedTimestamp(wanderingData, cohort);
-    const absenceCounts = aggregateAbsencesByWeekday(cohort);
-    // Prefer freshly mapped Recorded-timestamp day buckets; fall back to aggregator.
-    const wanderingCounts = buckets.rowCount > 0
-      ? buckets.dayCounts
-      : aggregateWanderingByWeekday(cohort);
-
-    const peak = Math.max(0, ...absenceCounts, ...wanderingCounts);
-    const ySuggestedMax = peak > 0 ? Math.max(peak + 1, Math.ceil(peak * 1.15)) : 5;
+    const summaryHost = document.getElementById("macro-attendance-summary");
+    const extraHost = document.getElementById("macro-attendance-extra");
+    const descEl = document.getElementById("macro-attendance-desc");
+    const chartWrap = document.getElementById("macro-attendance-chart-container");
     if (macroAttendanceChartInstance) {
       try { macroAttendanceChartInstance.destroy(); } catch (_) { /* ignore */ }
       macroAttendanceChartInstance = null;
     }
+    const fmt1 = (v) => (v == null ? "–" : (Math.round(v * 10) / 10).toFixed(1) + "%");
+    const overall = summariseAttendanceGroup("All", cohort);
+
+    // Groups: homerooms of the year when a year/class is picked, otherwise year levels.
+    const homerooms = getHomeroomComparisonGroups(cohort);
+    let groups;
+    let highlight = null;
+    if (homerooms) {
+      groups = homerooms.labels.map((label, i) => summariseAttendanceGroup(label, homerooms.groups[i]));
+      highlight = homerooms.highlight;
+      if (descEl) descEl.textContent = "Average attendance by homeroom in " + homerooms.yearLabel + ", from the attendance file.";
+    } else {
+      const byYear = new Map();
+      cohort.forEach((st) => {
+        const label = formatYearLevelLabel(st.yearLevel || st.year);
+        if (!byYear.has(label)) byYear.set(label, []);
+        byYear.get(label).push(st);
+      });
+      groups = sortYearLevelLabels(Array.from(byYear.keys())).map((label) => summariseAttendanceGroup(label, byYear.get(label)));
+      if (descEl) descEl.textContent = "Average attendance by year level, from the attendance file.";
+    }
+    groups = groups.filter((g) => g.students > 0);
+
+    if (!overall.students) {
+      if (summaryHost) summaryHost.innerHTML = '<p class="analysis-empty-note">Load the attendance file to see attendance rates here.</p>';
+      if (chartWrap) chartWrap.classList.add("hidden");
+      if (extraHost) extraHost.innerHTML = "";
+      return null;
+    }
+    if (chartWrap) chartWrap.classList.remove("hidden");
+
+    if (summaryHost) {
+      const tile = (label, value, note) => '<div class="analysis-stat"><p class="analysis-stat-label">' + escapeHtml(label)
+        + '</p><p class="analysis-stat-value">' + escapeHtml(value) + "</p>" + (note ? '<p class="analysis-stat-note">' + escapeHtml(note) + "</p>" : "") + "</div>";
+      summaryHost.innerHTML = '<div class="analysis-stats attendance-stats">'
+        + tile("Attendance rate", fmt1(overall.rate), "average of " + overall.students + " students")
+        + tile("Unexplained absences", fmt1(overall.unexplainedPct), "of classes missed without an approved reason")
+        + tile("Below 90%", String(overall.below90), Math.round((overall.below90 / overall.students) * 100) + "% of students")
+        + tile("Below 80%", String(overall.below80), Math.round((overall.below80 / overall.students) * 100) + "% of students")
+        + "</div>";
+    }
+
+    const navy = "#1e2d3a";
+    const colors = highlight && groups.some((g) => g.label === highlight)
+      ? groups.map((g) => (g.label === highlight ? navy : navy + "40"))
+      : navy;
     macroAttendanceChartInstance = createChart(macroAttendanceCanvas, {
       type: "bar",
       data: {
-        labels: WEEKDAY_LABELS,
-        datasets: [
-          {
-            label: "Unexcused absences",
-            data: absenceCounts,
-            backgroundColor: "rgba(198, 40, 40, 0.75)",
-            borderRadius: 4,
-          },
-          {
-            label: "Wandering incidents",
-            data: wanderingCounts,
-            backgroundColor: "rgba(106, 27, 154, 0.75)",
-            borderRadius: 4,
-          },
-        ],
+        labels: groups.map((g) => g.label),
+        datasets: [{
+          label: "Average attendance",
+          data: groups.map((g) => (g.rate == null ? null : Math.round(g.rate * 10) / 10)),
+          backgroundColor: colors,
+          borderRadius: 4,
+          maxBarThickness: 56,
+        }],
       },
       options: {
         ...defaultChartOptions(),
-        scales: {
-          x: { stacked: false },
-          y: {
-            beginAtZero: true,
-            suggestedMax: ySuggestedMax,
-            ticks: { precision: 0 },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => {
+                const g = groups[ctx.dataIndex];
+                return [
+                  "Attendance: " + fmt1(g.rate) + " (" + g.students + " students)",
+                  "Unexplained absences: " + fmt1(g.unexplainedPct) + " of classes",
+                  "Below 90%: " + g.below90 + " · below 80%: " + g.below80,
+                ];
+              },
+            },
           },
+        },
+        scales: {
+          x: { grid: { display: false } },
+          y: { beginAtZero: true, max: 100, ticks: { callback: (v) => v + "%" } },
         },
       },
     });
-    if (macroAttendanceChartInstance && typeof macroAttendanceChartInstance.update === "function") {
-      macroAttendanceChartInstance.update();
+
+    if (extraHost) {
+      const rows = groups.map((g) => "<tr" + (g.label === highlight ? ' class="is-highlight"' : "") + '><th scope="row">' + escapeHtml(g.label) + '</th><td class="num">' + g.students
+        + '</td><td class="num">' + fmt1(g.rate) + '</td><td class="num">' + fmt1(g.unexplainedPct) + '</td><td class="num">' + g.below90 + '</td><td class="num">' + g.below80 + "</td></tr>").join("");
+      const notPresent = aggregateAbsencesByWeekday(cohort);
+      const npTotal = notPresent.reduce((a, b) => a + b, 0);
+      extraHost.innerHTML = '<details class="analysis-table-toggle"><summary>Show the numbers</summary><div class="analysis-table-wrap"><table class="analysis-table">'
+        + '<caption class="visually-hidden">Attendance by group</caption><thead><tr><th scope="col">' + (homerooms ? "Homeroom" : "Year level")
+        + '</th><th class="num" scope="col">Students</th><th class="num" scope="col">Attendance</th><th class="num" scope="col">Unexplained</th><th class="num" scope="col">Below 90%</th><th class="num" scope="col">Below 80%</th></tr></thead><tbody>'
+        + rows + "</tbody></table></div></details>"
+        + '<p class="attendance-day-note">Absences by day of the week need a daily attendance export. The Compass “Attendance – BY Students” file is a whole-period summary (one row per student), so it can’t be split by day.'
+        + (npTotal ? " Chronicle “not present” records by day: " + WEEKDAY_LABELS.map((d, i) => d.slice(0, 3) + " " + notPresent[i]).join(" · ") + "." : "")
+        + "</p>";
     }
     return macroAttendanceChartInstance;
   }
@@ -24675,6 +25027,10 @@ function getActiveData() {
   function renderStudentAbsenceDowChart(student) {
     if (!studentAbsenceDowCanvas || typeof Chart === "undefined") return;
     const counts = aggregateAbsencesByWeekday([student]);
+    // Only Chronicle "not present" records (or a dated attendance file) have a day; the usual
+    // attendance export is a summary, so hide the chart when there is nothing dated to show.
+    const deepDive = document.getElementById("student-absence-dow-profile");
+    if (deepDive) deepDive.classList.toggle("hidden", !counts.some((n) => n > 0));
     const existing = forensicChartInstances.find((c) => c.canvas === studentAbsenceDowCanvas);
     if (existing) {
       existing.destroy();
@@ -24685,7 +25041,7 @@ function getActiveData() {
       data: {
         labels: WEEKDAY_LABELS,
         datasets: [{
-          label: "Unexcused absences",
+          label: "Not-present records",
           data: counts,
           backgroundColor: "rgba(198, 40, 40, 0.8)",
           borderRadius: 4,
@@ -25582,6 +25938,151 @@ function getActiveData() {
     }
     window.location.reload();
   });
+})();
+
+
+/**
+ * Data file cards: each card shows its own state (waiting, loading, loaded with counts, or an
+ * error), the panel counts loaded files, and the same state shows on the welcome checklist and
+ * the landing page. The upload handlers in app.js only write the status line; this watches it.
+ * Also: "How to export" help drawer, and drag-and-drop a CSV onto a card.
+ */
+(function wireFileCards() {
+  "use strict";
+  const KINDS = [
+    { kind: "behaviour", label: "Behaviour", input: "file-input-behaviour", status: "upload-status-behaviour", required: true },
+    { kind: "attendance", label: "Attendance", input: "file-input-attendance", status: "upload-status-attendance" },
+    { kind: "wandering", label: "Wandering", input: "csv-wandering-file", status: "upload-status-wandering" },
+    { kind: "communication", label: "Parent communication", input: "csv-communication-file", status: "upload-status-communication" },
+  ];
+  const progress = document.getElementById("files-progress");
+  const landingFiles = document.getElementById("landing-files");
+  const fileNames = {};
+
+  function stateOf(statusEl) {
+    const cls = statusEl.className || "";
+    if (/\berror\b/.test(cls)) return "error";
+    if (/\bwarning\b/.test(cls)) return "warning";
+    if (/\bsuccess\b/.test(cls)) return "done";
+    return statusEl.textContent.trim() ? "loading" : "empty";
+  }
+
+  function el(tag, cls, text) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+
+  function sync() {
+    let loaded = 0;
+    const states = {};
+    KINDS.forEach((k) => {
+      const card = document.getElementById("upload-zone-" + k.kind);
+      const status = document.getElementById(k.status);
+      if (!card || !status) return;
+      const state = stateOf(status);
+      states[k.kind] = { state, text: status.textContent.trim() };
+      if (state === "done") loaded += 1;
+      card.setAttribute("data-state", state);
+      const nameEl = card.querySelector("[data-file-name]");
+      if (nameEl) {
+        nameEl.textContent = fileNames[k.kind] || "";
+        nameEl.hidden = !fileNames[k.kind] || state === "empty";
+      }
+      const btn = card.querySelector(".file-card-btn");
+      if (btn) btn.textContent = state === "done" || state === "warning" ? "Replace file" : state === "error" ? "Try another file" : "Choose CSV";
+      document.querySelectorAll('.welcome-file[data-file-kind="' + k.kind + '"]').forEach((row) => row.setAttribute("data-state", state));
+    });
+    if (progress) {
+      progress.textContent = loaded + " of " + KINDS.length + " loaded";
+      progress.classList.toggle("is-complete", loaded === KINDS.length);
+    }
+    if (landingFiles) {
+      landingFiles.innerHTML = "";
+      KINDS.forEach((k) => {
+        const info = states[k.kind] || { state: "empty", text: "" };
+        const li = el("li", "landing-file landing-file--" + info.state);
+        li.appendChild(el("span", "landing-file-mark", info.state === "done" ? "✓" : info.state === "error" || info.state === "warning" ? "!" : "+"));
+        const body = el("span", "landing-file-body");
+        body.appendChild(el("strong", null, k.label));
+        body.appendChild(el("span", "landing-file-detail", info.state === "empty" ? (k.required ? "Not loaded" : "Optional, not loaded") : info.text));
+        li.appendChild(body);
+        if (info.state === "empty") {
+          const add = el("label", "landing-file-add", "Add");
+          add.setAttribute("for", k.input);
+          li.appendChild(add);
+        }
+        landingFiles.appendChild(li);
+      });
+    }
+  }
+
+  KINDS.forEach((k) => {
+    const status = document.getElementById(k.status);
+    const input = document.getElementById(k.input);
+    const card = document.getElementById("upload-zone-" + k.kind);
+    if (status) new MutationObserver(sync).observe(status, { attributes: true, attributeFilter: ["class"], childList: true, characterData: true, subtree: true });
+    if (input) {
+      // Capture phase: read the name before the upload handler clears the input.
+      input.addEventListener("change", () => {
+        const file = input.files && input.files[0];
+        if (file) fileNames[k.kind] = file.name;
+        sync();
+      }, true);
+    }
+    if (card && input) {
+      card.addEventListener("dragover", (e) => {
+        if (!e.dataTransfer || Array.from(e.dataTransfer.types || []).indexOf("Files") < 0) return;
+        e.preventDefault();
+        card.classList.add("is-dragover");
+      });
+      card.addEventListener("dragleave", () => card.classList.remove("is-dragover"));
+      card.addEventListener("drop", (e) => {
+        e.preventDefault();
+        card.classList.remove("is-dragover");
+        const files = e.dataTransfer && e.dataTransfer.files;
+        if (!files || !files.length) return;
+        try {
+          const dt = new DataTransfer();
+          dt.items.add(files[0]);
+          input.files = dt.files;
+          input.dispatchEvent(new Event("change", { bubbles: true }));
+        } catch (err) {
+          /* older browsers: use the Choose CSV button */
+        }
+      });
+    }
+  });
+
+  // Help drawer
+  const drawer = document.getElementById("help-drawer");
+  const closeBtn = document.getElementById("help-drawer-close");
+  let lastFocus = null;
+  function openHelp(kind) {
+    if (!drawer) return;
+    lastFocus = document.activeElement;
+    drawer.hidden = false;
+    document.body.classList.add("help-open");
+    const section = document.getElementById("help-file-" + kind);
+    drawer.querySelectorAll(".help-file").forEach((sec) => sec.classList.toggle("is-focus", sec === section));
+    if (section) section.scrollIntoView({ block: "start" });
+    if (closeBtn) closeBtn.focus();
+  }
+  function closeHelp() {
+    if (!drawer || drawer.hidden) return;
+    drawer.hidden = true;
+    document.body.classList.remove("help-open");
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest && e.target.closest("[data-help-file]");
+    if (btn) openHelp(btn.getAttribute("data-help-file"));
+  });
+  if (closeBtn) closeBtn.addEventListener("click", closeHelp);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeHelp(); });
+
+  sync();
 })();
 
 </script>

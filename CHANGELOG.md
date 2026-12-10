@@ -25,6 +25,11 @@ Generated from `apps.json` by `tools/build.py`. Edit `apps.json`, not this file.
 
 ## Student Profiles
 
+### 1.9.0 (2026-12)
+- New “Your data files” panel: one card per file with a tick when loaded, how-to-export steps and drag and drop, plus a welcome checklist for new users.
+- The Overview now shows attendance rate by year level or homeroom, with summary tiles.
+- The attendance early-warning table has moved to a new Attendance section in the Action Centre.
+
 ### 1.8.0 (2026-12)
 - One whole-school SWPBS 80/15/5 tier rule now drives Case Management, the Behaviour, Wandering and Attendance pyramids, and new tier badges on each profile.
 - Positive recognition tiers are now Gold, Silver and Bronze; tracking counters are now Levels.
