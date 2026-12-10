@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <!--
+    Attendance Tracker: a free, offline tool for Victorian schools.
+
+    Privacy: this page is completely self-contained. The CSV files you load are
+    read inside your browser and never leave the device. Nothing is saved: close
+    the tab and the data is gone. The policy below stops the page from making
+    any network connection at all.
+  -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="color-scheme" content="light" />
+  <title>Attendance Tracker</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --text-2: #334155;
+      --muted: #64748b;
+      --faint: #94a3b8;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: #eef2ff;
+      --accent-text: #312e81;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-text: #78350f;
+      --grid: #e7e7e7;
+      --axis: #c2c2c2;
+      --ink-2: #666666;
+      --good: #0aac23;
+      --warning: #fbb315;
+      --serious: #f18a59;
+      --critical: #dc3c3d;
+      --up: #006c10;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 1px 2px rgba(15,23,42,.05), 0 1px 3px rgba(15,23,42,.06);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 1rem 1.25rem 3rem; }
+    header.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: .75rem; margin: .5rem 0 1rem; }
+    h1 { margin: 0; font-size: 1.75rem; letter-spacing: -.02em; }
+    h2 { margin: 0 0 .25rem; font-size: 1.15rem; letter-spacing: -.01em; }
+    h3 { margin: 0 0 .5rem; font-size: 1rem; }
+    .lead { margin: .25rem 0 0; color: var(--text-2); }
+    .sub { margin: 0 0 .9rem; color: var(--muted); font-size: .88rem; }
+    .pill { display: inline-flex; align-items: center; gap: .4rem; background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; border-radius: 999px; padding: .25rem .7rem; font-size: .8rem; font-weight: 600; }
+    .controls-top { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+    nav.tabs { display: flex; gap: .25rem; flex-wrap: wrap; border-bottom: 1px solid var(--border); margin-bottom: 1.25rem; }
+    nav.tabs button { border: 0; background: none; padding: .6rem .9rem; font: inherit; font-weight: 600; color: var(--muted); border-bottom: 3px solid transparent; cursor: pointer; border-radius: 8px 8px 0 0; }
+    nav.tabs button:hover { color: var(--text); background: var(--accent-soft); }
+    nav.tabs button[aria-current="page"] { color: var(--accent-text); border-bottom-color: var(--accent); }
+    nav.tabs button:disabled { opacity: .4; cursor: default; background: none; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.15rem 1.25rem; margin-bottom: 1rem; }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 1rem; }
+    .grid2 > .card { margin-bottom: 0; }
+    .row { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; }
+    .filters { display: flex; gap: .6rem; flex-wrap: wrap; align-items: end; margin-bottom: 1rem; }
+    .filters label { display: flex; flex-direction: column; font-size: .78rem; font-weight: 600; color: var(--text-2); gap: .2rem; }
+    select, input[type="text"], input[type="search"], input[type="number"] {
+      font: inherit; font-size: .9rem; padding: .45rem .6rem; border: 1px solid var(--border-strong); border-radius: 8px; background: #fff; color: var(--text); min-height: 2.4rem;
+    }
+    select:focus, input:focus, button:focus-visible { outline: 3px solid rgba(79,70,229,.3); outline-offset: 1px; }
+    .btn { font: inherit; font-size: .9rem; font-weight: 600; border-radius: 8px; padding: .5rem .9rem; cursor: pointer; border: 1px solid var(--border-strong); background: #fff; color: var(--text); min-height: 2.4rem; }
+    .btn:hover { background: #f1f5f9; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn.primary:hover { background: var(--accent-hover); }
+    .btn.small { padding: .2rem .55rem; min-height: 1.9rem; font-size: .8rem; }
+    .btn.link { border: 0; background: none; color: var(--accent); padding: 0; min-height: 0; text-align: left; font-weight: 600; }
+    .btn.link:hover { text-decoration: underline; background: none; }
+    .drop { border: 2px dashed var(--border-strong); border-radius: var(--radius); padding: 1.75rem; text-align: center; background: #fff; transition: background .15s, border-color .15s; }
+    .drop.over { border-color: var(--accent); background: var(--accent-soft); }
+    .drop p { margin: .3rem 0; color: var(--text-2); }
+    .notice { background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-text); border-radius: var(--radius-sm); padding: .6rem .85rem; margin-bottom: .6rem; font-size: .88rem; }
+    .info { background: var(--accent-soft); border: 1px solid #c7d2fe; color: var(--accent-text); border-radius: var(--radius-sm); padding: .6rem .85rem; font-size: .88rem; }
+    table { border-collapse: collapse; width: 100%; font-size: .87rem; }
+    th, td { text-align: left; padding: .45rem .55rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { color: var(--text-2); font-size: .76rem; text-transform: uppercase; letter-spacing: .03em; background: #f8fafc; position: sticky; top: 0; z-index: 1; }
+    th.sortable { cursor: pointer; user-select: none; }
+    th.sortable:hover { color: var(--accent); }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr.click:hover td { background: #f8fafc; }
+    .tablewrap { overflow: auto; max-height: 70vh; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    .tablewrap table th, .tablewrap table td { white-space: nowrap; }
+    .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .75rem; margin-bottom: 1rem; }
+    .tile { background: #fff; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: .8rem 1rem; box-shadow: var(--shadow); }
+    .tile .k { font-size: .78rem; color: var(--muted); font-weight: 600; }
+    .tile .v { font-size: 1.7rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; margin-top: .15rem; }
+    .tile .d { font-size: .8rem; color: var(--muted); }
+    .chip { display: inline-flex; align-items: center; gap: .35rem; font-size: .78rem; font-weight: 600; padding: .1rem .5rem; border-radius: 999px; background: #f1f5f9; color: var(--text-2); white-space: nowrap; }
+    .chip i { width: .6rem; height: .6rem; border-radius: 50%; display: inline-block; }
+    .badge { font-size: .72rem; font-weight: 700; padding: .12rem .5rem; border-radius: 6px; text-transform: uppercase; letter-spacing: .03em; }
+    .badge.summary { background: #eef2ff; color: #3730a3; }
+    .badge.daily { background: #ecfeff; color: #155e75; }
+    .delta-up { color: var(--up); font-weight: 600; }
+    .delta-down { color: #b42318; font-weight: 600; }
+    .muted { color: var(--muted); }
+    .small { font-size: .82rem; }
+    .legend { display: flex; flex-wrap: wrap; gap: .4rem 1rem; font-size: .8rem; color: var(--ink-2); margin: 0 0 .5rem; }
+    .legend span { display: inline-flex; align-items: center; gap: .35rem; }
+    .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+    .legend i.line { height: 3px; border-radius: 2px; width: 16px; }
+    svg.chart { display: block; width: 100%; height: auto; overflow: visible; }
+    svg.chart text { font-family: inherit; font-size: 11px; fill: var(--ink-2); font-variant-numeric: tabular-nums; }
+    svg.chart .grid { stroke: var(--grid); stroke-width: 1; }
+    svg.chart .axis { stroke: var(--axis); stroke-width: 1; }
+    svg.chart .ref { stroke: #191919; stroke-width: 1; stroke-dasharray: 4 3; opacity: .55; }
+    svg.chart .hit { fill: transparent; cursor: default; }
+    svg.chart .col .xh { stroke: #191919; stroke-width: 1; opacity: 0; }
+    svg.chart .col .hd { opacity: 0; }
+    svg.chart .col:hover .xh, svg.chart .col:focus .xh { opacity: .35; }
+    svg.chart .col:hover .hd, svg.chart .col:focus .hd { opacity: 1; }
+    svg.chart .cat:hover .mk, svg.chart .cat:focus .mk { filter: brightness(1.12); }
+    svg.chart .clickable { cursor: pointer; }
+    svg.chart g:focus { outline: none; }
+    .stack { display: grid; grid-template-columns: 90px 1fr 48px; gap: .35rem .6rem; align-items: center; font-size: .82rem; }
+    .stack .bar { display: flex; gap: 2px; height: 24px; }
+    .stack .seg { height: 100%; display: flex; align-items: center; justify-content: center; font-size: .72rem; font-weight: 700; color: #fff; overflow: hidden; min-width: 0; }
+    .stack .seg:first-child { border-radius: 4px 0 0 4px; }
+    .stack .seg:last-child { border-radius: 0 4px 4px 0; }
+    .stack .seg:only-child { border-radius: 4px; }
+    .cal { display: grid; gap: 3px; font-size: .72rem; }
+    .cal .wk { color: var(--muted); font-size: .72rem; white-space: nowrap; padding-right: .4rem; display: flex; align-items: center; }
+    .cal .hd { color: var(--muted); font-weight: 700; text-align: center; font-size: .72rem; }
+    .cal .c { height: 26px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .cal .c.none { background: transparent; border: 1px dashed var(--border); }
+    .cal .gap { grid-column: 1 / -1; height: 6px; border-top: 1px dotted var(--border-strong); margin-top: 3px; }
+    #tip { position: fixed; z-index: 50; pointer-events: none; background: #fff; border: 1px solid rgba(11,11,11,.12); box-shadow: 0 8px 24px -8px rgba(15,23,42,.3); border-radius: 8px; padding: .45rem .6rem; font-size: .8rem; display: none; max-width: 280px; }
+    #tip .t { color: var(--ink-2); margin-bottom: .15rem; }
+    #tip .r { display: flex; align-items: center; gap: .4rem; }
+    #tip .r b { font-variant-numeric: tabular-nums; }
+    #tip .r i { width: 12px; height: 3px; border-radius: 2px; display: inline-block; }
+    #tip .r span { color: var(--ink-2); }
+    .codes td select { min-height: 2rem; padding: .2rem .4rem; }
+    .empty { text-align: center; padding: 2.5rem 1rem; color: var(--muted); }
+    .back { margin-bottom: .75rem; }
+    details summary { cursor: pointer; font-weight: 600; }
+    ol.steps { padding-left: 1.2rem; margin: .4rem 0; }
+    ol.steps li { margin: .25rem 0; }
+    footer { margin-top: 2rem; color: var(--faint); font-size: .78rem; text-align: center; }
+    @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
+    @media print {
+      body { background: #fff; }
+      nav.tabs, .noprint, .filters, .btn { display: none !important; }
+      .card { box-shadow: none; break-inside: avoid; }
+      .tablewrap { max-height: none; overflow: visible; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Attendance Tracker</h1>
+      <p class="lead">Load Compass attendance CSV exports to compare years, year levels, low days and weeks, and individual students.</p>
+    </div>
+    <div class="controls-top noprint">
+      <span class="pill" title="This page cannot connect to the internet. Nothing is saved; closing the tab clears all data.">● Offline · data stays on this device</span>
+      <label class="small muted" for="metric">Measure</label>
+      <select id="metric" aria-label="Attendance measure">
+        <option value="schl">School %</option>
+        <option value="classPct">Class %</option>
+        <option value="actd">Accounted %</option>
+        <option value="vce">VCE %</option>
+      </select>
+    </div>
+  </header>
+  <nav class="tabs" id="tabs" aria-label="Sections"></nav>
+  <main id="main"></main>
+  <footer>Runs entirely in your browser. No internet connection is used and nothing is stored after you close this tab.</footer>
+</div>
+<div id="tip" role="tooltip"></div>
+<input type="file" id="fileInput" accept=".csv,.txt,text/csv" multiple hidden />
+
+<script>
+'use strict';
+
+/* ======================= Utilities ======================= */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const norm = s => String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9]/g, '');
+const num = v => {
+  if (v == null) return NaN;
+  const s = String(v).replace(/[%,\s]/g, '');
+  if (s === '' || s === '-' || /[a-z]/i.test(s)) return NaN;
+  const n = parseFloat(s);
+  return isFinite(n) ? n : NaN;
+};
+const fin = v => typeof v === 'number' && isFinite(v);
+const pct1 = v => fin(v) ? v.toFixed(1) + '%' : '–';
+const int = v => fin(v) ? Math.round(v).toLocaleString('en-AU') : '–';
+const mean = a => { const b = a.filter(fin); return b.length ? b.reduce((x, y) => x + y, 0) / b.length : NaN; };
+const median = a => { const b = a.filter(fin).sort((x, y) => x - y); if (!b.length) return NaN; const m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
+const sum = a => a.filter(fin).reduce((x, y) => x + y, 0);
+const tipAttr = (title, rows) => ' tabindex="0" data-tip="' + esc(JSON.stringify({ t: title, r: rows })) + '"';
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const SERIES = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'];
+const SEQ = ['#cce3fd', '#84b9f3', '#338ced', '#1b64be', '#0e3d7e']; // absence-rate bins, light -> dark
+
+/* Dates are handled as 'YYYY-MM-DD' strings (no time zones). */
+function mkDate(y, m, d) {
+  if (!(y > 1990 && y < 2100 && m >= 1 && m <= 12 && d >= 1 && d <= 31)) return null;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  if (dt.getUTCMonth() !== m - 1) return null;
+  return dt.toISOString().slice(0, 10);
+}
+function parseDate(s) {
+  s = String(s == null ? '' : s).trim();
+  if (!s) return null;
+  let m;
+  if ((m = s.match(/(\d{4})-(\d{1,2})-(\d{1,2})/))) return mkDate(+m[1], +m[2], +m[3]);
+  if ((m = s.match(/(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/))) { let y = +m[3]; if (y < 100) y += 2000; return mkDate(y, +m[2], +m[1]); }
+  if ((m = s.match(/(\d{1,2})(?:st|nd|rd|th)?[\s\-]+([A-Za-z]{3})[A-Za-z]*[\s\-,]+(\d{4})/))) {
+    const mi = MONTHS.findIndex(x => x.toLowerCase() === m[2].toLowerCase());
+    if (mi >= 0) return mkDate(+m[3], mi + 1, +m[1]);
+  }
+  return null;
+}
+const dObj = d => new Date(d + 'T00:00:00Z');
+const dow = d => dObj(d).getUTCDay();
+const addDays = (d, n) => { const x = dObj(d); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+const mondayOf = d => { const w = dow(d); return addDays(d, w === 0 ? -6 : 1 - w); };
+const fmtD = d => { const x = dObj(d); return x.getUTCDate() + ' ' + MONTHS[x.getUTCMonth()]; };
+const fmtDY = d => fmtD(d) + ' ' + d.slice(0, 4);
+const fmtDow = d => DOW[dow(d)] + ' ' + fmtDY(d);
+
+/* Year levels */
+function normYL(v) {
+  const s = String(v == null ? '' : v).trim();
+  if (!s) return '';
+  const m = s.match(/\d{1,2}/);
+  if (m) return String(+m[0]);
+  if (/^(p|prep|f|found)/i.test(s)) return '0';
+  return s;
+}
+const ylLabel = y => y === '0' ? 'Prep' : /^\d+$/.test(y) ? 'Year ' + y : (y || 'No year level');
+const ylShort = y => y === '0' ? 'Prep' : /^\d+$/.test(y) ? 'Y' + y : (y || '?');
+const ylSort = (a, b) => { const x = /^\d+$/.test(a) ? +a : 99, y = /^\d+$/.test(b) ? +b : 99; return x - y || String(a).localeCompare(b); };
+
+/* Attendance bands (Victorian practice: missing 10% or more counts as chronic absence) */
+const BANDS = [
+  { id: 'reg', min: 95, name: 'Regular', range: '95% or more', color: '#0aac23', ink: '#fff' },
+  { id: 'watch', min: 90, name: 'Watch', range: '90 to 94.9%', color: '#fbb315', ink: '#0b0b0b' },
+  { id: 'risk', min: 80, name: 'At risk', range: '80 to 89.9%', color: '#f18a59', ink: '#0b0b0b' },
+  { id: 'severe', min: -Infinity, name: 'Severe', range: 'under 80%', color: '#dc3c3d', ink: '#fff' }
+];
+const bandOf = v => fin(v) ? BANDS.find(b => v >= b.min) : null;
+const chip = v => { const b = bandOf(v); return b ? '<span class="chip"><i style="background:' + b.color + '"></i>' + b.name + '</span>' : '<span class="muted">–</span>'; };
+const deltaPts = (d, upIsGood) => !fin(d) ? '<span class="muted">–</span>' : Math.abs(d) < 0.05 ? '<span class="muted">no change</span>' :
+  '<span class="' + ((d > 0) === upIsGood ? 'delta-up' : 'delta-down') + '">' + (d > 0 ? '▲ up ' : '▼ down ') + Math.abs(d).toFixed(1) + ' pts</span>';
+const deltaHtml = d => !fin(d) ? '<span class="muted">–</span>' : Math.abs(d) < 0.05 ? '<span class="muted">0.0</span>' :
+  d > 0 ? '<span class="delta-up">▲ ' + d.toFixed(1) + '</span>' : '<span class="delta-down">▼ ' + Math.abs(d).toFixed(1) + '</span>';
+
+/* ======================= CSV parsing ======================= */
+function parseCSV(text) {
+  text = String(text).replace(/^﻿/, '');
+  const nl = text.search(/\r?\n/);
+  const first = nl >= 0 ? text.slice(0, nl) : text;
+  const cnt = d => first.split(d).length;
+  let delim = ',';
+  if (cnt('\t') > cnt(delim)) delim = '\t';
+  if (cnt(';') > cnt(delim)) delim = ';';
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; }
+      else f += c;
+    } else if (c === '"') q = true;
+    else if (c === delim) { row.push(f); f = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(f); rows.push(row); row = []; f = '';
+    } else f += c;
+  }
+  if (f !== '' || row.length) { row.push(f); rows.push(row); }
+  return rows.filter(r => r.some(c => String(c).trim() !== ''));
+}
+
+const SYN = {
+  name: ['student', 'studentname', 'name', 'fullname', 'studentfullname'],
+  first: ['firstname', 'preferredname', 'givenname', 'first', 'legalfirstname'],
+  last: ['surname', 'lastname', 'familyname', 'last'],
+  id: ['idcode', 'id', 'studentid', 'studentcode', 'idnumber', 'compassid', 'studentidcode', 'code1'],
+  yl: ['yearlevel', 'year', 'yr', 'yearlvl', 'level', 'grade', 'yearlevelshortname'],
+  form: ['form', 'formgroup', 'homegroup', 'rollgroup', 'formclass', 'house'],
+  prsnt: ['prsnt', 'present', 'presnt'],
+  lateAppr: ['lateappr', 'lateapproved', 'lateexplained'],
+  lateUnd: ['lateund', 'lateunexplained', 'lateunapproved', 'lateunexpl'],
+  npCounted: ['counted', 'npcounted', 'notpresentcounted'],
+  npNon: ['noncounted', 'npnoncounted', 'notpresentnoncounted'],
+  npUnd: ['npund', 'npunexplained', 'notpresentunexplained', 'unexplained'],
+  classPct: ['class', 'classpct', 'classattendance', 'classpercent'],
+  actd: ['actd', 'accounted', 'actdpct', 'accountedpct', 'acctd'],
+  vce: ['vce', 'vcepct', 'vcepercent'],
+  schl: ['schl', 'school', 'schlpct', 'schoolpct', 'schoolattendance', 'schoolpercent'],
+  total: ['total']
+};
+const DSYN = {
+  date: ['date', 'attendancedate', 'day', 'dateofattendance', 'sessiondate'],
+  am: ['am', 'amstatus', 'morning', 'amattendance', 'amsession', 'amcode'],
+  pm: ['pm', 'pmstatus', 'afternoon', 'pmattendance', 'pmsession', 'pmcode'],
+  status: ['status', 'attendancestatus', 'attendance', 'attendancecode', 'statuscode', 'code', 'halfdaystatus', 'statusname', 'attendancetype', 'reason'],
+  session: ['session', 'halfday', 'ampm', 'period', 'sessionname', 'timeofday']
+};
+const SUMMARY_KEYS = ['prsnt', 'lateAppr', 'lateUnd', 'npCounted', 'npNon', 'npUnd', 'classPct', 'actd', 'schl'];
+const keyOf = (h, syn) => { const n = norm(h); for (const k in syn) if (syn[k].includes(n)) return k; return null; };
+const sessionOf = h => /\bam\b|morning/i.test(h) ? 'AM' : /\bpm\b|afternoon/i.test(h) ? 'PM' : '';
+
+function nameKey(n) {
+  return String(n || '').toLowerCase().replace(/[^a-z\s,'-]/g, ' ').split(/[\s,]+/).filter(Boolean).sort().join(' ');
+}
+
+/* Look at a parsed CSV and work out which kind of Compass export it is. */
+function detect(rows) {
+  for (let i = 0; i < Math.min(15, rows.length); i++) {
+    const hdr = rows[i];
+    const keys = hdr.map(h => keyOf(h, SYN));
+    const hasWho = keys.includes('name') || keys.includes('id') || (keys.includes('first') && keys.includes('last'));
+    if (!hasWho) continue;
+    const sk = keys.filter(k => SUMMARY_KEYS.includes(k)).length;
+    if (sk >= 3) return { kind: 'summary', h: i };
+    const dk = hdr.map(h => keyOf(h, DSYN));
+    const dateCols = hdr.filter(h => parseDate(h)).length;
+    if (dk.includes('date') && (dk.includes('am') || dk.includes('pm') || dk.includes('status'))) return { kind: 'daily', h: i, layout: 'long' };
+    if (dateCols >= 1) return { kind: 'daily', h: i, layout: 'wide' };
+  }
+  return null;
+}
+
+function idCols(hdr, skip = -1) {
+  const c = {};
+  hdr.forEach((h, i) => { if (i === skip) return; const k = keyOf(h, SYN); if (k && ['name', 'first', 'last', 'id', 'yl', 'form'].includes(k) && c[k] == null) c[k] = i; });
+  return c;
+}
+function who(r, c) {
+  let name = c.name != null ? String(r[c.name] || '').trim() : '';
+  if (!name && (c.first != null || c.last != null)) {
+    const f = c.first != null ? String(r[c.first] || '').trim() : '', l = c.last != null ? String(r[c.last] || '').trim() : '';
+    name = l && f ? l + ', ' + f : (l || f);
+  }
+  return {
+    name, id: c.id != null ? String(r[c.id] || '').trim() : '',
+    yl: c.yl != null ? normYL(r[c.yl]) : '', form: c.form != null ? String(r[c.form] || '').trim() : ''
+  };
+}
+
+/* A column that says which year (or term) each row belongs to, for exports covering several years. */
+const PERIOD_NAMES = ['calendaryear', 'academicyear', 'schoolyear', 'attendanceyear', 'reportingperiod', 'period', 'term', 'semester', 'daterange', 'startdate', 'start', 'fromdate', 'from', 'date', 'year'];
+function periodCol(rows, h) {
+  const hdr = rows[h];
+  for (const nm of PERIOD_NAMES) {
+    const i = hdr.findIndex(x => norm(x) === nm);
+    if (i < 0) continue;
+    const vals = rows.slice(h + 1, h + 400).map(r => String(r[i] || '').trim()).filter(Boolean);
+    if (vals.length && vals.filter(v => /(19|20)\d\d/.test(v)).length / vals.length > 0.8) return i;
+  }
+  return -1;
+}
+function periodKey(v) {
+  v = String(v || '').trim();
+  const d = parseDate(v);
+  const y = d ? d.slice(0, 4) : (v.match(/(19|20)\d\d/) || [''])[0];
+  if (!y) return '';
+  const t = v.match(/\b(?:term|t)\s?([1-4])\b/i), sm = v.match(/\b(?:semester|sem|s)\s?([12])\b/i);
+  return y + (t ? ' Term ' + t[1] : sm ? ' Semester ' + sm[1] : '');
+}
+
+function parseSummary(rows, h) {
+  const hdr = rows[h];
+  const pc = periodCol(rows, h);
+  const c = idCols(hdr, pc);
+  const map = {}; let lastGroup = '';
+  hdr.forEach((x, i) => {
+    const k = keyOf(x, SYN);
+    if (i === pc || !k || ['name', 'first', 'last', 'id', 'yl', 'form'].includes(k)) return;
+    if (k === 'total') {
+      if (lastGroup === 'present' && map.presTotal == null) map.presTotal = i;
+      else if (map.npTotal == null) map.npTotal = i;
+      return;
+    }
+    if (map[k] != null) return;
+    map[k] = i;
+    lastGroup = ['prsnt', 'lateAppr', 'lateUnd'].includes(k) ? 'present' : ['npCounted', 'npNon', 'npUnd'].includes(k) ? 'np' : 'pct';
+  });
+  const out = [];
+  for (let i = h + 1; i < rows.length; i++) {
+    const r = rows[i];
+    const w = who(r, c);
+    if (!w.name && !w.id) continue;
+    if (/^(total|totals|average|summary)$/i.test(w.name)) continue;
+    const o = { ...w };
+    for (const k in map) o[k] = num(r[map[k]]);
+    o.period = pc >= 0 ? periodKey(r[pc]) : '';
+    out.push(o);
+  }
+  // Percentages exported as fractions (0-1) get scaled to 0-100.
+  for (const k of ['classPct', 'actd', 'vce', 'schl']) {
+    const vals = out.map(o => o[k]).filter(fin);
+    if (vals.length && Math.max(...vals) <= 1.0001 && Math.max(...vals) > 0) out.forEach(o => { if (fin(o[k])) o[k] *= 100; });
+  }
+  // If no school % at all, work it out from the counts.
+  out.forEach(o => {
+    if (!fin(o.schl) && !fin(o.classPct)) {
+      const p = fin(o.presTotal) ? o.presTotal : sum([o.prsnt, o.lateAppr, o.lateUnd]);
+      const a = fin(o.npCounted) ? o.npCounted : o.npTotal;
+      if (fin(p) && fin(a) && p + a > 0) o.schl = 100 * p / (p + a);
+    }
+  });
+  // Split into one group per year/term, merging any student listed twice in the same group.
+  const groups = new Map();
+  for (const o of out) {
+    const g = groups.get(o.period) || new Map();
+    groups.set(o.period, g);
+    const k = o.id ? 'id:' + o.id.toUpperCase() : 'n:' + nameKey(o.name);
+    const prev = g.get(k);
+    if (!prev) { g.set(k, { ...o, _n: 1 }); continue; }
+    for (const f of Object.keys(map)) {
+      if (['classPct', 'actd', 'vce', 'schl'].includes(f)) { if (fin(o[f])) prev[f] = fin(prev[f]) ? (prev[f] * prev._n + o[f]) / (prev._n + 1) : o[f]; }
+      else if (fin(o[f])) prev[f] = (fin(prev[f]) ? prev[f] : 0) + o[f];
+    }
+    if (o.yl) prev.yl = o.yl; if (o.form) prev.form = o.form;
+    prev._n++;
+  }
+  const dupes = pc < 0 ? [...groups.values()][0] && [...[...groups.values()][0].values()].filter(o => o._n > 1).length : 0;
+  return { groups: [...groups.entries()].sort((a, b) => a[0] < b[0] ? -1 : 1).map(([period, g]) => ({ period, rows: [...g.values()] })), cols: Object.keys(map), dupes, periodHeader: pc >= 0 ? hdr[pc] : '' };
+}
+
+function parseDaily(rows, h, layout) {
+  const hdr = rows[h];
+  const c = idCols(hdr);
+  const recs = [];
+  const push = (w, d, s, code) => {
+    code = String(code == null ? '' : code).trim();
+    if (!d || !code) return;
+    recs.push({ name: w.name, id: w.id, yl: w.yl, form: w.form, d, s, c: code });
+  };
+  if (layout === 'wide') {
+    const cols = []; const seen = {};
+    hdr.forEach((x, i) => {
+      const d = parseDate(x); if (!d) return;
+      let s = sessionOf(x);
+      if (!s) { seen[d] = (seen[d] || 0) + 1; s = seen[d] === 1 ? '' : 'S' + seen[d]; if (seen[d] === 2) { const prev = cols.find(o => o.d === d && o.s === ''); if (prev) prev.s = 'AM'; s = 'PM'; } }
+      cols.push({ i, d, s });
+    });
+    for (let i = h + 1; i < rows.length; i++) {
+      const r = rows[i], w = who(r, c);
+      if (!w.name && !w.id) continue;
+      for (const col of cols) push(w, col.d, col.s, r[col.i]);
+    }
+  } else {
+    const dk = hdr.map(x => keyOf(x, DSYN));
+    const pick = k => { for (const syn of DSYN[k]) { const i = hdr.findIndex(x => norm(x) === syn); if (i >= 0) return i; } return -1; };
+    const di = pick('date'), ai = pick('am'), pi = pick('pm'), si = pick('status'), ssi = pick('session');
+    for (let i = h + 1; i < rows.length; i++) {
+      const r = rows[i], w = who(r, c);
+      if (!w.name && !w.id) continue;
+      const d = parseDate(r[di]);
+      if (ai >= 0 || pi >= 0) {
+        if (ai >= 0) push(w, d, 'AM', r[ai]);
+        if (pi >= 0) push(w, d, 'PM', r[pi]);
+      } else if (si >= 0) {
+        push(w, d, ssi >= 0 ? (sessionOf(r[ssi]) || String(r[ssi] || '').trim()) : '', r[si]);
+      }
+    }
+    void dk;
+  }
+  return { recs };
+}
+
+/* Guess what an attendance code means. Every guess can be changed on the Files tab. */
+function guessCode(code) {
+  const n = String(code).toLowerCase().trim();
+  if (/no ?data|^-+$|^n\/?a$|not required|curric|pupil free|public hol|closure|not enrolled|^blank$/.test(n)) return 'ignore';
+  if (/late|^l$|^la$|^lu$/.test(n)) return 'late';
+  if (/unexpl|un'?d\b|^u$|unapproved|unauthori[sz]ed|truan|unknown|^np ?u/.test(n)) return 'unexpl';
+  if (/not ?present|absent|^a$|^np|sick|ill|medical|holiday|leave|family|parent|suspen|exempt|^0$|^x$|appoint|bereave|religious|refus|explained/.test(n)) return 'absent';
+  if (/excursion|camp|activity|sport|educational|work ?exp|exam|incursion|carnival|^p$|^pr$|prsnt|present|attend|^y$|^yes$|^1$|^✓$|^\/$|^in$|^on ?site|online|remote/.test(n)) return 'present';
+  return 'absent';
+}
+const CODE_CLASSES = [
+  ['present', 'Present'], ['late', 'Late (counts as present)'], ['absent', 'Absent (explained)'], ['unexpl', 'Absent (unexplained)'], ['ignore', 'Ignore (no school / no data)']
+];
+
+/* ======================= State ======================= */
+const S = {
+  files: [], codeMap: {}, codeGuessed: {}, notices: [],
+  metric: 'schl', view: 'files', prevView: 'students', stuKey: null,
+  ov: { ds: '' }, cmp: { a: '', b: '' }, yl: { mode: 'level' },
+  dw: { yl: '', year: '' },
+  st: { q: '', yl: '', form: '', band: '', sort: 'latest', dir: 1, limit: 300, ds: '' },
+  nextId: 1
+};
+let STU = new Map();       // key -> {key, name, id, yl, form}
+let AGG = null;             // daily aggregation
+
+function sortSummaries() {
+  const ss = realSummaries(), ds = dailies();
+  ss.sort((a, b) => (a.sortYear || 9999) - (b.sortYear || 9999) || (a.fileNo || 0) - (b.fileNo || 0) || String(a.id).localeCompare(String(b.id), undefined, { numeric: true }));
+  S.files = [...ss, ...ds];
+}
+const realSummaries = () => S.files.filter(f => f.kind === 'summary');
+let DERIVED = [];           // per-year summaries worked out from daily files
+const summaries = () => {
+  const r = realSummaries();
+  if (!DERIVED.length) return r;
+  return [...r, ...DERIVED].sort((a, b) => (a.sortYear || 9999) - (b.sortYear || 9999));
+};
+const dailies = () => S.files.filter(f => f.kind === 'daily');
+const metricLabel = () => ({ schl: 'School %', classPct: 'Class %', actd: 'Accounted %', vce: 'VCE %' })[S.metric];
+function metricOf(o) {
+  if (!o) return NaN;
+  if (fin(o[S.metric])) return o[S.metric];
+  if (S.metric === 'vce') return NaN;
+  return fin(o.schl) ? o.schl : fin(o.classPct) ? o.classPct : NaN;
+}
+
+/* Build one student register from every file, matching by ID code, then by name. */
+function rebuild() {
+  STU = new Map();
+  const byName = new Map();
+  const reg = (w) => {
+    let key;
+    if (w.id) key = 'id:' + w.id.toUpperCase();
+    else { const nk = nameKey(w.name); key = byName.get(nk) || 'n:' + nk; }
+    let s = STU.get(key);
+    if (!s) { s = { key, name: w.name, id: w.id, yl: w.yl, form: w.form }; STU.set(key, s); }
+    if (w.name) s.name = w.name;
+    if (w.yl) s.yl = w.yl;
+    if (w.form) s.form = w.form;
+    if (w.id && w.name) byName.set(nameKey(w.name), key);
+    return key;
+  };
+  // Register students that have an ID first so name-only rows can match them.
+  for (const f of realSummaries()) for (const r of f.rows) if (r.id) r.key = reg(r);
+  for (const f of dailies()) for (const r of f.recs) if (r.id) r.key = reg(r);
+  for (const f of realSummaries()) for (const r of f.rows) if (!r.id) r.key = reg(r);
+  for (const f of dailies()) for (const r of f.recs) if (!r.id) r.key = reg(r);
+  const ss = realSummaries();
+  for (const f of ss) { f.byKey = new Map(); for (const r of f.rows) f.byKey.set(r.key, r); }
+  // Fill in a missing year level: first from the form group (e.g. 09B -> 9),
+  // then from the same student's year level in another year's file.
+  for (const f of ss) for (const r of f.rows) {
+    if (r.yl) continue;
+    const m = String(r.form || '').match(/^\s*(?:year\s*|yr\s*|y)?(\d{1,2})(?!\d)/i);
+    if (m && +m[1] <= 13) { r.yl = String(+m[1]); r.ylFrom = 'form'; continue; }
+    if (!(f.sortYear >= 2000)) continue;
+    for (const o of ss) {
+      if (o === f || !(o.sortYear >= 2000)) continue;
+      const x = o.byKey.get(r.key);
+      if (!x || !x.yl || x.ylFrom || !/^\d+$/.test(x.yl)) continue;
+      const y = +x.yl + Math.floor(f.sortYear) - Math.floor(o.sortYear);
+      if (y >= 0 && y <= 13) { r.yl = String(y); r.ylFrom = 'other'; if (!r.form && x.form && y === +x.yl) r.form = x.form; break; }
+    }
+  }
+  // Make the latest summary's year level and form win.
+  if (ss.length) for (const r of ss[ss.length - 1].rows) { const s = STU.get(r.key); if (r.yl) s.yl = r.yl; if (r.form) s.form = r.form; }
+  for (const f of ss) { f.byKey = new Map(); for (const r of f.rows) f.byKey.set(r.key, r); }
+  // Codes
+  for (const f of dailies()) for (const r of f.recs) {
+    if (!(r.c in S.codeMap)) { S.codeMap[r.c] = guessCode(r.c); S.codeGuessed[r.c] = true; }
+  }
+  buildAgg();
+}
+
+function buildAgg() {
+  const ds = dailies();
+  if (!ds.length) { AGG = null; DERIVED = []; return; }
+  const z = () => ({ p: 0, l: 0, a: 0, u: 0 });
+  const days = new Map();     // date -> {all, yl:{}, sess:{}}
+  const stu = new Map();      // key -> Map(date -> {p,l,a,u})
+  const codeCount = {};
+  const seen = new Set();
+  const stuYear = new Map();
+  let sessions = new Set();
+  for (const f of ds) for (const r of f.recs) {
+    codeCount[r.c] = (codeCount[r.c] || 0) + 1;
+    const dup = r.key + '|' + r.d + '|' + r.s;
+    if (seen.has(dup)) continue;
+    seen.add(dup);
+    const cls = S.codeMap[r.c] || 'absent';
+    if (cls === 'ignore') continue;
+    const k = cls === 'present' ? 'p' : cls === 'late' ? 'l' : cls === 'unexpl' ? 'u' : 'a';
+    const yl = r.yl || (STU.get(r.key) || {}).yl || '';
+    let D = days.get(r.d);
+    if (!D) { D = { all: z(), yl: {}, sess: {} }; days.set(r.d, D); }
+    D.all[k]++;
+    (D.yl[yl] || (D.yl[yl] = z()))[k]++;
+    if (r.s) { sessions.add(r.s); (D.sess[r.s] || (D.sess[r.s] = z()))[k]++; }
+    if (yl || r.form) stuYear.set(r.key + '|' + r.d.slice(0, 4), { yl, form: r.form });
+    let M = stu.get(r.key);
+    if (!M) { M = new Map(); stu.set(r.key, M); }
+    let sd = M.get(r.d);
+    if (!sd) { sd = z(); M.set(r.d, sd); }
+    sd[k]++;
+  }
+  const dates = [...days.keys()].sort();
+  AGG = { days, stu, dates, codeCount, sessions: [...sessions], stuYear };
+  deriveYears();
+}
+
+/* A daily file covering several years becomes one summary per calendar year, so the
+   year comparisons work from a single multi-year export. Years already covered by a
+   By Students file are left alone so nothing is counted twice. */
+function deriveYears() {
+  DERIVED = [];
+  if (!AGG) return;
+  const have = new Set(realSummaries().map(f => Math.floor(f.sortYear || 0)));
+  const years = [...new Set(AGG.dates.map(d => d.slice(0, 4)))];
+  // Only derive when it adds something: several daily years, or a summary file to compare with.
+  if (years.length < 2 && !realSummaries().length) return;
+  for (const y of years) {
+    if (have.has(+y)) continue;
+    const rows = [];
+    for (const [key, M] of AGG.stu) {
+      const o = { p: 0, l: 0, a: 0, u: 0 };
+      let n = 0;
+      for (const [d, v] of M) if (d.slice(0, 4) === y) { addTo(o, v); n++; }
+      if (!n) continue;
+      const st = STU.get(key) || {};
+      const yy = AGG.stuYear.get(key + '|' + y) || {};
+      rows.push({ key, name: st.name, id: st.id, yl: yy.yl || '', form: yy.form || '', prsnt: o.p, lateAppr: NaN, lateUnd: NaN, presTotal: o.p + o.l, npCounted: o.a + o.u, npUnd: o.u, npTotal: o.a + o.u, schl: rate(o), late: o.l });
+    }
+    if (!rows.length) continue;
+    const f = { id: 'd' + y, kind: 'summary', derived: true, name: 'Daily data ' + y, label: y + ' (daily)', sortYear: +y, rows, cols: ['schl', 'npUnd'], byKey: new Map() };
+    for (const r of rows) f.byKey.set(r.key, r);
+    DERIVED.push(f);
+  }
+}
+const tot = o => o.p + o.l + o.a + o.u;
+const rate = o => { const t = tot(o); return t ? 100 * (o.p + o.l) / t : NaN; };
+const addTo = (acc, o) => { acc.p += o.p; acc.l += o.l; acc.a += o.a; acc.u += o.u; return acc; };
+
+function studentDaily(key) {
+  if (!AGG) return null;
+  const M = AGG.stu.get(key);
+  if (!M) return null;
+  const all = { p: 0, l: 0, a: 0, u: 0 };
+  for (const o of M.values()) addTo(all, o);
+  return { M, all, rate: rate(all) };
+}
+
+/* ======================= File loading ======================= */
+function ingest(name, text) {
+  const rows = parseCSV(text);
+  if (!rows.length) { S.notices.push(name + ': the file is empty.'); return; }
+  const det = detect(rows);
+  if (!det) {
+    const hdr = rows.slice(0, 3).map(r => r.slice(0, 12).join(' | ')).join('  /  ');
+    S.notices.push(name + ': this does not look like a Compass attendance export. The first rows were: ' + hdr.slice(0, 300));
+    return;
+  }
+  const base = name.replace(/\.(csv|txt)$/i, '');
+  const f = { id: S.nextId++, name, kind: det.kind, label: base, headers: rows[det.h].map(x => String(x).trim()).slice(0, 80) };
+  if (det.kind === 'summary') {
+    const p = parseSummary(rows, det.h);
+    if (!p.groups.some(g => g.rows.length)) { S.notices.push(name + ': found the column headings but no student rows.'); return; }
+    if (p.dupes) S.notices.push(name + ': ' + p.dupes + ' students appear more than once, so this file may cover several years, but there is no Year or Date column to split it by. Their rows have been added together. If it should be split, send the column headings so the tracker can be taught this layout.');
+    // Compass sometimes puts the date range above the headings; use it for the label if so.
+    const pre = rows.slice(0, det.h).flat().join(' ');
+    const preDates = (pre.match(/\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{2,4}|\d{4}-\d{1,2}-\d{1,2}/g) || []).map(parseDate).filter(Boolean).sort();
+    let preLabel = '';
+    if (preDates.length) { const a = preDates[0].slice(0, 4), b = preDates[preDates.length - 1].slice(0, 4); preLabel = a === b ? a : a + '–' + b; }
+    const fileNo = (base.match(/\((\d+)\)\s*$/) || [0, 0])[1];
+    for (const g of p.groups) {
+      if (!g.rows.length) continue;
+      const one = { ...f, id: f.id + (g.period ? '-' + g.period : ''), rows: g.rows, cols: p.cols, fileNo: +fileNo };
+      const lbl = g.period || preLabel || base;
+      const y = lbl.match(/20\d\d/);
+      const tm = lbl.match(/\b(?:term|t)\s?([1-4])\b/i);
+      one.label = g.period || preLabel || (y ? y[0] + (tm ? ' Term ' + tm[1] : '') : base);
+      one.needsYear = !y;
+      one.sortYear = y ? +y[0] + (tm ? +tm[1] / 10 : 0) : 0;
+      if (g.period) { one.split = p.periodHeader; one.src = f.id; }
+      S.files.push(one);
+    }
+    // Keep summary files in date order by the year in their name, earliest first.
+    const ss = realSummaries(), ds = dailies();
+    sortSummaries();
+  } else {
+    const p = parseDaily(rows, det.h, det.layout);
+    if (!p.recs.length) { S.notices.push(name + ': found dates in the headings but no attendance codes.'); return; }
+    Object.assign(f, p, { layout: det.layout });
+    const ds = p.recs.map(r => r.d).sort();
+    f.from = ds[0]; f.to = ds[ds.length - 1];
+    f.students = new Set(p.recs.map(r => r.id || r.name)).size;
+    S.files.push(f);
+  }
+}
+
+async function loadFiles(list) {
+  for (const file of list) {
+    try { ingest(file.name, await file.text()); }
+    catch (e) { S.notices.push(file.name + ': could not be read (' + e.message + ').'); }
+  }
+  rebuild();
+  if (realSummaries().some(f => f.needsYear)) S.view = 'files';
+  else if (S.files.length && S.view === 'files' && !S.notices.length) S.view = summaries().length ? 'overview' : 'days';
+  render();
+}
+
+/* ======================= Tooltip ======================= */
+const tip = $('#tip');
+function showTip(el, x, y) {
+  let d; try { d = JSON.parse(el.getAttribute('data-tip')); } catch (e) { return; }
+  tip.textContent = '';
+  if (d.t) { const t = document.createElement('div'); t.className = 't'; t.textContent = d.t; tip.appendChild(t); }
+  for (const r of d.r || []) {
+    const row = document.createElement('div'); row.className = 'r';
+    if (r[0]) { const i = document.createElement('i'); i.style.background = r[0]; row.appendChild(i); }
+    const b = document.createElement('b'); b.textContent = r[1]; row.appendChild(b);
+    if (r[2]) { const s = document.createElement('span'); s.textContent = r[2]; row.appendChild(s); }
+    tip.appendChild(row);
+  }
+  tip.style.display = 'block';
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let lx = x + 14, ly = y + 14;
+  if (lx + w > innerWidth - 8) lx = x - w - 14;
+  if (ly + h > innerHeight - 8) ly = y - h - 14;
+  tip.style.left = Math.max(8, lx) + 'px'; tip.style.top = Math.max(8, ly) + 'px';
+}
+document.addEventListener('pointermove', e => {
+  const el = e.target.closest && e.target.closest('[data-tip]');
+  if (el) showTip(el, e.clientX, e.clientY); else tip.style.display = 'none';
+});
+document.addEventListener('focusin', e => {
+  const el = e.target.closest && e.target.closest('[data-tip]');
+  if (el) { const r = el.getBoundingClientRect(); showTip(el, r.left + r.width / 2, r.top); } else tip.style.display = 'none';
+});
+document.addEventListener('scroll', () => { tip.style.display = 'none'; }, true);
+
+/* ======================= Charts (SVG) ======================= */
+let CW = 900;
+const chartW = (frac = 1) => Math.max(300, Math.floor(CW * frac));
+function niceTicks(min, max, n) {
+  const span = max - min, raw = span / n, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map(s => s * mag).find(s => span / s <= n) || mag * 10;
+  const t = []; for (let v = Math.ceil(min / step) * step; v <= max + 1e-9; v += step) t.push(+v.toFixed(6));
+  return t;
+}
+function autoDomain(vals, floor = 0, ceil = 100, pad = 2) {
+  const v = vals.filter(fin);
+  if (!v.length) return [floor, ceil];
+  let lo = Math.max(floor, Math.floor((Math.min(...v) - pad) / 5) * 5);
+  let hi = Math.min(ceil, Math.ceil((Math.max(...v) + pad / 2) / 5) * 5);
+  if (hi - lo < 10) lo = Math.max(floor, hi - 10);
+  return [lo, hi];
+}
+function barPath(x, y0, w, y1) {
+  const h = y0 - y1; if (h <= 0.5) return '';
+  const r = Math.min(4, w / 2, h);
+  return 'M' + x + ',' + y0 + 'V' + (y1 + r) + 'Q' + x + ',' + y1 + ' ' + (x + r) + ',' + y1 + 'H' + (x + w - r) + 'Q' + (x + w) + ',' + y1 + ' ' + (x + w) + ',' + (y1 + r) + 'V' + y0 + 'Z';
+}
+function legendHtml(series, line) {
+  if (series.length < 2) return '';
+  return '<div class="legend">' + series.map(s => '<span><i class="' + (line ? 'line' : '') + '" style="background:' + s.color + '"></i>' + esc(s.name) + '</span>').join('') + '</div>';
+}
+
+/* Column chart. With min > 0 (a zoomed axis) it draws dots instead of bars, so nothing looks truncated. */
+function colChart({ cats, series, min = 0, max = 100, h = 260, fmt = pct1, ref = null, frac = 1, title, catAttr }) {
+  const W = chartW(frac), m = { l: 42, r: 10, t: 14, b: 30 };
+  const iw = W - m.l - m.r, ih = h - m.t - m.b;
+  const y = v => m.t + ih - (Math.max(min, Math.min(max, v)) - min) / (max - min) * ih;
+  const dots = min > 0;
+  let s = '<svg class="chart" viewBox="0 0 ' + W + ' ' + h + '" role="img" aria-label="' + esc(title || 'Chart') + '">';
+  for (const t of niceTicks(min, max, 5)) s += '<line class="grid" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + y(t) + '" y2="' + y(t) + '"/><text x="' + (m.l - 6) + '" y="' + (y(t) + 4) + '" text-anchor="end">' + esc(fmt === pct1 ? t + '%' : t) + '</text>';
+  s += '<line class="axis" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + (m.t + ih) + '" y2="' + (m.t + ih) + '"/>';
+  const band = iw / Math.max(1, cats.length), n = series.length;
+  const bw = Math.max(3, Math.min(30, (band * 0.72) / n - 2));
+  const gw = n * bw + (n - 1) * 2;
+  const step = Math.ceil(cats.length / Math.max(1, Math.floor(iw / 46)));
+  cats.forEach((c, i) => {
+    const x0 = m.l + band * i, cx = x0 + band / 2;
+    const rows = series.map(se => [se.color, fmt(se.vals[i]), se.name]).filter((r, j) => fin(series[j].vals[i]));
+    const extra = catAttr ? catAttr(i) : '';
+    s += '<g class="cat' + (extra ? ' clickable' : '') + '"' + tipAttr(c, rows.length ? rows : [['', 'No data', '']]) + extra + '>';
+    s += '<rect class="hit" x="' + x0 + '" y="' + m.t + '" width="' + band + '" height="' + ih + '"/>';
+    series.forEach((se, j) => {
+      const v = se.vals[i]; if (!fin(v)) return;
+      const bx = cx - gw / 2 + j * (bw + 2);
+      if (dots) s += '<circle class="mk" cx="' + (bx + bw / 2) + '" cy="' + y(v) + '" r="' + Math.max(4, Math.min(6, bw / 2)) + '" fill="' + se.color + '" stroke="#fff" stroke-width="2"/>';
+      else s += '<path class="mk" d="' + barPath(bx, y(min), bw, y(v)) + '" fill="' + se.color + '"/>';
+    });
+    if (i % step === 0) s += '<text x="' + cx + '" y="' + (h - m.b + 16) + '" text-anchor="middle">' + esc(c) + '</text>';
+    s += '</g>';
+  });
+  if (ref && fin(ref.v)) s += '<line class="ref" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + y(ref.v) + '" y2="' + y(ref.v) + '"/><text x="' + (W - m.r) + '" y="' + (y(ref.v) - 5) + '" text-anchor="end">' + esc(ref.label) + '</text>';
+  return legendHtml(series, false) + s + '</svg>';
+}
+
+/* Line chart with a crosshair per x position. */
+function lineChart({ pts, series, min, max, h = 260, fmt = pct1, ref = null, frac = 1, title, lowN = 0 }) {
+  series = series || [{ name: '', color: SERIES[0], key: 'y' }];
+  const W = chartW(frac), m = { l: 42, r: 12, t: 14, b: 30 };
+  const iw = W - m.l - m.r, ih = h - m.t - m.b;
+  if (min == null || max == null) [min, max] = autoDomain(pts.flatMap(p => series.map(se => p[se.key])));
+  const y = v => m.t + ih - (Math.max(min, Math.min(max, v)) - min) / (max - min) * ih;
+  const n = pts.length, dx = n > 1 ? iw / (n - 1) : 0;
+  const x = i => n > 1 ? m.l + i * dx : m.l + iw / 2;
+  let s = '<svg class="chart" viewBox="0 0 ' + W + ' ' + h + '" role="img" aria-label="' + esc(title || 'Chart') + '">';
+  for (const t of niceTicks(min, max, 5)) s += '<line class="grid" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + y(t) + '" y2="' + y(t) + '"/><text x="' + (m.l - 6) + '" y="' + (y(t) + 4) + '" text-anchor="end">' + t + '%</text>';
+  s += '<line class="axis" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + (m.t + ih) + '" y2="' + (m.t + ih) + '"/>';
+  if (ref && fin(ref.v)) s += '<line class="ref" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + y(ref.v) + '" y2="' + y(ref.v) + '"/><text x="' + (W - m.r) + '" y="' + (y(ref.v) - 5) + '" text-anchor="end">' + esc(ref.label) + '</text>';
+  for (const se of series) {
+    let d = '', pen = false;
+    pts.forEach((p, i) => { const v = p[se.key]; if (fin(v)) { d += (pen ? 'L' : 'M') + x(i).toFixed(1) + ',' + y(v).toFixed(1); pen = true; } else pen = false; });
+    s += '<path d="' + d + '" fill="none" stroke="' + se.color + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+    if (n <= 45) pts.forEach((p, i) => { const v = p[se.key]; if (fin(v)) s += '<circle cx="' + x(i) + '" cy="' + y(v) + '" r="3" fill="' + se.color + '"/>'; });
+  }
+  // Mark the lowest points (single series only) so low days stand out without hovering.
+  if (lowN && series.length === 1) {
+    const k = series[0].key;
+    const low = pts.map((p, i) => [p[k], i]).filter(a => fin(a[0])).sort((a, b) => a[0] - b[0]).slice(0, lowN);
+    for (const [v, i] of low) s += '<circle cx="' + x(i) + '" cy="' + y(v) + '" r="5" fill="#dc3c3d" stroke="#fff" stroke-width="2"/>';
+  }
+  const lblStep = Math.ceil(n / Math.max(1, Math.floor(iw / 70)));
+  pts.forEach((p, i) => {
+    const hw = Math.max(dx, 8);
+    const rows = series.filter(se => fin(p[se.key])).map(se => [se.color, fmt(p[se.key]), se.name || p.sub || '']);
+    s += '<g class="col"' + tipAttr(p.tip || p.label, rows.length ? rows : [['', 'No data', '']]) + '>';
+    s += '<rect class="hit" x="' + (x(i) - hw / 2) + '" y="' + m.t + '" width="' + hw + '" height="' + ih + '"/>';
+    s += '<line class="xh" x1="' + x(i) + '" x2="' + x(i) + '" y1="' + m.t + '" y2="' + (m.t + ih) + '"/>';
+    for (const se of series) if (fin(p[se.key])) s += '<circle class="hd" cx="' + x(i) + '" cy="' + y(p[se.key]) + '" r="5" fill="' + se.color + '" stroke="#fff" stroke-width="2"/>';
+    if (i % lblStep === 0) s += '<text x="' + x(i) + '" y="' + (h - m.b + 16) + '" text-anchor="middle">' + esc(p.label) + '</text>';
+    s += '</g>';
+  });
+  return legendHtml(series.filter(se => se.name), true) + s + '</svg>';
+}
+
+/* Horizontal 100% stacked bars of attendance bands, one per group. */
+function bandStacks(groups) {
+  let s = '<div class="legend">' + BANDS.map(b => '<span><i style="background:' + b.color + '"></i>' + b.name + ' (' + b.range + ')</span>').join('') + '</div><div class="stack">';
+  for (const g of groups) {
+    const counts = BANDS.map(b => g.vals.filter(v => bandOf(v) === b).length);
+    const n = counts.reduce((a, b) => a + b, 0);
+    s += '<div>' + esc(g.label) + '</div><div class="bar">';
+    BANDS.forEach((b, i) => {
+      if (!counts[i]) return;
+      const w = 100 * counts[i] / n;
+      s += '<div class="seg"' + tipAttr(g.label + ': ' + b.name + ' (' + b.range + ')', [[b.color, counts[i] + ' students', '(' + w.toFixed(0) + '%)']]) + ' style="flex:' + counts[i] + ' 1 0;background:' + b.color + ';color:' + b.ink + '">' + (w >= 7 ? counts[i] : '') + '</div>';
+    });
+    s += '</div><div class="muted small">' + n + '</div>';
+  }
+  return s + '</div>';
+}
+
+/* Calendar: weeks down, Mon-Fri across. cells: date -> {bg, fg, txt, tip}. */
+function calendar(cells, from, to) {
+  let s = '<div class="cal" style="grid-template-columns: 70px repeat(5, minmax(34px, 1fr))"><div></div>' + ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].map(d => '<div class="hd">' + d + '</div>').join('');
+  let wk = mondayOf(from), lastMonth = '', gap = false, any = false;
+  while (wk <= to) {
+    const days = [0, 1, 2, 3, 4].map(i => addDays(wk, i));
+    if (!days.some(d => cells[d])) { gap = any; wk = addDays(wk, 7); continue; }
+    if (gap) { s += '<div class="gap"></div>'; gap = false; }
+    any = true;
+    const mo = MONTHS[dObj(wk).getUTCMonth()];
+    s += '<div class="wk">' + (mo !== lastMonth ? '<b>' + mo + '</b>&nbsp;' : '') + dObj(wk).getUTCDate() + '</div>';
+    lastMonth = mo;
+    for (const d of days) {
+      const c = cells[d];
+      if (!c) { s += '<div class="c none"></div>'; continue; }
+      s += '<div class="c"' + tipAttr(c.tip, c.rows || []) + ' style="background:' + c.bg + ';color:' + c.fg + '">' + esc(c.txt) + '</div>';
+    }
+    wk = addDays(wk, 7);
+  }
+  return s + '</div>';
+}
+const ABS_BINS = [5, 10, 15, 20];
+function seqCell(absRate) {
+  const i = ABS_BINS.findIndex(b => absRate < b), k = i < 0 ? 4 : i;
+  return { bg: SEQ[k], fg: k >= 2 ? '#fff' : '#0b0b0b' };
+}
+const seqLegend = () => '<div class="legend"><span>Share of half-days absent:</span>' + SEQ.map((c, i) => '<span><i style="background:' + c + '"></i>' + (i === 0 ? 'under 5%' : i === 4 ? '20% or more' : ABS_BINS[i - 1] + ' to ' + ABS_BINS[i] + '%') + '</span>').join('') + '</div>';
+
+/* ======================= Views ======================= */
+const TABS = [
+  ['files', 'Files'], ['overview', 'Overview'], ['compare', 'Compare years'], ['years', 'Year levels'], ['days', 'Days & weeks'], ['students', 'Students']
+];
+function renderTabs() {
+  const has = { files: true, overview: S.files.length > 0, compare: summaries().length > 0, years: summaries().length > 0, days: !!AGG, students: STU.size > 0 };
+  const cur = S.view === 'student' ? 'students' : S.view;
+  $('#tabs').innerHTML = TABS.map(([k, l]) => '<button type="button" data-view="' + k + '"' + (cur === k ? ' aria-current="page"' : '') + '' + '>' + l + '</button>').join('');
+}
+function render() {
+  CW = Math.max(320, ($('#main').clientWidth || 900) - 44);
+  renderTabs();
+  const v = { files: vFiles, overview: vOverview, compare: vCompare, years: vYears, days: vDays, students: vStudents, student: vStudent }[S.view] || vFiles;
+  try { $('#main').innerHTML = v(); }
+  catch (err) {
+    console.error(err);
+    $('#main').innerHTML = '<div class="card"><h2>Something went wrong showing this page</h2><p class="sub">The tracker could not draw this tab with the files loaded. Your data has not gone anywhere. Please pass this message on (it contains no student details):</p><pre class="small" style="white-space:pre-wrap;background:#f8fafc;padding:.6rem;border-radius:8px">' + esc(S.view + ': ' + (err && err.message)) + '\n' + esc(fileSummary()) + '</pre></div>';
+  }
+  tip.style.display = 'none';
+}
+/* Column headings and what was recognised. No student data, so it is safe to copy and share. */
+function fileSummary() {
+  return S.files.map(f => f.name + ' -> ' + (f.kind === 'summary' ? 'By Students' + (f.split ? ' split by ' + f.split : '') + ', label ' + f.label + ', ' + f.rows.length + ' rows' : 'Daily (' + f.layout + '), ' + f.from + ' to ' + f.to) + '\n  Headings: ' + (f.headers || []).join(' | ')).join('\n') || 'No files loaded';
+}
+const empty = (msg) => '<div class="card empty">' + msg + '</div>';
+const dsLabel = f => esc(f.label);
+
+/* ---------- Files ---------- */
+function vFiles() {
+  let s = '';
+  for (const n of S.notices) s += '<div class="notice">' + esc(n) + '</div>';
+  const unnamed = realSummaries().filter(f => f.needsYear);
+  if (unnamed.length) {
+    const yrs = []; for (let y = new Date().getFullYear() + 1; y >= 2015; y--) yrs.push(y);
+    const opts = [];
+    for (const y of yrs) { opts.push(String(y)); for (let t = 1; t <= 4; t++) opts.push(y + ' Term ' + t); }
+    s += '<div class="card" style="border-color:#fde68a;background:#fffbeb"><h2>Which year is each file?</h2><p class="sub" style="color:#78350f">Compass doesn’t put the date range inside the By Students export, so the tracker can’t tell which year these files are. Pick the year (or term) you used as the Start and End dates when exporting. Charts will then say 2025, 2026 and so on, in order.</p><table><tbody>' +
+      unnamed.map(f => '<tr><td class="small">' + esc(f.name) + '<br><span class="muted">' + f.rows.length + ' students</span></td><td><select data-year="' + esc(f.id) + '" aria-label="Year for ' + esc(f.name) + '"><option value="' + esc(f.label) + '">Choose…</option>' + opts.map(o => '<option>' + o + '</option>').join('') + '</select></td></tr>').join('') +
+      '</tbody></table><p class="small muted" style="margin:.5rem 0 0">Tip: put the year in the file name before loading (for example “2025 By Students.csv”) and this step is skipped.</p></div>';
+  }
+  s += '<div class="card"><div class="drop noprint" id="drop"><p><b>Drop Compass CSV files here</b></p><p class="small">You can add several at once, for example one file per year.</p><p><button class="btn primary" data-act="pick">Choose CSV files</button> <button class="btn" data-act="sample">Try with sample data</button></p></div></div>';
+  if (S.files.length) {
+    s += '<div class="card"><div class="row" style="justify-content:space-between"><h2>Loaded files</h2><button class="btn small" data-act="clear">Remove all</button></div>';
+    s += '<p class="sub">Summary files are compared in the order listed, earliest first. Rename them so charts read well, for example “2025” or “2026 Term 2”.</p>';
+    s += '<div class="tablewrap" style="max-height:none"><table><thead><tr><th>Type</th><th>Label</th><th>File</th><th class="num">Students</th><th>Covers</th><th class="noprint"></th></tr></thead><tbody>';
+    const ss = summaries();
+    for (const f of S.files) {
+      const si = ss.indexOf(f);
+      s += '<tr><td><span class="badge ' + f.kind + '">' + (f.kind === 'summary' ? 'By students' : 'Daily') + '</span></td>' +
+        '<td><input type="text" value="' + esc(f.label) + '" data-label="' + esc(f.id) + '" aria-label="Label for ' + esc(f.name) + '" style="min-width:12rem"></td>' +
+        '<td class="small muted">' + esc(f.name) + '</td>' +
+        '<td class="num">' + (f.kind === 'summary' ? f.rows.length : f.students) + '</td>' +
+        '<td class="small">' + (f.kind === 'summary' ? (f.split ? 'Totals per student · split by “' + esc(f.split) + '” column' : 'Totals per student') : fmtDY(f.from) + ' to ' + fmtDY(f.to) + ' · ' + f.recs.length.toLocaleString('en-AU') + ' records') + '</td>' +
+        '<td class="noprint" style="white-space:nowrap">' +
+        (si >= 0 ? '<button class="btn small" data-up="' + esc(f.id) + '" ' + (si === 0 ? 'disabled' : '') + ' aria-label="Move earlier">↑</button> <button class="btn small" data-down="' + esc(f.id) + '" ' + (si === ss.length - 1 ? 'disabled' : '') + ' aria-label="Move later">↓</button> ' : '') +
+        '<button class="btn small" data-remove="' + esc(f.id) + '">Remove</button></td></tr>';
+    }
+    for (const f of DERIVED) s += '<tr><td><span class="badge daily">From daily</span></td><td>' + esc(f.label) + '</td><td class="small muted">worked out from your daily file</td><td class="num">' + f.rows.length + '</td><td class="small">Whole ' + f.sortYear + ', half-days present ÷ half-days recorded</td><td></td></tr>';
+    s += '</tbody></table></div>';
+    s += '<details style="margin-top:.75rem"><summary class="small">Column headings (no student information, safe to share if a file is not read properly)</summary><pre class="small" style="white-space:pre-wrap;background:#f8fafc;padding:.6rem;border-radius:8px;user-select:all">' + esc(fileSummary()) + '</pre></details>';
+    if (DERIVED.length) s += '<p class="small muted" style="margin:.6rem 0 0">Years marked <b>From daily</b> let you compare years from one multi-year daily export. Their attendance % counts half-days, so it can differ slightly from Compass’s own School %. Loading a By Students file for the same year replaces it.</p>';
+    s += '</div>';
+  }
+  if (AGG) {
+    const codes = Object.keys(AGG.codeCount).sort((a, b) => AGG.codeCount[b] - AGG.codeCount[a]);
+    s += '<div class="card codes"><h2>Attendance codes in your daily files</h2><p class="sub">The tracker has guessed what each code means. Check these once. Late arrivals count as present; anything set to Ignore is left out of every calculation.</p>';
+    s += '<div class="tablewrap" style="max-height:360px"><table><thead><tr><th>Code as exported</th><th class="num">Times used</th><th>Counts as</th></tr></thead><tbody>';
+    for (const c of codes) s += '<tr><td>' + esc(c) + '</td><td class="num">' + AGG.codeCount[c].toLocaleString('en-AU') + '</td><td><select data-code="' + esc(c) + '">' + CODE_CLASSES.map(([k, l]) => '<option value="' + k + '"' + (S.codeMap[c] === k ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></td></tr>';
+    s += '</tbody></table></div></div>';
+  }
+  s += helpCard();
+  return s;
+}
+function helpCard() {
+  return '<div class="card"><h2>Which Compass exports to use</h2>' +
+    '<details open><summary>1. Attendance – By Students (for comparing years, year levels and students)</summary><ol class="steps">' +
+    '<li>In Compass, open the group of students (for example <i>All Students</i>) and choose the <b>Attendance – By Students</b> tab.</li>' +
+    '<li>Set <b>Start</b> and <b>End</b> to the period you want, for example 1 January to 31 December for a whole year, or one term.</li>' +
+    '<li>Set <b>Students</b> to <i>Active</i> (or <i>All</i> if you want students who have left), press <b>Filter</b>, then <b>Export</b>.</li>' +
+    '<li>Repeat for each year or term. Put the year in the file name (for example <i>2025 By Students.csv</i>) so files sort themselves.</li></ol>' +
+    '<p class="small muted">This export holds one row of totals per student, so it cannot show which days or weeks were low. Use the export below for that.</p></details>' +
+    '<details><summary>2. Half Day Attendance (for low days, low weeks and each student’s calendar)</summary><ol class="steps">' +
+    '<li>On the same page choose the <b>Half Day Attendance</b> tab, set the same date range, press <b>Filter</b> and <b>Export</b>.</li>' +
+    '<li>Drop that CSV here too. The tracker reads files with a date in each row (for example columns <i>Date, Student, ID Code, AM, PM</i>) or with one column per date.</li>' +
+    '<li>Check the <b>Attendance codes</b> list that appears, so each code counts the right way.</li></ol>' +
+    '<p class="small muted">Large date ranges can be slow to export from Compass. If so, export one term at a time and drop all the files in together. If a file is not recognised, the tracker lists the column headings it found.</p></details>' +
+    '<details><summary>Privacy</summary><p class="small">This page has no internet access at all (it blocks every network connection). Files are read in this browser only and nothing is saved. Close the tab to clear everything. Keep exported CSV files somewhere approved by your school, and delete them when you are finished.</p></details></div>';
+}
+
+/* ---------- Overview ---------- */
+function vOverview() {
+  const ss = summaries();
+  let s = '';
+  if (ss.length) {
+    const f = ss.find(x => String(x.id) === S.ov.ds) || ss[ss.length - 1];
+    s += '<div class="filters noprint"><label>Showing<select data-set="ov.ds">' + ss.map(x => '<option value="' + x.id + '"' + (x === f ? ' selected' : '') + '>' + dsLabel(x) + '</option>').join('') + '</select></label></div>';
+    const vals = f.rows.map(metricOf);
+    const valid = vals.filter(fin);
+    const chronic = valid.filter(v => v < 90).length;
+    const unexpl = sum(f.rows.map(r => r.npUnd));
+    const prev = ss[ss.indexOf(f) - 1];
+    const pm = prev ? mean(prev.rows.map(metricOf)) : NaN;
+    const avg = mean(vals);
+    s += '<div class="tiles">' +
+      tile('Students', valid.length.toLocaleString('en-AU'), dsLabel(f)) +
+      tile('Average attendance', pct1(avg), metricLabel() + (prev ? ' · ' + deltaHtml(avg - pm) + ' vs ' + dsLabel(prev) : '')) +
+      tile('Under 90% (chronic absence)', valid.length ? (100 * chronic / valid.length).toFixed(1) + '%' : '–', chronic + ' students') +
+      tile('Under 80%', valid.filter(v => v < 80).length.toLocaleString('en-AU'), 'students') +
+      (fin(unexpl) && f.cols.includes('npUnd') ? tile('Unexplained absences', int(unexpl), 'NP Un’d, all students') : '') +
+      '</div>';
+    const yls = [...new Set(f.rows.map(r => r.yl))].sort(ylSort);
+    const noYl = f.rows.filter(r => !r.yl).length;
+    if (noYl) s += '<div class="info" style="margin-bottom:1rem">' + noYl + ' students in ' + dsLabel(f) + ' have no year level in the export. These are usually students who have left, or who were set to “All” rather than “Active” when exporting. They appear as “No year level”.</div>';
+    const groups = yls.map(y => ({ label: ylLabel(y), vals: f.rows.filter(r => r.yl === y).map(metricOf) }));
+    const avgs = groups.map(g => mean(g.vals));
+    const [lo, hi] = autoDomain(avgs.concat([avg]));
+    s += '<div class="grid2"><div class="card"><h3>Average attendance by year level</h3><p class="sub">' + metricLabel() + ', ' + dsLabel(f) + '. Dashed line is the whole-school average. Click a year level to see its students.</p>' +
+      colChart({ cats: groups.map(g => g.label), series: [{ name: dsLabel(f), color: SERIES[0], vals: avgs }], min: lo, max: hi, ref: { v: avg, label: 'School ' + pct1(avg) }, frac: CW > 900 ? 0.48 : 1, title: 'Average attendance by year level', catAttr: i => ' data-goyl="' + esc(yls[i]) + '" data-ds="' + esc(f.id) + '"' }) + '</div>' +
+      '<div class="card"><h3>How many students are in each band</h3><p class="sub">Number of students by attendance band, per year level.</p>' + bandStacks(groups.concat([{ label: 'Whole school', vals }])) + '</div></div>';
+    const low = f.rows.filter(r => fin(metricOf(r))).sort((a, b) => metricOf(a) - metricOf(b)).slice(0, 12);
+    s += '<div class="card"><h3>Lowest attendance</h3><p class="sub">The 12 students with the lowest ' + metricLabel() + ' in ' + dsLabel(f) + '. See every student on the Students tab.</p>' + studentMini(low.map(r => r.key), f) + '</div>';
+  }
+  if (AGG) s += dailyOverview();
+  return s || empty('No files loaded yet. Go to the Files tab to add a Compass CSV, or try the sample data.');
+}
+const tile = (k, v, d) => '<div class="tile"><div class="k">' + k + '</div><div class="v">' + v + '</div><div class="d">' + (d || '') + '</div></div>';
+function studentMini(keys, f) {
+  return '<div class="tablewrap" style="max-height:none"><table><thead><tr><th>Student</th><th>Year</th><th>Form</th><th class="num">' + metricLabel() + '</th><th>Band</th><th class="num">NP Un’d</th></tr></thead><tbody>' +
+    keys.map(k => { const st = STU.get(k), r = f.byKey.get(k); const v = metricOf(r); return '<tr><td><button class="btn link" data-stu="' + esc(k) + '">' + esc(st.name) + '</button></td><td>' + esc(ylShort(r.yl || st.yl)) + '</td><td>' + esc(r.form || st.form) + '</td><td class="num">' + pct1(v) + '</td><td>' + chip(v) + '</td><td class="num">' + int(r.npUnd) + '</td></tr>'; }).join('') +
+    '</tbody></table></div>';
+}
+function dailyOverview() {
+  const all = { p: 0, l: 0, a: 0, u: 0 };
+  for (const D of AGG.days.values()) addTo(all, D.all);
+  const wk = weekly(AGG.dates, d => AGG.days.get(d).all);
+  const dd = AGG.dates;
+  return '<div class="card"><h3>From your daily files</h3><p class="sub">' + fmtDY(dd[0]) + ' to ' + fmtDY(dd[dd.length - 1]) + ' · ' + dd.length + ' school days</p>' +
+    '<div class="tiles">' + tile('Half-days present', pct1(rate(all)), 'late arrivals count as present') + tile('Half-days absent', int(all.a + all.u), int(all.u) + ' unexplained') + tile('Late arrivals', int(all.l), 'half-days') + '</div>' +
+    lineChart({ pts: wk.map(w => ({ label: fmtD(w.wk), tip: 'Week of ' + fmtDY(w.wk), y: w.rate })), title: 'Attendance by week', ref: { v: rate(all), label: 'Average ' + pct1(rate(all)) }, lowN: 3 }) +
+    '<p class="small muted">Red dots are the three lowest weeks. More detail on the Days &amp; weeks tab.</p></div>';
+}
+function weekly(dates, get) {
+  const m = new Map();
+  for (const d of dates) { const w = mondayOf(d); const o = get(d); if (!o) continue; const acc = m.get(w) || { p: 0, l: 0, a: 0, u: 0, days: 0 }; addTo(acc, o); acc.days++; m.set(w, acc); }
+  return [...m.entries()].sort((a, b) => a[0] < b[0] ? -1 : 1).map(([wk, o]) => ({ wk, o, days: o.days, rate: rate(o) }));
+}
+
+/* ---------- Compare years ---------- */
+function vCompare() {
+  const ss = summaries();
+  if (ss.length < 2) {
+    let msg = '<div class="card"><h2>Compare years needs more than one year</h2>';
+    if (ss.length === 1) msg += '<p>The tracker has only one set of figures: <b>' + dsLabel(ss[0]) + '</b>. An <b>Attendance – By Students</b> export gives one row of totals per student for the whole date range, so a file covering more than one year (for example 2025 to the end of 2026) adds the years together and they cannot be separated.</p>';
+    else msg += '<p>No By Students files are loaded yet.</p>';
+    msg += '<p><b>To compare years, do one of these:</b></p><ol class="steps">' +
+      '<li>Export <b>Attendance – By Students</b> once per year: Start 1/1/2025, End 31/12/2025, then again for 2026. Drop both files in. Put the year in each file name.</li>' +
+      '<li>Or export <b>Half Day Attendance</b> for the whole 2025–2026 range. That file has a date for every half-day, so the tracker splits it into years by itself.</li></ol>' +
+      '<p class="small muted">If your export does have a date or year on each row and still shows here, open <b>Files › Column headings</b> and send those headings (they contain no student information).</p></div>';
+    return msg;
+  }
+  const shown = ss.slice(-8);
+  const series = shown.map((f, i) => ({ name: f.label, color: SERIES[i], f }));
+  const yls = [...new Set(shown.flatMap(f => f.rows.map(r => r.yl)))].sort(ylSort);
+  let s = '';
+  if (ss.length > 8) s += '<div class="notice">Showing the latest 8 files. Remove older files to see them here.</div>';
+  // Whole school
+  const sch = series.map(se => mean(se.f.rows.map(metricOf)));
+  const chr = series.map(se => { const v = se.f.rows.map(metricOf).filter(fin); return v.length ? 100 * v.filter(x => x < 90).length / v.length : NaN; });
+  s += '<div class="tiles">' + series.map((se, i) => tile(esc(se.name), pct1(sch[i]), (i ? deltaHtml(sch[i] - sch[i - 1]) + ' · ' : '') + chr[i].toFixed(1) + '% under 90%')).join('') + '</div>';
+  const vals = yls.map(y => series.map(se => mean(se.f.rows.filter(r => r.yl === y).map(metricOf))));
+  const [lo, hi] = autoDomain(vals.flat());
+  s += '<div class="card"><h3>Average attendance by year level, each year</h3><p class="sub">' + metricLabel() + '. Each dot is the average for that year level in one year. Compares the same year level across years (different students). For the same students over time, use Year levels › Follow a cohort.</p>' +
+    colChart({ cats: yls.map(ylLabel), series: series.map((se, j) => ({ name: se.name, color: se.color, vals: yls.map((y, i) => vals[i][j]) })), min: lo, max: hi, h: 300, title: 'Average attendance by year level, each year' }) + '</div>';
+  const chrY = yls.map(y => series.map(se => { const v = se.f.rows.filter(r => r.yl === y).map(metricOf).filter(fin); return v.length ? 100 * v.filter(x => x < 90).length / v.length : NaN; }));
+  s += '<div class="card"><h3>Share of students under 90% attendance</h3><p class="sub">Chronic absence rate by year level. Lower is better.</p>' +
+    colChart({ cats: yls.map(ylLabel), series: series.map((se, j) => ({ name: se.name, color: se.color, vals: yls.map((y, i) => chrY[i][j]) })), min: 0, max: Math.max(10, Math.ceil(Math.max(...chrY.flat().filter(fin), 0) / 10) * 10), h: 280, title: 'Share of students under 90%' }) + '</div>';
+  // Student changes
+  const A = ss.find(x => String(x.id) === S.cmp.a) || ss[ss.length - 2];
+  const B = ss.find(x => String(x.id) === S.cmp.b) || ss[ss.length - 1];
+  const both = [...B.byKey.keys()].filter(k => A.byKey.has(k)).map(k => ({ k, a: metricOf(A.byKey.get(k)), b: metricOf(B.byKey.get(k)) })).filter(o => fin(o.a) && fin(o.b)).map(o => ({ ...o, d: o.b - o.a }));
+  const opt = sel => ss.map(x => '<option value="' + x.id + '"' + (x === sel ? ' selected' : '') + '>' + dsLabel(x) + '</option>').join('');
+  s += '<div class="card"><h3>Which students changed most</h3><div class="filters noprint"><label>From<select data-set="cmp.a">' + opt(A) + '</select></label><label>To<select data-set="cmp.b">' + opt(B) + '</select></label></div>';
+  s += '<p class="sub">' + both.length + ' students appear in both files. ' + both.filter(o => o.a >= 90 && o.b < 90).length + ' dropped below 90%; ' + both.filter(o => o.a < 90 && o.b >= 90).length + ' moved back above 90%.</p>';
+  const tbl = (list, title) => '<div><h3 class="small">' + title + '</h3><div class="tablewrap" style="max-height:none"><table><thead><tr><th>Student</th><th>Year</th><th class="num">' + dsLabel(A) + '</th><th class="num">' + dsLabel(B) + '</th><th class="num">Change</th></tr></thead><tbody>' +
+    list.map(o => { const st = STU.get(o.k); return '<tr><td><button class="btn link" data-stu="' + esc(o.k) + '">' + esc(st.name) + '</button></td><td>' + esc(ylShort(st.yl)) + '</td><td class="num">' + pct1(o.a) + '</td><td class="num">' + pct1(o.b) + '</td><td class="num">' + deltaHtml(o.d) + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
+  s += '<div class="grid2">' + tbl([...both].sort((x, y) => x.d - y.d).slice(0, 15).filter(o => o.d < 0), 'Biggest drops') + tbl([...both].sort((x, y) => y.d - x.d).slice(0, 15).filter(o => o.d > 0), 'Biggest improvements') + '</div></div>';
+  return s;
+}
+
+/* ---------- Year levels ---------- */
+function vYears() {
+  const ss = summaries();
+  if (!ss.length) return empty('Year levels needs an <b>Attendance – By Students</b> export, or a <b>Half Day Attendance</b> export covering two or more years. See the Files tab for how to export them.');
+  const mode = S.yl.mode;
+  let s = '<div class="filters noprint"><label>View<select data-set="yl.mode"><option value="level"' + (mode === 'level' ? ' selected' : '') + '>Same year level, each year</option><option value="cohort"' + (mode === 'cohort' ? ' selected' : '') + '>Follow a cohort (same students)</option></select></label></div>';
+  const last = ss[ss.length - 1];
+  if (mode === 'level') {
+    const yls = [...new Set(ss.flatMap(f => f.rows.map(r => r.yl)))].sort(ylSort);
+    const rowsY = yls.concat(['__all']).map(y => ({ y, cells: ss.map(f => { const v = (y === '__all' ? f.rows : f.rows.filter(r => r.yl === y)).map(metricOf).filter(fin); const u = v.filter(x => x < 90).length; return { avg: mean(v), chr: v.length ? 100 * u / v.length : NaN, u, n: v.length }; }) }));
+    const two = ss.length > 1;
+    const tbl = (title, sub, val, tipRow, better) => '<div class="card"><h3>' + title + '</h3><p class="sub">' + sub + '</p><div class="tablewrap" style="max-height:none"><table><thead><tr><th>Year level</th>' +
+      ss.map(f => '<th class="num">' + dsLabel(f) + '</th>').join('') + (two ? '<th class="num">Change</th>' : '') + '</tr></thead><tbody>' +
+      rowsY.map(({ y, cells }) => {
+        const a = cells[cells.length - 2], b = cells[cells.length - 1];
+        const d = two ? val(b) - val(a) : NaN;
+        return '<tr' + (y === '__all' ? ' style="font-weight:700"' : '') + '><td>' + (y === '__all' ? 'Whole school' : '<button class="btn link" data-goyl="' + esc(y) + '" data-ds="' + esc(last.id) + '">' + esc(ylLabel(y)) + '</button>') + '</td>' +
+          cells.map(c => '<td class="num"' + tipAttr(y === '__all' ? 'Whole school' : ylLabel(y), [['', tipRow(c), '']]) + '>' + (fin(val(c)) ? val(c).toFixed(1) + '%' : '–') + '</td>').join('') +
+          (two ? '<td class="num">' + deltaPts(d, better === 'up') + '</td>' : '') + '</tr>';
+      }).join('') + '</tbody></table></div>' + (two ? '<p class="small muted" style="margin:.5rem 0 0">Change is in percentage points, ' + dsLabel(ss[ss.length - 2]) + ' to ' + dsLabel(ss[ss.length - 1]) + '. Green means better.</p>' : '') + '</div>';
+    s += '<div class="grid2">' +
+      tbl('Average attendance', 'Average ' + metricLabel() + ' for each year level.', c => c.avg, c => c.n + ' students', 'up') +
+      tbl('Students under 90%', 'Share of students who missed 10% or more. Lower is better.', c => c.chr, c => c.u + ' of ' + c.n + ' students', 'down') +
+      '</div>';
+  } else {
+    if (ss.length < 2) s += '<div class="notice">Following a cohort needs at least two files, for example 2025 and 2026.</div>';
+    const yls = [...new Set(last.rows.map(r => r.yl))].sort(ylSort);
+    const series = yls.slice(0, 8).map((y, i) => {
+      const keys = last.rows.filter(r => r.yl === y).map(r => r.key);
+      return { name: 'Now ' + ylLabel(y), color: SERIES[i], key: 'c' + i, keys };
+    });
+    const pts = ss.map(f => { const p = { label: f.label, tip: f.label }; series.forEach(se => { p[se.key] = mean(se.keys.map(k => metricOf(f.byKey.get(k)))); }); return p; });
+    s += '<div class="card"><h3>Same students over time</h3><p class="sub">Each line is the students who are in that year level in ' + dsLabel(last) + ', tracked back through earlier files by ID code. Shows whether a cohort’s attendance is slipping as it moves up.</p>' +
+      lineChart({ pts, series, h: 320, title: 'Cohort attendance over time' }) + '</div>';
+    s += '<div class="card"><div class="tablewrap" style="max-height:none"><table><thead><tr><th>Cohort</th>' + ss.map(f => '<th class="num">' + dsLabel(f) + '</th>').join('') + '<th class="num">Students matched</th></tr></thead><tbody>' +
+      series.map(se => '<tr><td>' + esc(se.name) + '</td>' + pts.map(p => '<td class="num">' + pct1(p[se.key]) + '</td>').join('') + '<td class="num">' + se.keys.length + '</td></tr>').join('') + '</tbody></table></div></div>';
+  }
+  if (AGG) {
+    const yls = [...new Set([...AGG.days.values()].flatMap(D => Object.keys(D.yl)))].sort(ylSort).slice(0, 8);
+    const wk = new Map();
+    for (const d of AGG.dates) { const w = mondayOf(d); const D = AGG.days.get(d); let o = wk.get(w); if (!o) { o = {}; wk.set(w, o); } for (const y of yls) if (D.yl[y]) addTo(o[y] || (o[y] = { p: 0, l: 0, a: 0, u: 0 }), D.yl[y]); }
+    const series = yls.map((y, i) => ({ name: ylLabel(y), color: SERIES[i], key: 'y' + i }));
+    const pts = [...wk.entries()].sort((a, b) => a[0] < b[0] ? -1 : 1).map(([w, o]) => { const p = { label: fmtD(w), tip: 'Week of ' + fmtDY(w) }; yls.forEach((y, i) => { p['y' + i] = o[y] ? rate(o[y]) : NaN; }); return p; });
+    s += '<div class="card"><h3>Weekly attendance by year level</h3><p class="sub">From your daily files. Hover a week to compare every year level.</p>' + lineChart({ pts, series, h: 320, title: 'Weekly attendance by year level' }) + '</div>';
+  }
+  return s;
+}
+
+/* ---------- Days & weeks ---------- */
+function vDays() {
+  if (!AGG) return empty('Days and weeks need a daily export. Load a <b>Half Day Attendance</b> CSV from Compass (see the Files tab for steps).');
+  const years = [...new Set(AGG.dates.map(d => d.slice(0, 4)))];
+  const yls = [...new Set([...AGG.days.values()].flatMap(D => Object.keys(D.yl)))].sort(ylSort);
+  if (!years.includes(S.dw.year)) S.dw.year = years[years.length - 1];
+  const ylf = S.dw.yl;
+  const get = d => { const D = AGG.days.get(d); return ylf ? D.yl[ylf] : D.all; };
+  const dates = AGG.dates.filter(d => d.slice(0, 4) === S.dw.year && get(d));
+  let s = '<div class="filters noprint"><label>Year<select data-set="dw.year">' + years.map(y => '<option' + (y === S.dw.year ? ' selected' : '') + '>' + y + '</option>').join('') + '</select></label>' +
+    '<label>Year level<select data-set="dw.yl"><option value="">All year levels</option>' + yls.map(y => '<option value="' + esc(y) + '"' + (y === ylf ? ' selected' : '') + '>' + esc(ylLabel(y)) + '</option>').join('') + '</select></label></div>';
+  if (!dates.length) return s + empty('No daily records for this selection.');
+  // Days with very few records (e.g. a pupil-free day with a handful of marks) are left out of the "lowest" lists.
+  const med = median(dates.map(d => tot(get(d))));
+  const full = dates.filter(d => tot(get(d)) >= med * 0.4);
+  const all = { p: 0, l: 0, a: 0, u: 0 }; for (const d of dates) addTo(all, get(d));
+  const avg = rate(all);
+  const daysPts = dates.map(d => { const o = get(d); return { label: fmtD(d), tip: fmtDow(d), y: rate(o) }; });
+  const wk = weekly(dates, get);
+  const dowAcc = [1, 2, 3, 4, 5].map(() => ({ p: 0, l: 0, a: 0, u: 0 }));
+  for (const d of full) { const w = dow(d); if (w >= 1 && w <= 5) addTo(dowAcc[w - 1], get(d)); }
+  const scope = ylf ? ylLabel(ylf) : 'All year levels';
+  s += '<div class="tiles">' + tile('Average attendance', pct1(avg), scope + ', ' + S.dw.year) + tile('School days', dates.length, fmtD(dates[0]) + ' to ' + fmtD(dates[dates.length - 1])) +
+    tile('Unexplained', int(all.u), 'half-days absent with no reason') + tile('Late arrivals', int(all.l), 'half-days');
+  if (AGG.sessions.includes('AM') && AGG.sessions.includes('PM') && !ylf) {
+    const am = { p: 0, l: 0, a: 0, u: 0 }, pm = { p: 0, l: 0, a: 0, u: 0 };
+    for (const d of dates) { const D = AGG.days.get(d); if (D.sess.AM) addTo(am, D.sess.AM); if (D.sess.PM) addTo(pm, D.sess.PM); }
+    s += tile('Morning vs afternoon', pct1(rate(am)) + ' · ' + pct1(rate(pm)), 'AM · PM attendance');
+  }
+  s += '</div>';
+  s += '<div class="card"><h3>Attendance each day</h3><p class="sub">' + esc(scope) + '. Red dots are the five lowest days. Hover for the date.</p>' + lineChart({ pts: daysPts, title: 'Attendance each day', ref: { v: avg, label: 'Average ' + pct1(avg) }, lowN: 5 }) + '</div>';
+  const wkVals = wk.map(w => w.rate);
+  s += '<div class="card"><h3>Attendance each week</h3><p class="sub">Each point is one school week (Monday to Friday). Short weeks show the number of days in the tooltip.</p>' +
+    lineChart({ pts: wk.map(w => ({ label: fmtD(w.wk), tip: 'Week of ' + fmtDY(w.wk) + (w.days < 5 ? ' (' + w.days + ' days)' : ''), y: w.rate })), title: 'Attendance each week', ref: { v: avg, label: 'Average ' + pct1(avg) }, lowN: 3 }) + '</div>';
+  const dv = dowAcc.map(rate);
+  const [lo, hi] = autoDomain(dv.concat([avg]));
+  s += '<div class="grid2"><div class="card"><h3>Day of the week</h3><p class="sub">Average attendance on each weekday this year.</p>' +
+    colChart({ cats: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], series: [{ name: 'Attendance', color: SERIES[0], vals: dv }], min: lo, max: hi, ref: { v: avg, label: 'Average' }, frac: CW > 900 ? 0.48 : 1, h: 240, title: 'Attendance by day of the week' }) + '</div>';
+  const lowDays = [...full].sort((a, b) => rate(get(a)) - rate(get(b))).slice(0, 10);
+  s += '<div class="card"><h3>Lowest days</h3><div class="tablewrap" style="max-height:none"><table><thead><tr><th>Date</th><th class="num">Attendance</th><th class="num">Half-days absent</th><th class="num">Unexplained</th></tr></thead><tbody>' +
+    lowDays.map(d => { const o = get(d); return '<tr><td>' + fmtDow(d) + '</td><td class="num">' + pct1(rate(o)) + '</td><td class="num">' + int(o.a + o.u) + '</td><td class="num">' + int(o.u) + '</td></tr>'; }).join('') + '</tbody></table></div></div></div>';
+  const lowWk = wk.filter(w => w.days >= 3).sort((a, b) => a.rate - b.rate).slice(0, 6);
+  s += '<div class="grid2"><div class="card"><h3>Lowest weeks</h3><p class="sub">Weeks with at least 3 school days.</p><div class="tablewrap" style="max-height:none"><table><thead><tr><th>Week of</th><th class="num">Days</th><th class="num">Attendance</th><th class="num">Unexplained</th></tr></thead><tbody>' +
+    lowWk.map(w => '<tr><td>' + fmtDY(w.wk) + '</td><td class="num">' + w.days + '</td><td class="num">' + pct1(w.rate) + '</td><td class="num">' + int(w.o.u) + '</td></tr>').join('') + '</tbody></table></div></div>';
+  const cells = {};
+  for (const d of dates) { const o = get(d); const r = rate(o); const c = seqCell(100 - r); cells[d] = { ...c, txt: dObj(d).getUTCDate(), tip: fmtDow(d), rows: [['', pct1(r), 'attendance'], ['', int(o.a + o.u), 'half-days absent']] }; }
+  s += '<div class="card"><h3>Calendar</h3><p class="sub">Darker days had more students away.</p>' + seqLegend() + calendar(cells, dates[0], dates[dates.length - 1]) + '</div></div>';
+  return s;
+}
+
+/* ---------- Students ---------- */
+function studentList() {
+  const ss = summaries();
+  const f = S.st;
+  const q = f.q.trim().toLowerCase();
+  const last = ss[ss.length - 1], prev = ss[ss.length - 2];
+  let list = [...STU.values()].map(st => {
+    const vals = ss.map(x => metricOf(x.byKey.get(st.key)));
+    const sd = studentDaily(st.key);
+    const latest = last ? vals[vals.length - 1] : sd ? sd.rate : NaN;
+    const r = last && last.byKey.get(st.key);
+    return { st, vals, latest, change: prev ? vals[vals.length - 1] - vals[vals.length - 2] : NaN, und: r ? r.npUnd : NaN, sd };
+  });
+  if (q) list = list.filter(o => o.st.name.toLowerCase().includes(q) || o.st.id.toLowerCase().includes(q));
+  const dsF = f.ds ? ss.find(x => String(x.id) === f.ds) : null;
+  list.forEach(o => { const r = dsF && dsF.byKey.get(o.st.key); o.yl = dsF ? (r ? r.yl : null) : o.st.yl; o.form = dsF ? (r ? r.form : null) : o.st.form; });
+  if (dsF) list = list.filter(o => o.yl != null);
+  if (f.yl) list = list.filter(o => f.yl === '__none' ? !o.yl : o.yl === f.yl);
+  if (f.form) list = list.filter(o => o.form === f.form);
+  if (f.band) list = list.filter(o => { const b = bandOf(o.latest); return b && b.id === f.band; });
+  const key = { name: o => o.st.name.toLowerCase(), yl: o => /^\d+$/.test(o.yl) ? +o.yl : 99, form: o => o.form || '', latest: o => fin(o.latest) ? o.latest : 999, change: o => fin(o.change) ? o.change : 999, und: o => fin(o.und) ? -o.und : 999, abs: o => o.sd ? -(o.sd.all.a + o.sd.all.u) : 999 }[f.sort] || (o => o.latest);
+  if (f.sort.startsWith('ds')) { const i = +f.sort.slice(2); list.sort((a, b) => ((fin(a.vals[i]) ? a.vals[i] : 999) - (fin(b.vals[i]) ? b.vals[i] : 999)) * f.dir); }
+  else list.sort((a, b) => { const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : 0) * f.dir; });
+  return list;
+}
+function vStudents() {
+  if (!STU.size) return empty('No files loaded yet. Go to the Files tab to add a Compass CSV, or try the sample data.');
+  const ss = summaries(), f = S.st;
+  const dsF = f.ds ? ss.find(x => String(x.id) === f.ds) : null;
+  if (f.ds && !dsF) f.ds = '';
+  const pool = dsF ? dsF.rows.map(r => ({ yl: r.yl, form: r.form })) : [...STU.values()];
+  const yls = [...new Set(pool.map(x => x.yl).filter(Boolean))].sort(ylSort);
+  const hasNone = pool.some(x => !x.yl);
+  const forms = [...new Set(pool.filter(x => !f.yl || (f.yl === '__none' ? !x.yl : x.yl === f.yl)).map(x => x.form).filter(Boolean))].sort();
+  const list = studentList();
+  let s = '<div class="filters noprint"><label>Search<input type="search" id="stq" value="' + esc(f.q) + '" placeholder="Name or ID code"></label>' +
+    '<label>Year level<select data-set="st.yl"><option value="">All</option>' + yls.map(y => '<option value="' + esc(y) + '"' + (y === f.yl ? ' selected' : '') + '>' + esc(ylLabel(y)) + '</option>').join('') + (hasNone ? '<option value="__none"' + (f.yl === '__none' ? ' selected' : '') + '>No year level</option>' : '') + '</select></label>' +
+    '<label>Form<select data-set="st.form"><option value="">All</option>' + forms.map(x => '<option' + (x === f.form ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select></label>' +
+    '<label>Band (latest)<select data-set="st.band"><option value="">All</option>' + BANDS.map(b => '<option value="' + b.id + '"' + (b.id === f.band ? ' selected' : '') + '>' + b.name + ' (' + b.range + ')</option>').join('') + '</select></label>' +
+    '<button class="btn" data-act="export">Export this list (CSV)</button></div>';
+  const th = (k, l, cls) => '<th class="sortable ' + (cls || '') + '" data-sort="' + k + '">' + l + (f.sort === k ? (f.dir > 0 ? ' ▲' : ' ▼') : '') + '</th>';
+  if (dsF) s += '<div class="info" style="margin-bottom:.75rem">Year levels and forms as recorded in <b>' + dsLabel(dsF) + '</b>, showing only students in that file. <button class="btn link" data-act="curyl">Use current year levels instead</button></div>';
+  s += '<p class="sub">' + list.length + ' students' + (list.length > f.limit ? ', showing the first ' + f.limit : '') + '. ' + metricLabel() + ' unless noted. Click a heading to sort, or a name for details.</p>';
+  s += '<div class="tablewrap"><table><thead><tr>' + th('name', 'Student') + '<th>ID</th>' + th('yl', 'Year') + th('form', 'Form') +
+    ss.map((x, i) => th('ds' + i, esc(x.label), 'num')).join('') +
+    (ss.length > 1 ? th('change', 'Change', 'num') : '') + (ss.length ? th('und', 'NP Un’d', 'num') : '') +
+    (!ss.length && AGG ? th('latest', 'Daily attendance', 'num') : '') + (AGG ? th('abs', 'Half-days absent', 'num') : '') + '<th>Band</th></tr></thead><tbody>';
+  for (const o of list.slice(0, f.limit)) {
+    s += '<tr class="click"><td><button class="btn link" data-stu="' + esc(o.st.key) + '">' + esc(o.st.name) + '</button></td><td class="small muted">' + esc(o.st.id) + '</td><td>' + esc(ylShort(o.yl || '')) + '</td><td>' + esc(o.form || '') + '</td>' +
+      o.vals.map(v => '<td class="num">' + pct1(v) + '</td>').join('') +
+      (ss.length > 1 ? '<td class="num">' + deltaHtml(o.change) + '</td>' : '') + (ss.length ? '<td class="num">' + int(o.und) + '</td>' : '') +
+      (!ss.length && AGG ? '<td class="num">' + pct1(o.latest) + '</td>' : '') + (AGG ? '<td class="num">' + (o.sd ? int(o.sd.all.a + o.sd.all.u) : '–') + '</td>' : '') +
+      '<td>' + chip(o.latest) + '</td></tr>';
+  }
+  s += '</tbody></table></div>';
+  if (list.length > f.limit) s += '<p><button class="btn" data-act="more">Show all ' + list.length + '</button></p>';
+  return s;
+}
+function exportList() {
+  const ss = summaries(), list = studentList();
+  const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const hdr = ['Student', 'ID Code', 'Year Level', 'Form', ...ss.map(x => x.label + ' ' + metricLabel()), ...(ss.length > 1 ? ['Change'] : []), ...(ss.length ? ['NP Unexplained (latest)'] : []), ...(AGG ? ['Daily attendance %', 'Half-days absent', 'Half-days unexplained'] : []), 'Band'];
+  const lines = [hdr.map(q).join(',')];
+  for (const o of list) {
+    const b = bandOf(o.latest);
+    lines.push([o.st.name, o.st.id, o.yl || "", o.form || "", ...o.vals.map(v => fin(v) ? v.toFixed(1) : ''), ...(ss.length > 1 ? [fin(o.change) ? o.change.toFixed(1) : ''] : []), ...(ss.length ? [fin(o.und) ? o.und : ''] : []),
+      ...(AGG ? [o.sd ? o.sd.rate.toFixed(1) : '', o.sd ? o.sd.all.a + o.sd.all.u : '', o.sd ? o.sd.all.u : ''] : []), b ? b.name : ''].map(q).join(','));
+  }
+  const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'attendance-students.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+/* ---------- One student ---------- */
+const DAYSTATE = {
+  present: { bg: '#e7e7e7', fg: '#334155', txt: '', name: 'Present' },
+  late: { bg: '#fbb315', fg: '#0b0b0b', txt: 'L', name: 'Late' },
+  part: { bg: '#f18a59', fg: '#0b0b0b', txt: '½', name: 'Part day absent' },
+  absent: { bg: '#f18a59', fg: '#0b0b0b', txt: 'A', name: 'Absent (explained)' },
+  unexpl: { bg: '#dc3c3d', fg: '#fff', txt: 'U', name: 'Absent (unexplained)' }
+};
+function dayState(o) {
+  const away = o.a + o.u, here = o.p + o.l;
+  if (o.u && !here) return 'unexpl';
+  if (away && here) return o.u ? 'unexpl' : 'part';
+  if (away) return 'absent';
+  if (o.l) return 'late';
+  return 'present';
+}
+function vStudent() {
+  const st = STU.get(S.stuKey);
+  if (!st) return empty('Student not found.');
+  const ss = summaries();
+  let s = '<div class="back noprint"><button class="btn small" data-act="back">← Back</button> <button class="btn small" data-act="print">Print</button></div>';
+  s += '<div class="card"><h2>' + esc(st.name) + '</h2><p class="sub" style="margin:0">' + [st.id && 'ID ' + esc(st.id), esc(ylLabel(st.yl)), st.form && 'Form ' + esc(st.form)].filter(Boolean).join(' · ') + '</p></div>';
+  const recs = ss.map(f => ({ f, r: f.byKey.get(st.key) })).filter(o => o.r);
+  if (recs.length) {
+    const lastR = recs[recs.length - 1];
+    const v = metricOf(lastR.r);
+    // Compare with the student's year level average in the same file.
+    const peer = mean(lastR.f.rows.filter(r => r.yl === lastR.r.yl).map(metricOf));
+    s += '<div class="tiles">' + tile(metricLabel() + ' · ' + dsLabel(lastR.f), pct1(v), chip(v)) +
+      tile(ylLabel(lastR.r.yl) + ' average', pct1(peer), fin(v) && fin(peer) ? (v >= peer ? 'Student is ' + (v - peer).toFixed(1) + ' above' : 'Student is ' + (peer - v).toFixed(1) + ' below') : '') +
+      (recs.length > 1 ? tile('Change since ' + dsLabel(recs[recs.length - 2].f), deltaHtml(v - metricOf(recs[recs.length - 2].r)), 'percentage points') : '') +
+      (fin(lastR.r.npUnd) ? tile('Unexplained (NP Un’d)', int(lastR.r.npUnd), dsLabel(lastR.f)) : '') + '</div>';
+    if (recs.length > 1) {
+      const vals = recs.map(o => metricOf(o.r));
+      const [lo, hi] = autoDomain(vals);
+      s += '<div class="card"><h3>' + metricLabel() + ' in each file</h3>' + colChart({ cats: recs.map(o => o.f.label), series: [{ name: metricLabel(), color: SERIES[0], vals }], min: lo, max: hi, h: 220, title: 'Student attendance in each file' }) + '</div>';
+    }
+    const cols = [['prsnt', 'Prsnt'], ['lateAppr', 'Late Appr'], ['lateUnd', 'Late Un’d'], ['presTotal', 'Present total'], ['npCounted', 'NP Counted'], ['npNon', 'NP Non-counted'], ['npUnd', 'NP Un’d'], ['npTotal', 'NP total'], ['classPct', 'Class %'], ['actd', 'Ac’td %'], ['vce', 'VCE %'], ['schl', 'Schl %']]
+      .filter(([k]) => recs.some(o => fin(o.r[k])));
+    s += '<div class="card"><h3>Compass figures</h3><div class="tablewrap" style="max-height:none"><table><thead><tr><th>File</th><th>Year</th>' + cols.map(c => '<th class="num">' + c[1] + '</th>').join('') + '</tr></thead><tbody>' +
+      recs.map(o => '<tr><td>' + dsLabel(o.f) + '</td><td>' + esc(ylShort(o.r.yl)) + '</td>' + cols.map(([k]) => '<td class="num">' + (/Pct|actd|vce|schl/.test(k) ? pct1(o.r[k]) : int(o.r[k])) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div></div>';
+  }
+  const sd = studentDaily(st.key);
+  if (sd) {
+    const dates = [...sd.M.keys()].sort();
+    const dowAcc = [1, 2, 3, 4, 5].map(() => ({ p: 0, l: 0, a: 0, u: 0 }));
+    const cells = {};
+    const absDates = [];
+    for (const d of dates) {
+      const o = sd.M.get(d), k = dayState(o), w = dow(d);
+      if (w >= 1 && w <= 5) addTo(dowAcc[w - 1], o);
+      const D = DAYSTATE[k];
+      cells[d] = { bg: D.bg, fg: D.fg, txt: D.txt, tip: fmtDow(d), rows: [['', D.name, ''], ...(o.a + o.u ? [['', String(o.a + o.u), 'half-day(s) absent']] : [])] };
+      if (k !== 'present') absDates.push([d, D.name]);
+    }
+    const awayDays = (sd.all.a + sd.all.u) / Math.max(1, AGG.sessions.length || 1);
+    s += '<div class="tiles">' + tile('Daily attendance', pct1(sd.rate), fmtD(dates[0]) + ' to ' + fmtDY(dates[dates.length - 1])) +
+      tile('Days away (approx.)', fin(awayDays) ? awayDays.toFixed(1) : '–', int(sd.all.a + sd.all.u) + ' half-days') +
+      tile('Unexplained', int(sd.all.u), 'half-days') + tile('Late', int(sd.all.l), 'half-days') + '</div>';
+    const dv = dowAcc.map(o => tot(o) ? 100 * (o.a + o.u) / tot(o) : NaN);
+    s += '<div class="grid2"><div class="card"><h3>Absences by day of the week</h3><p class="sub">Share of half-days away on each weekday. A spike on one day (often Monday or Friday) is worth a conversation.</p>' +
+      colChart({ cats: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], series: [{ name: 'Absent', color: SERIES[1], vals: dv }], min: 0, max: Math.max(10, Math.ceil(Math.max(...dv.filter(fin), 0) / 10) * 10), h: 220, frac: CW > 900 ? 0.48 : 1, title: 'Absences by weekday' }) +
+      '<h3 style="margin-top:1rem">Days not fully present</h3><div class="tablewrap" style="max-height:300px"><table><thead><tr><th>Date</th><th>What happened</th></tr></thead><tbody>' +
+      (absDates.length ? absDates.slice().reverse().map(([d, n]) => '<tr><td>' + fmtDow(d) + '</td><td>' + n + '</td></tr>').join('') : '<tr><td colspan="2" class="muted">None</td></tr>') + '</tbody></table></div></div>';
+    s += '<div class="card"><h3>Calendar</h3><div class="legend">' + Object.values(DAYSTATE).filter((v, i, a) => a.findIndex(x => x.bg === v.bg && x.txt === v.txt) === i).map(D => '<span><i style="background:' + D.bg + '"></i>' + (D.txt ? '<b>' + D.txt + '</b> ' : '') + D.name + '</span>').join('') + '</div>' + calendar(cells, dates[0], dates[dates.length - 1]) + '</div></div>';
+  }
+  if (!recs.length && !sd) s += empty('No attendance data for this student.');
+  return s;
+}
+
+/* ======================= Events ======================= */
+function setPath(path, val) { const [a, b] = path.split('.'); S[a][b] = val; }
+document.addEventListener('click', e => {
+  const t = e.target.closest('button, [data-goyl], [data-stu]');
+  if (!t) return;
+  if (t.dataset.view) { if (t.dataset.view === 'students' && S.view !== 'student') { S.st.ds = ''; S.st.yl = ''; S.st.form = ''; } S.view = t.dataset.view; S.notices = S.view === 'files' ? S.notices : []; render(); scrollTo(0, 0); return; }
+  if (t.dataset.stu) { if (S.view !== 'student') S.prevView = S.view; S.view = 'student'; S.stuKey = t.dataset.stu; render(); scrollTo(0, 0); return; }
+  if (t.dataset.goyl != null) { S.st = { ...S.st, yl: t.dataset.goyl || '__none', ds: t.dataset.ds || '', form: '', band: '', q: '', sort: 'latest', dir: 1 }; { const i = summaries().findIndex(x => String(x.id) === t.dataset.ds); if (i >= 0) S.st.sort = 'ds' + i; } S.view = 'students'; render(); scrollTo(0, 0); return; }
+  if (t.dataset.remove) { S.files = S.files.filter(f => String(f.id) !== t.dataset.remove); rebuild(); render(); return; }
+  if (t.dataset.up || t.dataset.down) {
+    const ss = realSummaries(), id = t.dataset.up || t.dataset.down, i = ss.findIndex(f => String(f.id) === id), j = i + (t.dataset.up ? -1 : 1);
+    if (j >= 0 && j < ss.length) { [ss[i], ss[j]] = [ss[j], ss[i]]; S.files = [...ss, ...dailies()]; rebuild(); render(); }
+    return;
+  }
+  if (t.dataset.sort) { const k = t.dataset.sort; if (S.st.sort === k) S.st.dir *= -1; else { S.st.sort = k; S.st.dir = 1; } render(); return; }
+  const act = t.dataset.act;
+  if (act === 'pick') $('#fileInput').click();
+  else if (act === 'sample') { S.notices = []; for (const [n, txt] of sampleCSVs()) ingest(n, txt); rebuild(); S.view = 'overview'; render(); }
+  else if (act === 'clear') { S.files = []; S.codeMap = {}; S.notices = []; rebuild(); render(); }
+  else if (act === 'export') exportList();
+  else if (act === 'curyl') { S.st.ds = ''; S.st.yl = ''; S.st.form = ''; render(); }
+  else if (act === 'more') { S.st.limit = 100000; render(); }
+  else if (act === 'back') { S.view = S.prevView || 'students'; render(); }
+  else if (act === 'print') window.print();
+});
+document.addEventListener('click', e => { const th = e.target.closest('th[data-sort]'); if (th) { const k = th.dataset.sort; if (S.st.sort === k) S.st.dir *= -1; else { S.st.sort = k; S.st.dir = 1; } render(); } });
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'metric') { S.metric = t.value; render(); return; }
+  if (t.dataset.set) { setPath(t.dataset.set, t.value); if (t.dataset.set === 'st.yl') S.st.form = ''; render(); return; }
+  if (t.dataset.code != null) { S.codeMap[t.dataset.code] = t.value; buildAgg(); return; }
+  if (t.dataset.label || t.dataset.year) {
+    const f = S.files.find(x => String(x.id) === (t.dataset.label || t.dataset.year));
+    if (!f) return;
+    f.label = t.value.trim() || f.name;
+    const y = f.label.match(/20\d\d/), tm = f.label.match(/\b(?:term|t)\s?([1-4])\b/i);
+    if (y) { f.sortYear = +y[0] + (tm ? +tm[1] / 10 : 0); f.needsYear = false; sortSummaries(); rebuild(); }
+    render(); return;
+  }
+  if (t.id === 'fileInput') { loadFiles([...t.files]); t.value = ''; }
+});
+let qTimer;
+document.addEventListener('input', e => {
+  if (e.target.id === 'stq') {
+    S.st.q = e.target.value; clearTimeout(qTimer);
+    qTimer = setTimeout(() => { const pos = e.target.selectionStart; render(); const el = $('#stq'); el.focus(); el.setSelectionRange(pos, pos); }, 200);
+  }
+});
+['dragenter', 'dragover'].forEach(ev => document.addEventListener(ev, e => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); const d = $('#drop'); if (d) d.classList.add('over'); } }));
+document.addEventListener('dragleave', e => { if (!e.relatedTarget) { const d = $('#drop'); if (d) d.classList.remove('over'); } });
+document.addEventListener('drop', e => { e.preventDefault(); const d = $('#drop'); if (d) d.classList.remove('over'); const fl = [...(e.dataTransfer.files || [])]; if (fl.length) { S.notices = []; loadFiles(fl); } });
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(render, 200); });
+
+/* ======================= Sample data (all names are made up) ======================= */
+function sampleCSVs() {
+  let seed = 20261206;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  const pick = a => a[Math.floor(rnd() * a.length)];
+  const gauss = () => { let u = 0; for (let i = 0; i < 6; i++) u += rnd(); return u - 3; };
+  const FN = ['Ava', 'Liam', 'Mia', 'Noah', 'Isla', 'Oliver', 'Zara', 'Leo', 'Ruby', 'Jack', 'Chloe', 'Kai', 'Amelia', 'Hamish', 'Priya', 'Arjun', 'Lily', 'Ethan', 'Grace', 'Tariq', 'Sienna', 'Lucas', 'Ella', 'Mateo', 'Hannah', 'Finn', 'Nina', 'Archie', 'Layla', 'Hugo', 'Sofia', 'Eli', 'Maya', 'Oscar', 'Aisha', 'Ned', 'Ivy', 'Sami', 'Matilda', 'Rafael', 'Ines', 'Tom', 'Anika', 'Ben', 'Lucy', 'Hassan', 'Freya', 'Jai', 'Willow', 'Max'];
+  const LN = ['Abbott', 'Barnes', 'Chen', 'Dawson', 'Evans', 'Fraser', 'Garcia', 'Huang', 'Ivanov', 'Jensen', 'Kelly', 'Lam', 'Murphy', 'Nguyen', 'O’Brien', 'Patel', 'Quinn', 'Rossi', 'Singh', 'Tran', 'Upton', 'Vella', 'Walsh', 'Xu', 'Young', 'Zhang', 'Ahmed', 'Brennan', 'Costa', 'Doyle', 'Ellis', 'Fitzgerald', 'Grant', 'Hughes', 'Kaur', 'Lee', 'Morales', 'Novak', 'Papadopoulos', 'Reid'];
+  // 2026 students: Years 7-12, 32 each. Earlier years are the same students one/two levels lower (Year 12s of 2024/25 included as extra leavers).
+  let idn = 1000;
+  const students = [];
+  const mkStu = (yl2026) => {
+    const base = Math.min(99.5, 93 + gauss() * 3.2 - (rnd() < 0.12 ? 8 + rnd() * 14 : 0));
+    students.push({ id: 'SAM' + (idn++), first: pick(FN), last: pick(LN), yl26: yl2026, base, drift: gauss() * 1.6 - 0.6, monFri: rnd() < 0.15 });
+  };
+  for (let y = 7; y <= 14; y++) for (let i = 0; i < 32; i++) mkStu(y); // 13 and 14 = graduated before 2026
+  const forms = 'ABCD';
+  const summaryHeader = ['Student', 'ID Code', 'Year Level', 'Form', 'Run', 'Prsnt', 'Late Appr', "Late Un'd", 'Total', 'Counted', 'Non-Counted', "NP Un'd", 'Total', 'Class %', "Ac'td %", 'VCE %', 'Schl %'];
+  const q = v => /[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v);
+  const line = a => a.map(q).join(',');
+  // Victorian 2026 term dates (approximate) and public holidays for the fake daily file.
+  const terms = [['2026-01-28', '2026-04-02'], ['2026-04-20', '2026-06-26'], ['2026-07-13', '2026-09-18'], ['2026-10-05', '2026-12-04']];
+  const hol = new Set(['2026-03-09', '2026-06-08', '2026-11-03']);
+  const days = [];
+  for (const [a, b] of terms) for (let d = a; d <= b; d = addDays(d, 1)) { const w = dow(d); if (w >= 1 && w <= 5 && !hol.has(d)) days.push(d); }
+  const dayEffect = d => {
+    let e = 0; const w = dow(d);
+    if (w === 1) e -= 1.2; if (w === 5) e -= 2.0;
+    if (d >= '2026-06-01' && d <= '2026-06-19') e -= 4.5;             // winter flu weeks
+    if (terms.some(t => t[1] === d)) e -= 6;                           // last day of term
+    if (d === '2026-03-27' || d === '2026-08-14') e -= 3.5;            // made-up low days
+    if (d >= '2026-11-23' && d <= '2026-12-04') e -= 2.5;              // end-of-year slide
+    return e;
+  };
+  const out = [];
+  const daily = [line(['Date', 'Student', 'ID Code', 'Year Level', 'Form', 'AM', 'PM'])];
+  const summaryFor = (year) => {
+    const rows = [line(summaryHeader)];
+    const off = 2026 - year;
+    for (const s of students) {
+      const yl = s.yl26 - off;
+      if (yl < 7 || yl > 12) continue;
+      const form = String(yl).padStart(2, '0') + forms[s.id.charCodeAt(6) % 4];
+      let schl;
+      let prsnt, la, lu, npc, npn, npu;
+      if (year === 2026) {
+        let p = 0, l = 0, a = 0, u = 0;
+        for (const d of days) {
+          const yEff = yl >= 9 && yl <= 10 ? -1.2 : yl === 12 && d > '2026-10-26' ? -25 : 0; // Year 12s leave for exams
+          let pr = (s.base + s.drift + 2.2 + dayEffect(d) + yEff) / 100;
+          if (s.monFri && (dow(d) === 1 || dow(d) === 5)) pr -= 0.12;
+          const absCode = () => { const r = rnd(); return r < 0.18 ? "Not Present Un'd" : r < 0.55 ? 'Sick' : r < 0.7 ? 'Medical/Dental' : r < 0.82 ? 'Family Holiday' : r < 0.92 ? 'Parent Choice' : 'Not Present'; };
+          const here = () => rnd() < 0.03 ? (rnd() < 0.6 ? 'Late' : "Late Un'd") : 'Present';
+          const qq = Math.max(0, 1 - pr), rr = rnd();
+          let sess;
+          if (rr < qq * 0.8) { const c = absCode(); sess = [c, c]; }            // whole day away
+          else if (rr < qq * 1.2) sess = rnd() < 0.5 ? [absCode(), here()] : [here(), absCode()]; // half day
+          else sess = [here(), 'Present'];
+          for (const c of sess) { if (c === 'Present') p++; else if (/Late/.test(c)) { l++; } else if (/Un'd/.test(c)) u++; else a++; }
+          daily.push(line([d.split('-').reverse().join('/'), s.last + ', ' + s.first, s.id, String(yl).padStart(2, '0'), form, sess[0], sess[1]]));
+        }
+        schl = 100 * (p + l) / (p + l + a + u);
+        prsnt = p * 3; la = Math.round(l * 3 * 0.6); lu = l * 3 - la; npc = (a + u) * 3; npn = Math.round(rnd() * 4); npu = u * 3;
+      } else {
+        schl = Math.max(40, Math.min(100, s.base + s.drift * (year - 2025) * -1 + gauss() * 1.5 + (year === 2024 ? 0.8 : 0)));
+        const total = 1100 + Math.round(rnd() * 60);
+        const pres = Math.round(total * schl / 100);
+        npc = total - pres; npu = Math.round(npc * (0.1 + rnd() * 0.25)); npn = Math.round(rnd() * 6);
+        lu = Math.round(rnd() * 6); la = Math.round(rnd() * 8); prsnt = pres - la - lu;
+      }
+      const cls = Math.max(0, Math.min(100, schl + gauss() * 0.8));
+      const actd = Math.min(100, schl + (npc - npu) / Math.max(1, prsnt + la + lu + npc) * 100);
+      rows.push(line([s.last + ', ' + s.first, s.id, String(yl).padStart(2, '0'), form, '', prsnt, la, lu, prsnt + la + lu, npc, npn, npu, npc + npn, cls.toFixed(2), actd.toFixed(2), yl >= 11 ? cls.toFixed(2) : '', schl.toFixed(2)]));
+    }
+    return rows.join('\r\n');
+  };
+  out.push(['2024 Attendance By Students (SAMPLE).csv', summaryFor(2024)]);
+  out.push(['2025 Attendance By Students (SAMPLE).csv', summaryFor(2025)]);
+  out.push(['2026 Attendance By Students (SAMPLE).csv', summaryFor(2026)]);
+  out.push(['2026 Half Day Attendance (SAMPLE).csv', daily.join('\r\n')]);
+  return out;
+}
+window.__sampleCSVs = sampleCSVs;
+
+render();
+</script>
+</body>
+</html>

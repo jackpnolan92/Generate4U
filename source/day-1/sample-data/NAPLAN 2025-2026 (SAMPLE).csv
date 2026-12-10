@@ -1,0 +1,641 @@
+Student,ID Code,Year Level,Test,Domain,Date,Scale Score,Proficiency Level
+"Garcia, Ned",SAM1032,07,NAPLAN 2025,Reading,2025-03-12,497,Developing
+"Garcia, Ned",SAM1032,07,NAPLAN 2025,Writing,2025-03-12,543,Strong
+"Garcia, Ned",SAM1032,07,NAPLAN 2025,Spelling,2025-03-12,494,Developing
+"Garcia, Ned",SAM1032,07,NAPLAN 2025,Grammar and Punctuation,2025-03-12,522,Strong
+"Garcia, Ned",SAM1032,07,NAPLAN 2025,Numeracy,2025-03-12,498,Developing
+"Zhang, Eli",SAM1033,07,NAPLAN 2025,Reading,2025-03-12,530,Strong
+"Zhang, Eli",SAM1033,07,NAPLAN 2025,Writing,2025-03-12,526,Strong
+"Zhang, Eli",SAM1033,07,NAPLAN 2025,Spelling,2025-03-12,515,Developing
+"Zhang, Eli",SAM1033,07,NAPLAN 2025,Grammar and Punctuation,2025-03-12,627,Exceeding
+"Zhang, Eli",SAM1033,07,NAPLAN 2025,Numeracy,2025-03-12,564,Strong
+"Walsh, Lucy",SAM1034,07,NAPLAN 2025,Reading,2025-03-12,550,Strong
+"Walsh, Lucy",SAM1034,07,NAPLAN 2025,Writing,2025-03-12,582,Strong
+"Walsh, Lucy",SAM1034,07,NAPLAN 2025,Spelling,2025-03-12,668,Exceeding
+"Walsh, Lucy",SAM1034,07,NAPLAN 2025,Grammar and Punctuation,2025-03-12,603,Strong
+"Walsh, Lucy",SAM1034,07,NAPLAN 2025,Numeracy,2025-03-12,562,Strong
+"Nguyen, Willow",SAM1035,07,NAPLAN 2025,Reading,2025-03-12,442,Needs additional support
+"Nguyen, Willow",SAM1035,07,NAPLAN 2025,Writing,2025-03-12,518,Developing
+"Nguyen, Willow",SAM1035,07,NAPLAN 2025,Spelling,2025-03-12,536,Strong
+"Nguyen, Willow",SAM1035,07,NAPLAN 2025,Grammar and Punctuation,2025-03-12,499,Developing
+"Nguyen, Willow",SAM1035,07,NAPLAN 2025,Numeracy,2025-03-12,524,Strong
+"Abbott, Jai",SAM1036,07,NAPLAN 2025,Reading,2025-03-12,581,Strong
+"Abbott, Jai",SAM1036,07,NAPLAN 2025,Writing,2025-03-12,575,Strong
+"Abbott, Jai",SAM1036,07,NAPLAN 2025,Spelling,2025-03-12,538,Strong
+"Abbott, Jai",SAM1036,07,NAPLAN 2025,Grammar and Punctuation,2025-03-12,519,Developing
+"Abbott, Jai",SAM1036,07,NAPLAN 2025,Numeracy,2025-03-12,564,Strong
+"Quinn, Lucy",SAM1037,07,NAPLAN 2025,Reading,2025-03-12,540,Strong
+"Quinn, Lucy",SAM1037,07,NAPLAN 2025,Writing,2025-03-12,502,Developing
+"Quinn, Lucy",SAM1037,07,NAPLAN 2025,Spelling,2025-03-12,474,Developing
+"Quinn, Lucy",SAM1037,07,NAPLAN 2025,Grammar and Punctuation,2025-03-12,525,Strong
+"Quinn, Lucy",SAM1037,07,NAPLAN 2025,Numeracy,2025-03-12,600,Strong
+"Dawson, Ruby",SAM1038,07,NAPLAN 2025,Reading,2025-03-12,585,Strong
+"Dawson, Ruby",SAM1038,07,NAPLAN 2025,Writing,2025-03-12,562,Strong
+"Dawson, Ruby",SAM1038,07,NAPLAN 2025,Spelling,2025-03-12,641,Exceeding
+"Dawson, Ruby",SAM1038,07,NAPLAN 2025,Grammar and Punctuation,2025-03-12,538,Strong
+"Dawson, Ruby",SAM1038,07,NAPLAN 2025,Numeracy,2025-03-12,602,Strong
+"Lam, Matilda",SAM1039,07,NAPLAN 2025,Reading,2025-03-12,555,Strong
+"Lam, Matilda",SAM1039,07,NAPLAN 2025,Writing,2025-03-12,498,Developing
+"Lam, Matilda",SAM1039,07,NAPLAN 2025,Spelling,2025-03-12,555,Strong
+"Lam, Matilda",SAM1039,07,NAPLAN 2025,Grammar and Punctuation,2025-03-12,457,Developing
+"Lam, Matilda",SAM1039,07,NAPLAN 2025,Numeracy,2025-03-12,522,Strong
+"Barnes, Oscar",SAM1040,07,NAPLAN 2025,Reading,2025-03-12,497,Developing
+"Barnes, Oscar",SAM1040,07,NAPLAN 2025,Writing,2025-03-12,430,Needs additional support
+"Barnes, Oscar",SAM1040,07,NAPLAN 2025,Spelling,2025-03-12,489,Developing
+"Barnes, Oscar",SAM1040,07,NAPLAN 2025,Grammar and Punctuation,2025-03-12,460,Developing
+"Barnes, Oscar",SAM1040,07,NAPLAN 2025,Numeracy,2025-03-12,521,Strong
+"Zhang, Arjun",SAM1041,07,NAPLAN 2025,Reading,2025-03-12,436,Needs additional support
+"Zhang, Arjun",SAM1041,07,NAPLAN 2025,Writing,2025-03-12,489,Developing
+"Zhang, Arjun",SAM1041,07,NAPLAN 2025,Spelling,2025-03-12,432,Needs additional support
+"Zhang, Arjun",SAM1041,07,NAPLAN 2025,Grammar and Punctuation,2025-03-12,447,Needs additional support
+"Zhang, Arjun",SAM1041,07,NAPLAN 2025,Numeracy,2025-03-12,498,Developing
+"Zhang, Jack",SAM1042,07,NAPLAN 2025,Reading,2025-03-12,512,Developing
+"Zhang, Jack",SAM1042,07,NAPLAN 2025,Writing,2025-03-12,438,Needs additional support
+"Zhang, Jack",SAM1042,07,NAPLAN 2025,Spelling,2025-03-12,380,Needs additional support
+"Zhang, Jack",SAM1042,07,NAPLAN 2025,Grammar and Punctuation,2025-03-12,508,Developing
+"Zhang, Jack",SAM1042,07,NAPLAN 2025,Numeracy,2025-03-12,479,Developing
+"Fitzgerald, Freya",SAM1043,07,NAPLAN 2025,Reading,2025-03-12,522,Strong
+"Fitzgerald, Freya",SAM1043,07,NAPLAN 2025,Writing,2025-03-12,496,Developing
+"Fitzgerald, Freya",SAM1043,07,NAPLAN 2025,Spelling,2025-03-12,584,Strong
+"Fitzgerald, Freya",SAM1043,07,NAPLAN 2025,Grammar and Punctuation,2025-03-12,494,Developing
+"Fitzgerald, Freya",SAM1043,07,NAPLAN 2025,Numeracy,2025-03-12,565,Strong
+"Fitzgerald, Grace",SAM1044,07,NAPLAN 2025,Reading,2025-03-12,380,Needs additional support
+"Fitzgerald, Grace",SAM1044,07,NAPLAN 2025,Writing,2025-03-12,437,Needs additional support
+"Fitzgerald, Grace",SAM1044,07,NAPLAN 2025,Spelling,2025-03-12,405,Needs additional support
+"Fitzgerald, Grace",SAM1044,07,NAPLAN 2025,Grammar and Punctuation,2025-03-12,446,Needs additional support
+"Fitzgerald, Grace",SAM1044,07,NAPLAN 2025,Numeracy,2025-03-12,447,Needs additional support
+"Chen, Layla",SAM1045,07,NAPLAN 2025,Reading,2025-03-12,515,Developing
+"Chen, Layla",SAM1045,07,NAPLAN 2025,Writing,2025-03-12,529,Strong
+"Chen, Layla",SAM1045,07,NAPLAN 2025,Spelling,2025-03-12,524,Strong
+"Chen, Layla",SAM1045,07,NAPLAN 2025,Grammar and Punctuation,2025-03-12,444,Needs additional support
+"Chen, Layla",SAM1045,07,NAPLAN 2025,Numeracy,2025-03-12,439,Needs additional support
+"Ahmed, Hassan",SAM1046,07,NAPLAN 2025,Reading,2025-03-12,606,Strong
+"Ahmed, Hassan",SAM1046,07,NAPLAN 2025,Writing,2025-03-12,521,Strong
+"Ahmed, Hassan",SAM1046,07,NAPLAN 2025,Spelling,2025-03-12,559,Strong
+"Ahmed, Hassan",SAM1046,07,NAPLAN 2025,Grammar and Punctuation,2025-03-12,581,Strong
+"Ahmed, Hassan",SAM1046,07,NAPLAN 2025,Numeracy,2025-03-12,595,Strong
+"Morales, Max",SAM1047,07,NAPLAN 2025,Reading,2025-03-12,587,Strong
+"Morales, Max",SAM1047,07,NAPLAN 2025,Writing,2025-03-12,623,Exceeding
+"Morales, Max",SAM1047,07,NAPLAN 2025,Spelling,2025-03-12,552,Strong
+"Morales, Max",SAM1047,07,NAPLAN 2025,Grammar and Punctuation,2025-03-12,604,Strong
+"Morales, Max",SAM1047,07,NAPLAN 2025,Numeracy,2025-03-12,598,Strong
+"Evans, Eli",SAM1048,07,NAPLAN 2025,Reading,2025-03-12,462,Developing
+"Evans, Eli",SAM1048,07,NAPLAN 2025,Writing,2025-03-12,392,Needs additional support
+"Evans, Eli",SAM1048,07,NAPLAN 2025,Spelling,2025-03-12,401,Needs additional support
+"Evans, Eli",SAM1048,07,NAPLAN 2025,Grammar and Punctuation,2025-03-12,519,Developing
+"Evans, Eli",SAM1048,07,NAPLAN 2025,Numeracy,2025-03-12,420,Needs additional support
+"Lam, Kai",SAM1049,07,NAPLAN 2025,Reading,2025-03-12,553,Strong
+"Lam, Kai",SAM1049,07,NAPLAN 2025,Writing,2025-03-12,543,Strong
+"Lam, Kai",SAM1049,07,NAPLAN 2025,Spelling,2025-03-12,591,Strong
+"Lam, Kai",SAM1049,07,NAPLAN 2025,Grammar and Punctuation,2025-03-12,625,Exceeding
+"Lam, Kai",SAM1049,07,NAPLAN 2025,Numeracy,2025-03-12,551,Strong
+"Walsh, Amelia",SAM1050,07,NAPLAN 2025,Reading,2025-03-12,544,Strong
+"Walsh, Amelia",SAM1050,07,NAPLAN 2025,Writing,2025-03-12,596,Strong
+"Walsh, Amelia",SAM1050,07,NAPLAN 2025,Spelling,2025-03-12,606,Strong
+"Walsh, Amelia",SAM1050,07,NAPLAN 2025,Grammar and Punctuation,2025-03-12,547,Strong
+"Walsh, Amelia",SAM1050,07,NAPLAN 2025,Numeracy,2025-03-12,544,Strong
+"Lee, Ivy",SAM1051,07,NAPLAN 2025,Reading,2025-03-12,691,Exceeding
+"Lee, Ivy",SAM1051,07,NAPLAN 2025,Writing,2025-03-12,583,Strong
+"Lee, Ivy",SAM1051,07,NAPLAN 2025,Spelling,2025-03-12,595,Strong
+"Lee, Ivy",SAM1051,07,NAPLAN 2025,Grammar and Punctuation,2025-03-12,619,Exceeding
+"Lee, Ivy",SAM1051,07,NAPLAN 2025,Numeracy,2025-03-12,664,Exceeding
+"Vella, Amelia",SAM1052,07,NAPLAN 2025,Reading,2025-03-12,609,Strong
+"Vella, Amelia",SAM1052,07,NAPLAN 2025,Writing,2025-03-12,455,Developing
+"Vella, Amelia",SAM1052,07,NAPLAN 2025,Spelling,2025-03-12,561,Strong
+"Vella, Amelia",SAM1052,07,NAPLAN 2025,Grammar and Punctuation,2025-03-12,515,Developing
+"Vella, Amelia",SAM1052,07,NAPLAN 2025,Numeracy,2025-03-12,517,Developing
+"Ahmed, Hugo",SAM1053,07,NAPLAN 2025,Reading,2025-03-12,374,Needs additional support
+"Ahmed, Hugo",SAM1053,07,NAPLAN 2025,Writing,2025-03-12,447,Needs additional support
+"Ahmed, Hugo",SAM1053,07,NAPLAN 2025,Spelling,2025-03-12,457,Developing
+"Ahmed, Hugo",SAM1053,07,NAPLAN 2025,Grammar and Punctuation,2025-03-12,443,Needs additional support
+"Ahmed, Hugo",SAM1053,07,NAPLAN 2025,Numeracy,2025-03-12,481,Developing
+"Nguyen, Max",SAM1054,07,NAPLAN 2025,Reading,2025-03-12,572,Strong
+"Nguyen, Max",SAM1054,07,NAPLAN 2025,Writing,2025-03-12,609,Strong
+"Nguyen, Max",SAM1054,07,NAPLAN 2025,Spelling,2025-03-12,589,Strong
+"Nguyen, Max",SAM1054,07,NAPLAN 2025,Grammar and Punctuation,2025-03-12,578,Strong
+"Nguyen, Max",SAM1054,07,NAPLAN 2025,Numeracy,2025-03-12,526,Strong
+"Papadopoulos, Layla",SAM1055,07,NAPLAN 2025,Reading,2025-03-12,451,Developing
+"Papadopoulos, Layla",SAM1055,07,NAPLAN 2025,Writing,2025-03-12,509,Developing
+"Papadopoulos, Layla",SAM1055,07,NAPLAN 2025,Spelling,2025-03-12,487,Developing
+"Papadopoulos, Layla",SAM1055,07,NAPLAN 2025,Grammar and Punctuation,2025-03-12,431,Needs additional support
+"Papadopoulos, Layla",SAM1055,07,NAPLAN 2025,Numeracy,2025-03-12,516,Developing
+"Ahmed, Priya",SAM1056,07,NAPLAN 2025,Reading,2025-03-12,452,Developing
+"Ahmed, Priya",SAM1056,07,NAPLAN 2025,Writing,2025-03-12,524,Strong
+"Ahmed, Priya",SAM1056,07,NAPLAN 2025,Spelling,2025-03-12,473,Developing
+"Ahmed, Priya",SAM1056,07,NAPLAN 2025,Grammar and Punctuation,2025-03-12,651,Exceeding
+"Ahmed, Priya",SAM1056,07,NAPLAN 2025,Numeracy,2025-03-12,515,Developing
+"Papadopoulos, Leo",SAM1057,07,NAPLAN 2025,Reading,2025-03-12,594,Strong
+"Papadopoulos, Leo",SAM1057,07,NAPLAN 2025,Writing,2025-03-12,497,Developing
+"Papadopoulos, Leo",SAM1057,07,NAPLAN 2025,Spelling,2025-03-12,537,Strong
+"Papadopoulos, Leo",SAM1057,07,NAPLAN 2025,Grammar and Punctuation,2025-03-12,542,Strong
+"Papadopoulos, Leo",SAM1057,07,NAPLAN 2025,Numeracy,2025-03-12,652,Exceeding
+"Morales, Ivy",SAM1058,07,NAPLAN 2025,Reading,2025-03-12,481,Developing
+"Morales, Ivy",SAM1058,07,NAPLAN 2025,Writing,2025-03-12,509,Developing
+"Morales, Ivy",SAM1058,07,NAPLAN 2025,Spelling,2025-03-12,490,Developing
+"Morales, Ivy",SAM1058,07,NAPLAN 2025,Grammar and Punctuation,2025-03-12,535,Strong
+"Morales, Ivy",SAM1058,07,NAPLAN 2025,Numeracy,2025-03-12,512,Developing
+"Walsh, Anika",SAM1059,07,NAPLAN 2025,Reading,2025-03-12,592,Strong
+"Walsh, Anika",SAM1059,07,NAPLAN 2025,Writing,2025-03-12,643,Exceeding
+"Walsh, Anika",SAM1059,07,NAPLAN 2025,Spelling,2025-03-12,616,Exceeding
+"Walsh, Anika",SAM1059,07,NAPLAN 2025,Grammar and Punctuation,2025-03-12,540,Strong
+"Walsh, Anika",SAM1059,07,NAPLAN 2025,Numeracy,2025-03-12,547,Strong
+"Barnes, Max",SAM1060,07,NAPLAN 2025,Reading,2025-03-12,491,Developing
+"Barnes, Max",SAM1060,07,NAPLAN 2025,Writing,2025-03-12,467,Developing
+"Barnes, Max",SAM1060,07,NAPLAN 2025,Spelling,2025-03-12,526,Strong
+"Barnes, Max",SAM1060,07,NAPLAN 2025,Grammar and Punctuation,2025-03-12,530,Strong
+"Barnes, Max",SAM1060,07,NAPLAN 2025,Numeracy,2025-03-12,523,Strong
+"Ahmed, Lucas",SAM1061,07,NAPLAN 2025,Reading,2025-03-12,550,Strong
+"Ahmed, Lucas",SAM1061,07,NAPLAN 2025,Writing,2025-03-12,541,Strong
+"Ahmed, Lucas",SAM1061,07,NAPLAN 2025,Spelling,2025-03-12,521,Strong
+"Ahmed, Lucas",SAM1061,07,NAPLAN 2025,Grammar and Punctuation,2025-03-12,543,Strong
+"Ahmed, Lucas",SAM1061,07,NAPLAN 2025,Numeracy,2025-03-12,568,Strong
+"Morales, Matilda",SAM1062,07,NAPLAN 2025,Reading,2025-03-12,541,Strong
+"Morales, Matilda",SAM1062,07,NAPLAN 2025,Writing,2025-03-12,559,Strong
+"Morales, Matilda",SAM1062,07,NAPLAN 2025,Spelling,2025-03-12,535,Strong
+"Morales, Matilda",SAM1062,07,NAPLAN 2025,Grammar and Punctuation,2025-03-12,616,Exceeding
+"Morales, Matilda",SAM1062,07,NAPLAN 2025,Numeracy,2025-03-12,554,Strong
+"Vella, Ava",SAM1063,07,NAPLAN 2025,Reading,2025-03-12,443,Needs additional support
+"Vella, Ava",SAM1063,07,NAPLAN 2025,Writing,2025-03-12,465,Developing
+"Vella, Ava",SAM1063,07,NAPLAN 2025,Spelling,2025-03-12,438,Needs additional support
+"Vella, Ava",SAM1063,07,NAPLAN 2025,Grammar and Punctuation,2025-03-12,440,Needs additional support
+"Vella, Ava",SAM1063,07,NAPLAN 2025,Numeracy,2025-03-12,518,Developing
+"Singh, Freya",SAM1096,09,NAPLAN 2025,Reading,2025-03-12,666,Exceeding
+"Singh, Freya",SAM1096,09,NAPLAN 2025,Writing,2025-03-12,590,Strong
+"Singh, Freya",SAM1096,09,NAPLAN 2025,Spelling,2025-03-12,766,Exceeding
+"Singh, Freya",SAM1096,09,NAPLAN 2025,Grammar and Punctuation,2025-03-12,648,Strong
+"Singh, Freya",SAM1096,09,NAPLAN 2025,Numeracy,2025-03-12,713,Exceeding
+"Lam, Ella",SAM1097,09,NAPLAN 2025,Reading,2025-03-12,482,Needs additional support
+"Lam, Ella",SAM1097,09,NAPLAN 2025,Writing,2025-03-12,437,Needs additional support
+"Lam, Ella",SAM1097,09,NAPLAN 2025,Spelling,2025-03-12,471,Needs additional support
+"Lam, Ella",SAM1097,09,NAPLAN 2025,Grammar and Punctuation,2025-03-12,481,Needs additional support
+"Lam, Ella",SAM1097,09,NAPLAN 2025,Numeracy,2025-03-12,496,Developing
+"Murphy, Priya",SAM1098,09,NAPLAN 2025,Reading,2025-03-12,622,Strong
+"Murphy, Priya",SAM1098,09,NAPLAN 2025,Writing,2025-03-12,650,Exceeding
+"Murphy, Priya",SAM1098,09,NAPLAN 2025,Spelling,2025-03-12,717,Exceeding
+"Murphy, Priya",SAM1098,09,NAPLAN 2025,Grammar and Punctuation,2025-03-12,561,Strong
+"Murphy, Priya",SAM1098,09,NAPLAN 2025,Numeracy,2025-03-12,629,Strong
+"Reid, Matilda",SAM1099,09,NAPLAN 2025,Reading,2025-03-12,628,Strong
+"Reid, Matilda",SAM1099,09,NAPLAN 2025,Writing,2025-03-12,601,Strong
+"Reid, Matilda",SAM1099,09,NAPLAN 2025,Spelling,2025-03-12,647,Strong
+"Reid, Matilda",SAM1099,09,NAPLAN 2025,Grammar and Punctuation,2025-03-12,619,Strong
+"Reid, Matilda",SAM1099,09,NAPLAN 2025,Numeracy,2025-03-12,646,Strong
+"Rossi, Anika",SAM1100,09,NAPLAN 2025,Reading,2025-03-12,557,Developing
+"Rossi, Anika",SAM1100,09,NAPLAN 2025,Writing,2025-03-12,580,Strong
+"Rossi, Anika",SAM1100,09,NAPLAN 2025,Spelling,2025-03-12,551,Developing
+"Rossi, Anika",SAM1100,09,NAPLAN 2025,Grammar and Punctuation,2025-03-12,555,Developing
+"Rossi, Anika",SAM1100,09,NAPLAN 2025,Numeracy,2025-03-12,509,Developing
+"Morales, Aisha",SAM1101,09,NAPLAN 2025,Reading,2025-03-12,572,Strong
+"Morales, Aisha",SAM1101,09,NAPLAN 2025,Writing,2025-03-12,553,Developing
+"Morales, Aisha",SAM1101,09,NAPLAN 2025,Spelling,2025-03-12,553,Developing
+"Morales, Aisha",SAM1101,09,NAPLAN 2025,Grammar and Punctuation,2025-03-12,569,Strong
+"Morales, Aisha",SAM1101,09,NAPLAN 2025,Numeracy,2025-03-12,536,Developing
+"Reid, Jack",SAM1102,09,NAPLAN 2025,Reading,2025-03-12,669,Exceeding
+"Reid, Jack",SAM1102,09,NAPLAN 2025,Writing,2025-03-12,656,Exceeding
+"Reid, Jack",SAM1102,09,NAPLAN 2025,Spelling,2025-03-12,639,Strong
+"Reid, Jack",SAM1102,09,NAPLAN 2025,Grammar and Punctuation,2025-03-12,694,Exceeding
+"Reid, Jack",SAM1102,09,NAPLAN 2025,Numeracy,2025-03-12,643,Strong
+"Morales, Sofia",SAM1103,09,NAPLAN 2025,Reading,2025-03-12,539,Developing
+"Morales, Sofia",SAM1103,09,NAPLAN 2025,Writing,2025-03-12,580,Strong
+"Morales, Sofia",SAM1103,09,NAPLAN 2025,Spelling,2025-03-12,570,Strong
+"Morales, Sofia",SAM1103,09,NAPLAN 2025,Grammar and Punctuation,2025-03-12,512,Developing
+"Morales, Sofia",SAM1103,09,NAPLAN 2025,Numeracy,2025-03-12,552,Developing
+"Novak, Mia",SAM1104,09,NAPLAN 2025,Reading,2025-03-12,500,Developing
+"Novak, Mia",SAM1104,09,NAPLAN 2025,Writing,2025-03-12,589,Strong
+"Novak, Mia",SAM1104,09,NAPLAN 2025,Spelling,2025-03-12,485,Needs additional support
+"Novak, Mia",SAM1104,09,NAPLAN 2025,Grammar and Punctuation,2025-03-12,485,Needs additional support
+"Novak, Mia",SAM1104,09,NAPLAN 2025,Numeracy,2025-03-12,472,Needs additional support
+"Young, Noah",SAM1105,09,NAPLAN 2025,Reading,2025-03-12,591,Strong
+"Young, Noah",SAM1105,09,NAPLAN 2025,Writing,2025-03-12,520,Developing
+"Young, Noah",SAM1105,09,NAPLAN 2025,Spelling,2025-03-12,571,Strong
+"Young, Noah",SAM1105,09,NAPLAN 2025,Grammar and Punctuation,2025-03-12,544,Developing
+"Young, Noah",SAM1105,09,NAPLAN 2025,Numeracy,2025-03-12,511,Developing
+"Chen, Amelia",SAM1106,09,NAPLAN 2025,Reading,2025-03-12,571,Strong
+"Chen, Amelia",SAM1106,09,NAPLAN 2025,Writing,2025-03-12,529,Developing
+"Chen, Amelia",SAM1106,09,NAPLAN 2025,Spelling,2025-03-12,531,Developing
+"Chen, Amelia",SAM1106,09,NAPLAN 2025,Grammar and Punctuation,2025-03-12,606,Strong
+"Chen, Amelia",SAM1106,09,NAPLAN 2025,Numeracy,2025-03-12,619,Strong
+"Rossi, Ivy",SAM1107,09,NAPLAN 2025,Reading,2025-03-12,660,Exceeding
+"Rossi, Ivy",SAM1107,09,NAPLAN 2025,Writing,2025-03-12,567,Strong
+"Rossi, Ivy",SAM1107,09,NAPLAN 2025,Spelling,2025-03-12,609,Strong
+"Rossi, Ivy",SAM1107,09,NAPLAN 2025,Grammar and Punctuation,2025-03-12,629,Strong
+"Rossi, Ivy",SAM1107,09,NAPLAN 2025,Numeracy,2025-03-12,565,Strong
+"Barnes, Rafael",SAM1108,09,NAPLAN 2025,Reading,2025-03-12,703,Exceeding
+"Barnes, Rafael",SAM1108,09,NAPLAN 2025,Writing,2025-03-12,629,Strong
+"Barnes, Rafael",SAM1108,09,NAPLAN 2025,Spelling,2025-03-12,637,Strong
+"Barnes, Rafael",SAM1108,09,NAPLAN 2025,Grammar and Punctuation,2025-03-12,631,Strong
+"Barnes, Rafael",SAM1108,09,NAPLAN 2025,Numeracy,2025-03-12,596,Strong
+"Costa, Sienna",SAM1109,09,NAPLAN 2025,Reading,2025-03-12,505,Developing
+"Costa, Sienna",SAM1109,09,NAPLAN 2025,Writing,2025-03-12,495,Developing
+"Costa, Sienna",SAM1109,09,NAPLAN 2025,Spelling,2025-03-12,474,Needs additional support
+"Costa, Sienna",SAM1109,09,NAPLAN 2025,Grammar and Punctuation,2025-03-12,451,Needs additional support
+"Costa, Sienna",SAM1109,09,NAPLAN 2025,Numeracy,2025-03-12,496,Developing
+"Kelly, Tom",SAM1110,09,NAPLAN 2025,Reading,2025-03-12,548,Developing
+"Kelly, Tom",SAM1110,09,NAPLAN 2025,Writing,2025-03-12,557,Developing
+"Kelly, Tom",SAM1110,09,NAPLAN 2025,Spelling,2025-03-12,535,Developing
+"Kelly, Tom",SAM1110,09,NAPLAN 2025,Grammar and Punctuation,2025-03-12,606,Strong
+"Kelly, Tom",SAM1110,09,NAPLAN 2025,Numeracy,2025-03-12,610,Strong
+"Walsh, Isla",SAM1111,09,NAPLAN 2025,Reading,2025-03-12,587,Strong
+"Walsh, Isla",SAM1111,09,NAPLAN 2025,Writing,2025-03-12,584,Strong
+"Walsh, Isla",SAM1111,09,NAPLAN 2025,Spelling,2025-03-12,499,Developing
+"Walsh, Isla",SAM1111,09,NAPLAN 2025,Grammar and Punctuation,2025-03-12,516,Developing
+"Walsh, Isla",SAM1111,09,NAPLAN 2025,Numeracy,2025-03-12,595,Strong
+"Barnes, Eli",SAM1112,09,NAPLAN 2025,Reading,2025-03-12,631,Strong
+"Barnes, Eli",SAM1112,09,NAPLAN 2025,Writing,2025-03-12,672,Exceeding
+"Barnes, Eli",SAM1112,09,NAPLAN 2025,Spelling,2025-03-12,625,Strong
+"Barnes, Eli",SAM1112,09,NAPLAN 2025,Grammar and Punctuation,2025-03-12,635,Strong
+"Barnes, Eli",SAM1112,09,NAPLAN 2025,Numeracy,2025-03-12,586,Strong
+"Morales, Anika",SAM1113,09,NAPLAN 2025,Reading,2025-03-12,647,Strong
+"Morales, Anika",SAM1113,09,NAPLAN 2025,Writing,2025-03-12,584,Strong
+"Morales, Anika",SAM1113,09,NAPLAN 2025,Spelling,2025-03-12,591,Strong
+"Morales, Anika",SAM1113,09,NAPLAN 2025,Grammar and Punctuation,2025-03-12,640,Strong
+"Morales, Anika",SAM1113,09,NAPLAN 2025,Numeracy,2025-03-12,621,Strong
+"Tran, Sofia",SAM1114,09,NAPLAN 2025,Reading,2025-03-12,649,Strong
+"Tran, Sofia",SAM1114,09,NAPLAN 2025,Writing,2025-03-12,676,Exceeding
+"Tran, Sofia",SAM1114,09,NAPLAN 2025,Spelling,2025-03-12,660,Exceeding
+"Tran, Sofia",SAM1114,09,NAPLAN 2025,Grammar and Punctuation,2025-03-12,706,Exceeding
+"Tran, Sofia",SAM1114,09,NAPLAN 2025,Numeracy,2025-03-12,634,Strong
+"Vella, Hassan",SAM1115,09,NAPLAN 2025,Reading,2025-03-12,601,Strong
+"Vella, Hassan",SAM1115,09,NAPLAN 2025,Writing,2025-03-12,608,Strong
+"Vella, Hassan",SAM1115,09,NAPLAN 2025,Spelling,2025-03-12,634,Strong
+"Vella, Hassan",SAM1115,09,NAPLAN 2025,Grammar and Punctuation,2025-03-12,519,Developing
+"Vella, Hassan",SAM1115,09,NAPLAN 2025,Numeracy,2025-03-12,628,Strong
+"Vella, Lily",SAM1116,09,NAPLAN 2025,Reading,2025-03-12,553,Developing
+"Vella, Lily",SAM1116,09,NAPLAN 2025,Writing,2025-03-12,495,Developing
+"Vella, Lily",SAM1116,09,NAPLAN 2025,Spelling,2025-03-12,545,Developing
+"Vella, Lily",SAM1116,09,NAPLAN 2025,Grammar and Punctuation,2025-03-12,527,Developing
+"Vella, Lily",SAM1116,09,NAPLAN 2025,Numeracy,2025-03-12,518,Developing
+"Barnes, Oscar",SAM1117,09,NAPLAN 2025,Reading,2025-03-12,524,Developing
+"Barnes, Oscar",SAM1117,09,NAPLAN 2025,Writing,2025-03-12,496,Developing
+"Barnes, Oscar",SAM1117,09,NAPLAN 2025,Spelling,2025-03-12,562,Strong
+"Barnes, Oscar",SAM1117,09,NAPLAN 2025,Grammar and Punctuation,2025-03-12,520,Developing
+"Barnes, Oscar",SAM1117,09,NAPLAN 2025,Numeracy,2025-03-12,538,Developing
+"Novak, Mateo",SAM1118,09,NAPLAN 2025,Reading,2025-03-12,543,Developing
+"Novak, Mateo",SAM1118,09,NAPLAN 2025,Writing,2025-03-12,613,Strong
+"Novak, Mateo",SAM1118,09,NAPLAN 2025,Spelling,2025-03-12,562,Strong
+"Novak, Mateo",SAM1118,09,NAPLAN 2025,Grammar and Punctuation,2025-03-12,624,Strong
+"Novak, Mateo",SAM1118,09,NAPLAN 2025,Numeracy,2025-03-12,615,Strong
+"Hughes, Eli",SAM1119,09,NAPLAN 2025,Reading,2025-03-12,637,Strong
+"Hughes, Eli",SAM1119,09,NAPLAN 2025,Writing,2025-03-12,621,Strong
+"Hughes, Eli",SAM1119,09,NAPLAN 2025,Spelling,2025-03-12,572,Strong
+"Hughes, Eli",SAM1119,09,NAPLAN 2025,Grammar and Punctuation,2025-03-12,599,Strong
+"Hughes, Eli",SAM1119,09,NAPLAN 2025,Numeracy,2025-03-12,622,Strong
+"Murphy, Hassan",SAM1120,09,NAPLAN 2025,Reading,2025-03-12,539,Developing
+"Murphy, Hassan",SAM1120,09,NAPLAN 2025,Writing,2025-03-12,476,Needs additional support
+"Murphy, Hassan",SAM1120,09,NAPLAN 2025,Spelling,2025-03-12,540,Developing
+"Murphy, Hassan",SAM1120,09,NAPLAN 2025,Grammar and Punctuation,2025-03-12,511,Developing
+"Murphy, Hassan",SAM1120,09,NAPLAN 2025,Numeracy,2025-03-12,476,Needs additional support
+"Jensen, Mateo",SAM1121,09,NAPLAN 2025,Reading,2025-03-12,562,Strong
+"Jensen, Mateo",SAM1121,09,NAPLAN 2025,Writing,2025-03-12,622,Strong
+"Jensen, Mateo",SAM1121,09,NAPLAN 2025,Spelling,2025-03-12,601,Strong
+"Jensen, Mateo",SAM1121,09,NAPLAN 2025,Grammar and Punctuation,2025-03-12,529,Developing
+"Jensen, Mateo",SAM1121,09,NAPLAN 2025,Numeracy,2025-03-12,498,Developing
+"Dawson, Hugo",SAM1122,09,NAPLAN 2025,Reading,2025-03-12,542,Developing
+"Dawson, Hugo",SAM1122,09,NAPLAN 2025,Writing,2025-03-12,548,Developing
+"Dawson, Hugo",SAM1122,09,NAPLAN 2025,Spelling,2025-03-12,584,Strong
+"Dawson, Hugo",SAM1122,09,NAPLAN 2025,Grammar and Punctuation,2025-03-12,661,Exceeding
+"Dawson, Hugo",SAM1122,09,NAPLAN 2025,Numeracy,2025-03-12,622,Strong
+"Lam, Max",SAM1123,09,NAPLAN 2025,Reading,2025-03-12,617,Strong
+"Lam, Max",SAM1123,09,NAPLAN 2025,Writing,2025-03-12,575,Strong
+"Lam, Max",SAM1123,09,NAPLAN 2025,Spelling,2025-03-12,654,Exceeding
+"Lam, Max",SAM1123,09,NAPLAN 2025,Grammar and Punctuation,2025-03-12,591,Strong
+"Lam, Max",SAM1123,09,NAPLAN 2025,Numeracy,2025-03-12,598,Strong
+"Tran, Eli",SAM1124,09,NAPLAN 2025,Reading,2025-03-12,687,Exceeding
+"Tran, Eli",SAM1124,09,NAPLAN 2025,Writing,2025-03-12,725,Exceeding
+"Tran, Eli",SAM1124,09,NAPLAN 2025,Spelling,2025-03-12,679,Exceeding
+"Tran, Eli",SAM1124,09,NAPLAN 2025,Grammar and Punctuation,2025-03-12,642,Strong
+"Tran, Eli",SAM1124,09,NAPLAN 2025,Numeracy,2025-03-12,657,Exceeding
+"Lee, Oliver",SAM1125,09,NAPLAN 2025,Reading,2025-03-12,592,Strong
+"Lee, Oliver",SAM1125,09,NAPLAN 2025,Writing,2025-03-12,551,Developing
+"Lee, Oliver",SAM1125,09,NAPLAN 2025,Spelling,2025-03-12,672,Exceeding
+"Lee, Oliver",SAM1125,09,NAPLAN 2025,Grammar and Punctuation,2025-03-12,538,Developing
+"Lee, Oliver",SAM1125,09,NAPLAN 2025,Numeracy,2025-03-12,562,Strong
+"Xu, Lily",SAM1126,09,NAPLAN 2025,Reading,2025-03-12,514,Developing
+"Xu, Lily",SAM1126,09,NAPLAN 2025,Writing,2025-03-12,484,Needs additional support
+"Xu, Lily",SAM1126,09,NAPLAN 2025,Spelling,2025-03-12,569,Strong
+"Xu, Lily",SAM1126,09,NAPLAN 2025,Grammar and Punctuation,2025-03-12,610,Strong
+"Xu, Lily",SAM1126,09,NAPLAN 2025,Numeracy,2025-03-12,451,Needs additional support
+"Grant, Freya",SAM1127,09,NAPLAN 2025,Reading,2025-03-12,558,Developing
+"Grant, Freya",SAM1127,09,NAPLAN 2025,Writing,2025-03-12,500,Developing
+"Grant, Freya",SAM1127,09,NAPLAN 2025,Spelling,2025-03-12,494,Developing
+"Grant, Freya",SAM1127,09,NAPLAN 2025,Grammar and Punctuation,2025-03-12,534,Developing
+"Grant, Freya",SAM1127,09,NAPLAN 2025,Numeracy,2025-03-12,537,Developing
+"Young, Nina",SAM1000,07,NAPLAN 2026,Reading,2026-03-12,354,Needs additional support
+"Young, Nina",SAM1000,07,NAPLAN 2026,Writing,2026-03-12,406,Needs additional support
+"Young, Nina",SAM1000,07,NAPLAN 2026,Spelling,2026-03-12,405,Needs additional support
+"Young, Nina",SAM1000,07,NAPLAN 2026,Grammar and Punctuation,2026-03-12,409,Needs additional support
+"Young, Nina",SAM1000,07,NAPLAN 2026,Numeracy,2026-03-12,404,Needs additional support
+"Costa, Lucas",SAM1001,07,NAPLAN 2026,Reading,2026-03-12,573,Strong
+"Costa, Lucas",SAM1001,07,NAPLAN 2026,Writing,2026-03-12,511,Developing
+"Costa, Lucas",SAM1001,07,NAPLAN 2026,Spelling,2026-03-12,578,Strong
+"Costa, Lucas",SAM1001,07,NAPLAN 2026,Grammar and Punctuation,2026-03-12,490,Developing
+"Costa, Lucas",SAM1001,07,NAPLAN 2026,Numeracy,2026-03-12,567,Strong
+"Singh, Hannah",SAM1002,07,NAPLAN 2026,Reading,2026-03-12,522,Strong
+"Singh, Hannah",SAM1002,07,NAPLAN 2026,Writing,2026-03-12,509,Developing
+"Singh, Hannah",SAM1002,07,NAPLAN 2026,Spelling,2026-03-12,553,Strong
+"Singh, Hannah",SAM1002,07,NAPLAN 2026,Grammar and Punctuation,2026-03-12,454,Developing
+"Singh, Hannah",SAM1002,07,NAPLAN 2026,Numeracy,2026-03-12,492,Developing
+"Upton, Sami",SAM1003,07,NAPLAN 2026,Reading,2026-03-12,529,Strong
+"Upton, Sami",SAM1003,07,NAPLAN 2026,Writing,2026-03-12,584,Strong
+"Upton, Sami",SAM1003,07,NAPLAN 2026,Spelling,2026-03-12,521,Strong
+"Upton, Sami",SAM1003,07,NAPLAN 2026,Grammar and Punctuation,2026-03-12,671,Exceeding
+"Upton, Sami",SAM1003,07,NAPLAN 2026,Numeracy,2026-03-12,590,Strong
+"Upton, Hassan",SAM1004,07,NAPLAN 2026,Reading,2026-03-12,476,Developing
+"Upton, Hassan",SAM1004,07,NAPLAN 2026,Writing,2026-03-12,499,Developing
+"Upton, Hassan",SAM1004,07,NAPLAN 2026,Spelling,2026-03-12,500,Developing
+"Upton, Hassan",SAM1004,07,NAPLAN 2026,Grammar and Punctuation,2026-03-12,454,Developing
+"Upton, Hassan",SAM1004,07,NAPLAN 2026,Numeracy,2026-03-12,471,Developing
+"Kelly, Ruby",SAM1005,07,NAPLAN 2026,Reading,2026-03-12,561,Strong
+"Kelly, Ruby",SAM1005,07,NAPLAN 2026,Writing,2026-03-12,571,Strong
+"Kelly, Ruby",SAM1005,07,NAPLAN 2026,Spelling,2026-03-12,593,Strong
+"Kelly, Ruby",SAM1005,07,NAPLAN 2026,Grammar and Punctuation,2026-03-12,517,Developing
+"Kelly, Ruby",SAM1005,07,NAPLAN 2026,Numeracy,2026-03-12,513,Developing
+"Costa, Matilda",SAM1006,07,NAPLAN 2026,Reading,2026-03-12,533,Strong
+"Costa, Matilda",SAM1006,07,NAPLAN 2026,Writing,2026-03-12,476,Developing
+"Costa, Matilda",SAM1006,07,NAPLAN 2026,Spelling,2026-03-12,509,Developing
+"Costa, Matilda",SAM1006,07,NAPLAN 2026,Grammar and Punctuation,2026-03-12,509,Developing
+"Costa, Matilda",SAM1006,07,NAPLAN 2026,Numeracy,2026-03-12,518,Developing
+"Barnes, Ethan",SAM1007,07,NAPLAN 2026,Reading,2026-03-12,689,Exceeding
+"Barnes, Ethan",SAM1007,07,NAPLAN 2026,Writing,2026-03-12,602,Strong
+"Barnes, Ethan",SAM1007,07,NAPLAN 2026,Spelling,2026-03-12,604,Strong
+"Barnes, Ethan",SAM1007,07,NAPLAN 2026,Grammar and Punctuation,2026-03-12,530,Strong
+"Barnes, Ethan",SAM1007,07,NAPLAN 2026,Numeracy,2026-03-12,663,Exceeding
+"Brennan, Ruby",SAM1008,07,NAPLAN 2026,Reading,2026-03-12,501,Developing
+"Brennan, Ruby",SAM1008,07,NAPLAN 2026,Writing,2026-03-12,558,Strong
+"Brennan, Ruby",SAM1008,07,NAPLAN 2026,Spelling,2026-03-12,537,Strong
+"Brennan, Ruby",SAM1008,07,NAPLAN 2026,Grammar and Punctuation,2026-03-12,524,Strong
+"Brennan, Ruby",SAM1008,07,NAPLAN 2026,Numeracy,2026-03-12,541,Strong
+"Walsh, Nina",SAM1009,07,NAPLAN 2026,Reading,2026-03-12,558,Strong
+"Walsh, Nina",SAM1009,07,NAPLAN 2026,Writing,2026-03-12,519,Developing
+"Walsh, Nina",SAM1009,07,NAPLAN 2026,Spelling,2026-03-12,431,Needs additional support
+"Walsh, Nina",SAM1009,07,NAPLAN 2026,Grammar and Punctuation,2026-03-12,490,Developing
+"Walsh, Nina",SAM1009,07,NAPLAN 2026,Numeracy,2026-03-12,550,Strong
+"Lee, Max",SAM1010,07,NAPLAN 2026,Reading,2026-03-12,617,Exceeding
+"Lee, Max",SAM1010,07,NAPLAN 2026,Writing,2026-03-12,630,Exceeding
+"Lee, Max",SAM1010,07,NAPLAN 2026,Spelling,2026-03-12,610,Exceeding
+"Lee, Max",SAM1010,07,NAPLAN 2026,Grammar and Punctuation,2026-03-12,652,Exceeding
+"Lee, Max",SAM1010,07,NAPLAN 2026,Numeracy,2026-03-12,627,Exceeding
+"Rossi, Sami",SAM1011,07,NAPLAN 2026,Reading,2026-03-12,482,Developing
+"Rossi, Sami",SAM1011,07,NAPLAN 2026,Writing,2026-03-12,525,Strong
+"Rossi, Sami",SAM1011,07,NAPLAN 2026,Spelling,2026-03-12,441,Needs additional support
+"Rossi, Sami",SAM1011,07,NAPLAN 2026,Grammar and Punctuation,2026-03-12,519,Developing
+"Rossi, Sami",SAM1011,07,NAPLAN 2026,Numeracy,2026-03-12,439,Needs additional support
+"Singh, Hassan",SAM1012,07,NAPLAN 2026,Reading,2026-03-12,434,Needs additional support
+"Singh, Hassan",SAM1012,07,NAPLAN 2026,Writing,2026-03-12,478,Developing
+"Singh, Hassan",SAM1012,07,NAPLAN 2026,Spelling,2026-03-12,456,Developing
+"Singh, Hassan",SAM1012,07,NAPLAN 2026,Grammar and Punctuation,2026-03-12,464,Developing
+"Singh, Hassan",SAM1012,07,NAPLAN 2026,Numeracy,2026-03-12,436,Needs additional support
+"Walsh, Freya",SAM1013,07,NAPLAN 2026,Reading,2026-03-12,564,Strong
+"Walsh, Freya",SAM1013,07,NAPLAN 2026,Writing,2026-03-12,617,Exceeding
+"Walsh, Freya",SAM1013,07,NAPLAN 2026,Spelling,2026-03-12,517,Developing
+"Walsh, Freya",SAM1013,07,NAPLAN 2026,Grammar and Punctuation,2026-03-12,604,Strong
+"Walsh, Freya",SAM1013,07,NAPLAN 2026,Numeracy,2026-03-12,531,Strong
+"Garcia, Sienna",SAM1014,07,NAPLAN 2026,Reading,2026-03-12,589,Strong
+"Garcia, Sienna",SAM1014,07,NAPLAN 2026,Writing,2026-03-12,545,Strong
+"Garcia, Sienna",SAM1014,07,NAPLAN 2026,Spelling,2026-03-12,607,Strong
+"Garcia, Sienna",SAM1014,07,NAPLAN 2026,Grammar and Punctuation,2026-03-12,553,Strong
+"Garcia, Sienna",SAM1014,07,NAPLAN 2026,Numeracy,2026-03-12,600,Strong
+"Vella, Jack",SAM1015,07,NAPLAN 2026,Reading,2026-03-12,639,Exceeding
+"Vella, Jack",SAM1015,07,NAPLAN 2026,Writing,2026-03-12,602,Strong
+"Vella, Jack",SAM1015,07,NAPLAN 2026,Spelling,2026-03-12,645,Exceeding
+"Vella, Jack",SAM1015,07,NAPLAN 2026,Grammar and Punctuation,2026-03-12,602,Strong
+"Vella, Jack",SAM1015,07,NAPLAN 2026,Numeracy,2026-03-12,610,Exceeding
+"Grant, Sienna",SAM1016,07,NAPLAN 2026,Reading,2026-03-12,556,Strong
+"Grant, Sienna",SAM1016,07,NAPLAN 2026,Writing,2026-03-12,530,Strong
+"Grant, Sienna",SAM1016,07,NAPLAN 2026,Spelling,2026-03-12,515,Developing
+"Grant, Sienna",SAM1016,07,NAPLAN 2026,Grammar and Punctuation,2026-03-12,547,Strong
+"Grant, Sienna",SAM1016,07,NAPLAN 2026,Numeracy,2026-03-12,547,Strong
+"Hughes, Liam",SAM1017,07,NAPLAN 2026,Reading,2026-03-12,536,Strong
+"Hughes, Liam",SAM1017,07,NAPLAN 2026,Writing,2026-03-12,501,Developing
+"Hughes, Liam",SAM1017,07,NAPLAN 2026,Spelling,2026-03-12,551,Strong
+"Hughes, Liam",SAM1017,07,NAPLAN 2026,Grammar and Punctuation,2026-03-12,598,Strong
+"Hughes, Liam",SAM1017,07,NAPLAN 2026,Numeracy,2026-03-12,582,Strong
+"Novak, Jai",SAM1018,07,NAPLAN 2026,Reading,2026-03-12,623,Exceeding
+"Novak, Jai",SAM1018,07,NAPLAN 2026,Writing,2026-03-12,621,Exceeding
+"Novak, Jai",SAM1018,07,NAPLAN 2026,Spelling,2026-03-12,699,Exceeding
+"Novak, Jai",SAM1018,07,NAPLAN 2026,Grammar and Punctuation,2026-03-12,693,Exceeding
+"Novak, Jai",SAM1018,07,NAPLAN 2026,Numeracy,2026-03-12,701,Exceeding
+"Brennan, Noah",SAM1019,07,NAPLAN 2026,Reading,2026-03-12,637,Exceeding
+"Brennan, Noah",SAM1019,07,NAPLAN 2026,Writing,2026-03-12,573,Strong
+"Brennan, Noah",SAM1019,07,NAPLAN 2026,Spelling,2026-03-12,628,Exceeding
+"Brennan, Noah",SAM1019,07,NAPLAN 2026,Grammar and Punctuation,2026-03-12,571,Strong
+"Brennan, Noah",SAM1019,07,NAPLAN 2026,Numeracy,2026-03-12,622,Exceeding
+"Young, Hassan",SAM1020,07,NAPLAN 2026,Reading,2026-03-12,511,Developing
+"Young, Hassan",SAM1020,07,NAPLAN 2026,Writing,2026-03-12,563,Strong
+"Young, Hassan",SAM1020,07,NAPLAN 2026,Spelling,2026-03-12,448,Needs additional support
+"Young, Hassan",SAM1020,07,NAPLAN 2026,Grammar and Punctuation,2026-03-12,550,Strong
+"Young, Hassan",SAM1020,07,NAPLAN 2026,Numeracy,2026-03-12,458,Developing
+"Chen, Hamish",SAM1021,07,NAPLAN 2026,Reading,2026-03-12,645,Exceeding
+"Chen, Hamish",SAM1021,07,NAPLAN 2026,Writing,2026-03-12,586,Strong
+"Chen, Hamish",SAM1021,07,NAPLAN 2026,Spelling,2026-03-12,590,Strong
+"Chen, Hamish",SAM1021,07,NAPLAN 2026,Grammar and Punctuation,2026-03-12,546,Strong
+"Chen, Hamish",SAM1021,07,NAPLAN 2026,Numeracy,2026-03-12,610,Exceeding
+"Nguyen, Ruby",SAM1022,07,NAPLAN 2026,Reading,2026-03-12,573,Strong
+"Nguyen, Ruby",SAM1022,07,NAPLAN 2026,Writing,2026-03-12,580,Strong
+"Nguyen, Ruby",SAM1022,07,NAPLAN 2026,Spelling,2026-03-12,643,Exceeding
+"Nguyen, Ruby",SAM1022,07,NAPLAN 2026,Grammar and Punctuation,2026-03-12,520,Strong
+"Nguyen, Ruby",SAM1022,07,NAPLAN 2026,Numeracy,2026-03-12,563,Strong
+"Dawson, Arjun",SAM1023,07,NAPLAN 2026,Reading,2026-03-12,484,Developing
+"Dawson, Arjun",SAM1023,07,NAPLAN 2026,Writing,2026-03-12,441,Needs additional support
+"Dawson, Arjun",SAM1023,07,NAPLAN 2026,Spelling,2026-03-12,511,Developing
+"Dawson, Arjun",SAM1023,07,NAPLAN 2026,Grammar and Punctuation,2026-03-12,483,Developing
+"Dawson, Arjun",SAM1023,07,NAPLAN 2026,Numeracy,2026-03-12,503,Developing
+"O’Brien, Finn",SAM1024,07,NAPLAN 2026,Reading,2026-03-12,525,Strong
+"O’Brien, Finn",SAM1024,07,NAPLAN 2026,Writing,2026-03-12,580,Strong
+"O’Brien, Finn",SAM1024,07,NAPLAN 2026,Spelling,2026-03-12,529,Strong
+"O’Brien, Finn",SAM1024,07,NAPLAN 2026,Grammar and Punctuation,2026-03-12,609,Strong
+"O’Brien, Finn",SAM1024,07,NAPLAN 2026,Numeracy,2026-03-12,595,Strong
+"Upton, Ned",SAM1025,07,NAPLAN 2026,Reading,2026-03-12,399,Needs additional support
+"Upton, Ned",SAM1025,07,NAPLAN 2026,Writing,2026-03-12,436,Needs additional support
+"Upton, Ned",SAM1025,07,NAPLAN 2026,Spelling,2026-03-12,450,Developing
+"Upton, Ned",SAM1025,07,NAPLAN 2026,Grammar and Punctuation,2026-03-12,440,Needs additional support
+"Upton, Ned",SAM1025,07,NAPLAN 2026,Numeracy,2026-03-12,425,Needs additional support
+"Quinn, Layla",SAM1026,07,NAPLAN 2026,Reading,2026-03-12,540,Strong
+"Quinn, Layla",SAM1026,07,NAPLAN 2026,Writing,2026-03-12,461,Developing
+"Quinn, Layla",SAM1026,07,NAPLAN 2026,Spelling,2026-03-12,581,Strong
+"Quinn, Layla",SAM1026,07,NAPLAN 2026,Grammar and Punctuation,2026-03-12,492,Developing
+"Quinn, Layla",SAM1026,07,NAPLAN 2026,Numeracy,2026-03-12,487,Developing
+"Ivanov, Matilda",SAM1027,07,NAPLAN 2026,Reading,2026-03-12,658,Exceeding
+"Ivanov, Matilda",SAM1027,07,NAPLAN 2026,Writing,2026-03-12,588,Strong
+"Ivanov, Matilda",SAM1027,07,NAPLAN 2026,Spelling,2026-03-12,543,Strong
+"Ivanov, Matilda",SAM1027,07,NAPLAN 2026,Grammar and Punctuation,2026-03-12,615,Exceeding
+"Ivanov, Matilda",SAM1027,07,NAPLAN 2026,Numeracy,2026-03-12,578,Strong
+"Huang, Zara",SAM1028,07,NAPLAN 2026,Reading,2026-03-12,488,Developing
+"Huang, Zara",SAM1028,07,NAPLAN 2026,Writing,2026-03-12,485,Developing
+"Huang, Zara",SAM1028,07,NAPLAN 2026,Spelling,2026-03-12,523,Strong
+"Huang, Zara",SAM1028,07,NAPLAN 2026,Grammar and Punctuation,2026-03-12,484,Developing
+"Huang, Zara",SAM1028,07,NAPLAN 2026,Numeracy,2026-03-12,486,Developing
+"Morales, Hassan",SAM1029,07,NAPLAN 2026,Reading,2026-03-12,598,Strong
+"Morales, Hassan",SAM1029,07,NAPLAN 2026,Writing,2026-03-12,582,Strong
+"Morales, Hassan",SAM1029,07,NAPLAN 2026,Spelling,2026-03-12,572,Strong
+"Morales, Hassan",SAM1029,07,NAPLAN 2026,Grammar and Punctuation,2026-03-12,562,Strong
+"Morales, Hassan",SAM1029,07,NAPLAN 2026,Numeracy,2026-03-12,671,Exceeding
+"Jensen, Leo",SAM1030,07,NAPLAN 2026,Reading,2026-03-12,388,Needs additional support
+"Jensen, Leo",SAM1030,07,NAPLAN 2026,Writing,2026-03-12,548,Strong
+"Jensen, Leo",SAM1030,07,NAPLAN 2026,Spelling,2026-03-12,492,Developing
+"Jensen, Leo",SAM1030,07,NAPLAN 2026,Grammar and Punctuation,2026-03-12,484,Developing
+"Jensen, Leo",SAM1030,07,NAPLAN 2026,Numeracy,2026-03-12,508,Developing
+"Rossi, Freya",SAM1031,07,NAPLAN 2026,Reading,2026-03-12,596,Strong
+"Rossi, Freya",SAM1031,07,NAPLAN 2026,Writing,2026-03-12,534,Strong
+"Rossi, Freya",SAM1031,07,NAPLAN 2026,Spelling,2026-03-12,611,Exceeding
+"Rossi, Freya",SAM1031,07,NAPLAN 2026,Grammar and Punctuation,2026-03-12,614,Exceeding
+"Rossi, Freya",SAM1031,07,NAPLAN 2026,Numeracy,2026-03-12,529,Strong
+"Young, Noah",SAM1064,09,NAPLAN 2026,Reading,2026-03-12,646,Strong
+"Young, Noah",SAM1064,09,NAPLAN 2026,Writing,2026-03-12,611,Strong
+"Young, Noah",SAM1064,09,NAPLAN 2026,Spelling,2026-03-12,648,Strong
+"Young, Noah",SAM1064,09,NAPLAN 2026,Grammar and Punctuation,2026-03-12,656,Exceeding
+"Young, Noah",SAM1064,09,NAPLAN 2026,Numeracy,2026-03-12,670,Exceeding
+"Young, Max",SAM1065,09,NAPLAN 2026,Reading,2026-03-12,619,Strong
+"Young, Max",SAM1065,09,NAPLAN 2026,Writing,2026-03-12,546,Developing
+"Young, Max",SAM1065,09,NAPLAN 2026,Spelling,2026-03-12,611,Strong
+"Young, Max",SAM1065,09,NAPLAN 2026,Grammar and Punctuation,2026-03-12,638,Strong
+"Young, Max",SAM1065,09,NAPLAN 2026,Numeracy,2026-03-12,666,Exceeding
+"Murphy, Mateo",SAM1066,09,NAPLAN 2026,Reading,2026-03-12,653,Exceeding
+"Murphy, Mateo",SAM1066,09,NAPLAN 2026,Writing,2026-03-12,572,Strong
+"Murphy, Mateo",SAM1066,09,NAPLAN 2026,Spelling,2026-03-12,608,Strong
+"Murphy, Mateo",SAM1066,09,NAPLAN 2026,Grammar and Punctuation,2026-03-12,636,Strong
+"Murphy, Mateo",SAM1066,09,NAPLAN 2026,Numeracy,2026-03-12,587,Strong
+"Xu, Maya",SAM1067,09,NAPLAN 2026,Reading,2026-03-12,534,Developing
+"Xu, Maya",SAM1067,09,NAPLAN 2026,Writing,2026-03-12,647,Strong
+"Xu, Maya",SAM1067,09,NAPLAN 2026,Spelling,2026-03-12,602,Strong
+"Xu, Maya",SAM1067,09,NAPLAN 2026,Grammar and Punctuation,2026-03-12,650,Exceeding
+"Xu, Maya",SAM1067,09,NAPLAN 2026,Numeracy,2026-03-12,573,Strong
+"Young, Ruby",SAM1068,09,NAPLAN 2026,Reading,2026-03-12,548,Developing
+"Young, Ruby",SAM1068,09,NAPLAN 2026,Writing,2026-03-12,494,Developing
+"Young, Ruby",SAM1068,09,NAPLAN 2026,Spelling,2026-03-12,523,Developing
+"Young, Ruby",SAM1068,09,NAPLAN 2026,Grammar and Punctuation,2026-03-12,416,Needs additional support
+"Young, Ruby",SAM1068,09,NAPLAN 2026,Numeracy,2026-03-12,463,Needs additional support
+"Novak, Oscar",SAM1069,09,NAPLAN 2026,Reading,2026-03-12,617,Strong
+"Novak, Oscar",SAM1069,09,NAPLAN 2026,Writing,2026-03-12,597,Strong
+"Novak, Oscar",SAM1069,09,NAPLAN 2026,Spelling,2026-03-12,728,Exceeding
+"Novak, Oscar",SAM1069,09,NAPLAN 2026,Grammar and Punctuation,2026-03-12,641,Strong
+"Novak, Oscar",SAM1069,09,NAPLAN 2026,Numeracy,2026-03-12,701,Exceeding
+"Grant, Layla",SAM1070,09,NAPLAN 2026,Reading,2026-03-12,596,Strong
+"Grant, Layla",SAM1070,09,NAPLAN 2026,Writing,2026-03-12,634,Strong
+"Grant, Layla",SAM1070,09,NAPLAN 2026,Spelling,2026-03-12,613,Strong
+"Grant, Layla",SAM1070,09,NAPLAN 2026,Grammar and Punctuation,2026-03-12,560,Strong
+"Grant, Layla",SAM1070,09,NAPLAN 2026,Numeracy,2026-03-12,580,Strong
+"Morales, Willow",SAM1071,09,NAPLAN 2026,Reading,2026-03-12,471,Needs additional support
+"Morales, Willow",SAM1071,09,NAPLAN 2026,Writing,2026-03-12,511,Developing
+"Morales, Willow",SAM1071,09,NAPLAN 2026,Spelling,2026-03-12,596,Strong
+"Morales, Willow",SAM1071,09,NAPLAN 2026,Grammar and Punctuation,2026-03-12,555,Developing
+"Morales, Willow",SAM1071,09,NAPLAN 2026,Numeracy,2026-03-12,598,Strong
+"Ivanov, Tom",SAM1072,09,NAPLAN 2026,Reading,2026-03-12,507,Developing
+"Ivanov, Tom",SAM1072,09,NAPLAN 2026,Writing,2026-03-12,500,Developing
+"Ivanov, Tom",SAM1072,09,NAPLAN 2026,Spelling,2026-03-12,508,Developing
+"Ivanov, Tom",SAM1072,09,NAPLAN 2026,Grammar and Punctuation,2026-03-12,554,Developing
+"Ivanov, Tom",SAM1072,09,NAPLAN 2026,Numeracy,2026-03-12,537,Developing
+"Quinn, Matilda",SAM1073,09,NAPLAN 2026,Reading,2026-03-12,627,Strong
+"Quinn, Matilda",SAM1073,09,NAPLAN 2026,Writing,2026-03-12,584,Strong
+"Quinn, Matilda",SAM1073,09,NAPLAN 2026,Spelling,2026-03-12,504,Developing
+"Quinn, Matilda",SAM1073,09,NAPLAN 2026,Grammar and Punctuation,2026-03-12,493,Developing
+"Quinn, Matilda",SAM1073,09,NAPLAN 2026,Numeracy,2026-03-12,545,Developing
+"Kaur, Nina",SAM1074,09,NAPLAN 2026,Reading,2026-03-12,469,Needs additional support
+"Kaur, Nina",SAM1074,09,NAPLAN 2026,Writing,2026-03-12,521,Developing
+"Kaur, Nina",SAM1074,09,NAPLAN 2026,Spelling,2026-03-12,675,Exceeding
+"Kaur, Nina",SAM1074,09,NAPLAN 2026,Grammar and Punctuation,2026-03-12,488,Needs additional support
+"Kaur, Nina",SAM1074,09,NAPLAN 2026,Numeracy,2026-03-12,527,Developing
+"Lee, Jack",SAM1075,09,NAPLAN 2026,Reading,2026-03-12,553,Developing
+"Lee, Jack",SAM1075,09,NAPLAN 2026,Writing,2026-03-12,573,Strong
+"Lee, Jack",SAM1075,09,NAPLAN 2026,Spelling,2026-03-12,525,Developing
+"Lee, Jack",SAM1075,09,NAPLAN 2026,Grammar and Punctuation,2026-03-12,535,Developing
+"Lee, Jack",SAM1075,09,NAPLAN 2026,Numeracy,2026-03-12,470,Needs additional support
+"O’Brien, Freya",SAM1076,09,NAPLAN 2026,Reading,2026-03-12,522,Developing
+"O’Brien, Freya",SAM1076,09,NAPLAN 2026,Writing,2026-03-12,512,Developing
+"O’Brien, Freya",SAM1076,09,NAPLAN 2026,Spelling,2026-03-12,565,Strong
+"O’Brien, Freya",SAM1076,09,NAPLAN 2026,Grammar and Punctuation,2026-03-12,565,Strong
+"O’Brien, Freya",SAM1076,09,NAPLAN 2026,Numeracy,2026-03-12,591,Strong
+"Walsh, Liam",SAM1077,09,NAPLAN 2026,Reading,2026-03-12,541,Developing
+"Walsh, Liam",SAM1077,09,NAPLAN 2026,Writing,2026-03-12,501,Developing
+"Walsh, Liam",SAM1077,09,NAPLAN 2026,Spelling,2026-03-12,532,Developing
+"Walsh, Liam",SAM1077,09,NAPLAN 2026,Grammar and Punctuation,2026-03-12,562,Strong
+"Walsh, Liam",SAM1077,09,NAPLAN 2026,Numeracy,2026-03-12,512,Developing
+"Nguyen, Matilda",SAM1078,09,NAPLAN 2026,Reading,2026-03-12,551,Developing
+"Nguyen, Matilda",SAM1078,09,NAPLAN 2026,Writing,2026-03-12,659,Exceeding
+"Nguyen, Matilda",SAM1078,09,NAPLAN 2026,Spelling,2026-03-12,595,Strong
+"Nguyen, Matilda",SAM1078,09,NAPLAN 2026,Grammar and Punctuation,2026-03-12,654,Exceeding
+"Nguyen, Matilda",SAM1078,09,NAPLAN 2026,Numeracy,2026-03-12,616,Strong
+"Grant, Kai",SAM1079,09,NAPLAN 2026,Reading,2026-03-12,670,Exceeding
+"Grant, Kai",SAM1079,09,NAPLAN 2026,Writing,2026-03-12,642,Strong
+"Grant, Kai",SAM1079,09,NAPLAN 2026,Spelling,2026-03-12,569,Strong
+"Grant, Kai",SAM1079,09,NAPLAN 2026,Grammar and Punctuation,2026-03-12,598,Strong
+"Grant, Kai",SAM1079,09,NAPLAN 2026,Numeracy,2026-03-12,691,Exceeding
+"Zhang, Hugo",SAM1080,09,NAPLAN 2026,Reading,2026-03-12,635,Strong
+"Zhang, Hugo",SAM1080,09,NAPLAN 2026,Writing,2026-03-12,640,Strong
+"Zhang, Hugo",SAM1080,09,NAPLAN 2026,Spelling,2026-03-12,753,Exceeding
+"Zhang, Hugo",SAM1080,09,NAPLAN 2026,Grammar and Punctuation,2026-03-12,633,Strong
+"Zhang, Hugo",SAM1080,09,NAPLAN 2026,Numeracy,2026-03-12,591,Strong
+"Morales, Arjun",SAM1081,09,NAPLAN 2026,Reading,2026-03-12,554,Developing
+"Morales, Arjun",SAM1081,09,NAPLAN 2026,Writing,2026-03-12,499,Developing
+"Morales, Arjun",SAM1081,09,NAPLAN 2026,Spelling,2026-03-12,553,Developing
+"Morales, Arjun",SAM1081,09,NAPLAN 2026,Grammar and Punctuation,2026-03-12,531,Developing
+"Morales, Arjun",SAM1081,09,NAPLAN 2026,Numeracy,2026-03-12,584,Strong
+"Nguyen, Mia",SAM1082,09,NAPLAN 2026,Reading,2026-03-12,552,Developing
+"Nguyen, Mia",SAM1082,09,NAPLAN 2026,Writing,2026-03-12,555,Developing
+"Nguyen, Mia",SAM1082,09,NAPLAN 2026,Spelling,2026-03-12,549,Developing
+"Nguyen, Mia",SAM1082,09,NAPLAN 2026,Grammar and Punctuation,2026-03-12,543,Developing
+"Nguyen, Mia",SAM1082,09,NAPLAN 2026,Numeracy,2026-03-12,529,Developing
+"Nguyen, Freya",SAM1083,09,NAPLAN 2026,Reading,2026-03-12,666,Exceeding
+"Nguyen, Freya",SAM1083,09,NAPLAN 2026,Writing,2026-03-12,634,Strong
+"Nguyen, Freya",SAM1083,09,NAPLAN 2026,Spelling,2026-03-12,546,Developing
+"Nguyen, Freya",SAM1083,09,NAPLAN 2026,Grammar and Punctuation,2026-03-12,584,Strong
+"Nguyen, Freya",SAM1083,09,NAPLAN 2026,Numeracy,2026-03-12,627,Strong
+"Abbott, Tom",SAM1084,09,NAPLAN 2026,Reading,2026-03-12,534,Developing
+"Abbott, Tom",SAM1084,09,NAPLAN 2026,Writing,2026-03-12,560,Strong
+"Abbott, Tom",SAM1084,09,NAPLAN 2026,Spelling,2026-03-12,577,Strong
+"Abbott, Tom",SAM1084,09,NAPLAN 2026,Grammar and Punctuation,2026-03-12,502,Developing
+"Abbott, Tom",SAM1084,09,NAPLAN 2026,Numeracy,2026-03-12,529,Developing
+"O’Brien, Chloe",SAM1085,09,NAPLAN 2026,Reading,2026-03-12,569,Strong
+"O’Brien, Chloe",SAM1085,09,NAPLAN 2026,Writing,2026-03-12,553,Developing
+"O’Brien, Chloe",SAM1085,09,NAPLAN 2026,Spelling,2026-03-12,602,Strong
+"O’Brien, Chloe",SAM1085,09,NAPLAN 2026,Grammar and Punctuation,2026-03-12,535,Developing
+"O’Brien, Chloe",SAM1085,09,NAPLAN 2026,Numeracy,2026-03-12,547,Developing
+"Brennan, Oscar",SAM1086,09,NAPLAN 2026,Reading,2026-03-12,576,Strong
+"Brennan, Oscar",SAM1086,09,NAPLAN 2026,Writing,2026-03-12,583,Strong
+"Brennan, Oscar",SAM1086,09,NAPLAN 2026,Spelling,2026-03-12,604,Strong
+"Brennan, Oscar",SAM1086,09,NAPLAN 2026,Grammar and Punctuation,2026-03-12,595,Strong
+"Brennan, Oscar",SAM1086,09,NAPLAN 2026,Numeracy,2026-03-12,530,Developing
+"Barnes, Ava",SAM1087,09,NAPLAN 2026,Reading,2026-03-12,585,Strong
+"Barnes, Ava",SAM1087,09,NAPLAN 2026,Writing,2026-03-12,639,Strong
+"Barnes, Ava",SAM1087,09,NAPLAN 2026,Spelling,2026-03-12,623,Strong
+"Barnes, Ava",SAM1087,09,NAPLAN 2026,Grammar and Punctuation,2026-03-12,528,Developing
+"Barnes, Ava",SAM1087,09,NAPLAN 2026,Numeracy,2026-03-12,707,Exceeding
+"Evans, Willow",SAM1088,09,NAPLAN 2026,Reading,2026-03-12,622,Strong
+"Evans, Willow",SAM1088,09,NAPLAN 2026,Writing,2026-03-12,540,Developing
+"Evans, Willow",SAM1088,09,NAPLAN 2026,Spelling,2026-03-12,632,Strong
+"Evans, Willow",SAM1088,09,NAPLAN 2026,Grammar and Punctuation,2026-03-12,541,Developing
+"Evans, Willow",SAM1088,09,NAPLAN 2026,Numeracy,2026-03-12,559,Developing
+"Morales, Arjun",SAM1089,09,NAPLAN 2026,Reading,2026-03-12,548,Developing
+"Morales, Arjun",SAM1089,09,NAPLAN 2026,Writing,2026-03-12,616,Strong
+"Morales, Arjun",SAM1089,09,NAPLAN 2026,Spelling,2026-03-12,708,Exceeding
+"Morales, Arjun",SAM1089,09,NAPLAN 2026,Grammar and Punctuation,2026-03-12,629,Strong
+"Morales, Arjun",SAM1089,09,NAPLAN 2026,Numeracy,2026-03-12,600,Strong
+"Ahmed, Archie",SAM1090,09,NAPLAN 2026,Reading,2026-03-12,648,Strong
+"Ahmed, Archie",SAM1090,09,NAPLAN 2026,Writing,2026-03-12,614,Strong
+"Ahmed, Archie",SAM1090,09,NAPLAN 2026,Spelling,2026-03-12,621,Strong
+"Ahmed, Archie",SAM1090,09,NAPLAN 2026,Grammar and Punctuation,2026-03-12,537,Developing
+"Ahmed, Archie",SAM1090,09,NAPLAN 2026,Numeracy,2026-03-12,621,Strong
+"Dawson, Lily",SAM1091,09,NAPLAN 2026,Reading,2026-03-12,553,Developing
+"Dawson, Lily",SAM1091,09,NAPLAN 2026,Writing,2026-03-12,489,Needs additional support
+"Dawson, Lily",SAM1091,09,NAPLAN 2026,Spelling,2026-03-12,561,Strong
+"Dawson, Lily",SAM1091,09,NAPLAN 2026,Grammar and Punctuation,2026-03-12,558,Developing
+"Dawson, Lily",SAM1091,09,NAPLAN 2026,Numeracy,2026-03-12,507,Developing
+"Ivanov, Priya",SAM1092,09,NAPLAN 2026,Reading,2026-03-12,609,Strong
+"Ivanov, Priya",SAM1092,09,NAPLAN 2026,Writing,2026-03-12,537,Developing
+"Ivanov, Priya",SAM1092,09,NAPLAN 2026,Spelling,2026-03-12,687,Exceeding
+"Ivanov, Priya",SAM1092,09,NAPLAN 2026,Grammar and Punctuation,2026-03-12,459,Needs additional support
+"Ivanov, Priya",SAM1092,09,NAPLAN 2026,Numeracy,2026-03-12,630,Strong
+"Xu, Matilda",SAM1093,09,NAPLAN 2026,Reading,2026-03-12,532,Developing
+"Xu, Matilda",SAM1093,09,NAPLAN 2026,Writing,2026-03-12,471,Needs additional support
+"Xu, Matilda",SAM1093,09,NAPLAN 2026,Spelling,2026-03-12,542,Developing
+"Xu, Matilda",SAM1093,09,NAPLAN 2026,Grammar and Punctuation,2026-03-12,449,Needs additional support
+"Xu, Matilda",SAM1093,09,NAPLAN 2026,Numeracy,2026-03-12,572,Strong
+"Young, Grace",SAM1094,09,NAPLAN 2026,Reading,2026-03-12,604,Strong
+"Young, Grace",SAM1094,09,NAPLAN 2026,Writing,2026-03-12,627,Strong
+"Young, Grace",SAM1094,09,NAPLAN 2026,Spelling,2026-03-12,574,Strong
+"Young, Grace",SAM1094,09,NAPLAN 2026,Grammar and Punctuation,2026-03-12,803,Exceeding
+"Young, Grace",SAM1094,09,NAPLAN 2026,Numeracy,2026-03-12,635,Strong
+"Kaur, Hannah",SAM1095,09,NAPLAN 2026,Reading,2026-03-12,561,Strong
+"Kaur, Hannah",SAM1095,09,NAPLAN 2026,Writing,2026-03-12,486,Needs additional support
+"Kaur, Hannah",SAM1095,09,NAPLAN 2026,Spelling,2026-03-12,585,Strong
+"Kaur, Hannah",SAM1095,09,NAPLAN 2026,Grammar and Punctuation,2026-03-12,486,Needs additional support
+"Kaur, Hannah",SAM1095,09,NAPLAN 2026,Numeracy,2026-03-12,507,Developing
