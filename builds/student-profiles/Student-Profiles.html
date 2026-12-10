@@ -8,7 +8,7 @@
     Offline-only: this page handles student information and must never contact a server.
     The policy below blocks every network request; all scripts, styles and fonts load from this folder.
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EoZs2zk/IxFvUFvDmpGgO8pbS2RM6AwWhYr8oSiTOR0=' 'sha256-PokNZ11bJs8lpdmUgaMONhXO/VeMdD68HO8UD4do3SE=' 'sha256-pn/pM7ezZfa02XZjfK8GbgqGnbRxQ7f34EI14FT1JL4=' 'sha256-cTyfBYnlMm/eysCNxOZXroG7v4+E9NVZcsPZGHBu78o=' 'sha256-vMp5RfqeXvlj9BUqpmljcAt81OWjmLprdZoE6FyiRn8=' 'sha256-abV5uvrAdjPcWQku4ap/oJ+6jPQaasD0IAe2r2eJ2UM='; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EoZs2zk/IxFvUFvDmpGgO8pbS2RM6AwWhYr8oSiTOR0=' 'sha256-PokNZ11bJs8lpdmUgaMONhXO/VeMdD68HO8UD4do3SE=' 'sha256-pn/pM7ezZfa02XZjfK8GbgqGnbRxQ7f34EI14FT1JL4=' 'sha256-cTyfBYnlMm/eysCNxOZXroG7v4+E9NVZcsPZGHBu78o=' 'sha256-vMp5RfqeXvlj9BUqpmljcAt81OWjmLprdZoE6FyiRn8=' 'sha256-o4JX/dvD6o4jbEgHg90sBjEDLyOmGIl0Xq5V6pMCjLE=' 'sha256-8N+BTn0JdfNLEawmbDZZfBEPWn+8D57V7mXMIR9L6x8='; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
   <meta name="referrer" content="no-referrer">
   <style>
 /* Local copies of DM Sans and Fraunces (SIL Open Font License, see vendor/licenses).
@@ -6419,6 +6419,36 @@ body {
 }
 .analysis-table tr.is-highlight th, .analysis-table tr.is-highlight td { background: rgba(196, 92, 38, 0.08); font-weight: 700; }
 
+/* Parent communication (Overview, Compare & Growth, profile) */
+.macro-comms { margin-bottom: 1.5rem; display: grid; gap: 1rem; }
+.macro-comms .macro-section-title { margin-bottom: 0; }
+.comms-grid { align-items: start; }
+.comms-of { font-family: var(--font-sans); font-size: 0.95rem; font-weight: 600; color: var(--text-muted); }
+.analysis-comms { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 0.75rem; padding-top: 1.25rem; border-top: 1px solid var(--border); }
+.analysis-comms > .analysis-section-title, .analysis-comms > .analysis-insight-grid, .analysis-comms > .analysis-card--wide, .analysis-comms > .analysis-empty-note { grid-column: 1 / -1; }
+.analysis-section-title { margin: 0; font-family: var(--font-display); font-size: 1.3rem; color: var(--navy); }
+.comms-summary { margin: 0 0 0.75rem; font-size: 0.92rem; }
+.comms-log td { vertical-align: top; }
+.comms-log td:first-child { white-space: nowrap; }
+.comms-overview { max-width: 28rem; }
+@media (max-width: 1100px) {
+  .analysis-comms { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Busy overlay: shown while big files load or heavy views redraw.
+   The spinner animates on the compositor, so it keeps turning while the page is busy. */
+.busy-overlay { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; background: rgba(245, 242, 236, 0.72); cursor: progress; }
+.busy-overlay.hidden { display: none; }
+/* Fade in after a short delay so quick actions never flash the overlay. */
+.busy-overlay:not(.hidden) { animation: busy-fade 0.15s ease-out 0.12s both; }
+@keyframes busy-fade { from { opacity: 0; } to { opacity: 1; } }
+.busy-box { display: flex; align-items: center; gap: 0.85rem; padding: 1rem 1.4rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12); max-width: min(90vw, 26rem); }
+.busy-spinner { flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--accent-soft); border-top-color: var(--accent); animation: busy-spin 0.8s linear infinite; will-change: transform; }
+.busy-text { margin: 0; font-weight: 600; color: var(--navy); }
+.busy-sub { margin: 0.15rem 0 0; font-size: 0.82rem; color: var(--text-muted); }
+@keyframes busy-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .busy-spinner { animation-duration: 2.4s; } }
+
 </style>
   <script>
 /*!
@@ -6611,10 +6641,20 @@ body {
           <input type="file" id="csv-wandering-file" accept=".csv" class="csv-input" aria-label="Select Wandering data file" hidden>
           <span class="file-status" id="wandering-file-status">No file chosen</span>
         </div>
+        <div class="upload-card" id="upload-zone-communication">
+          <label for="csv-communication-file" class="upload-label">
+            <span class="upload-icon" aria-hidden="true">✉️</span>
+            <span class="upload-title">Upload Parent Communication CSV</span>
+            <span class="upload-subtitle">Staff contact with families</span>
+          </label>
+          <input type="file" id="csv-communication-file" accept=".csv" class="csv-input" aria-label="Select Parent Communication data file" hidden>
+          <span class="file-status" id="communication-file-status">No file chosen</span>
+        </div>
       </div>
       <p class="upload-status" id="upload-status-behaviour" aria-live="polite"></p>
       <p class="upload-status" id="upload-status-attendance" aria-live="polite"></p>
       <p class="upload-status" id="upload-status-wandering" aria-live="polite"></p>
+      <p class="upload-status" id="upload-status-communication" aria-live="polite"></p>
 
       <div class="search-box">
         <input type="search" id="search" placeholder="Search by student name..." aria-label="Search students" disabled>
@@ -6769,6 +6809,10 @@ body {
               </div>
             </article>
           </div>
+        </section>
+
+        <section class="macro-comms" id="macro-comms-section" aria-labelledby="macro-comms-heading">
+          <h3 class="macro-section-title" id="macro-comms-heading">Parent Communication</h3>
         </section>
 
         <div class="macro-analytics-grid" role="region" aria-label="School-wide analytics dashboard">
@@ -7082,6 +7126,12 @@ body {
           </div>
         </div>
 
+        <div class="profile-section hidden" id="parent-comms-section" aria-label="Parent communication for this student">
+          <h3 class="section-title">Parent communication</h3>
+          <p class="section-desc">Contact with this student's family from the parent communication file.</p>
+          <div id="parent-comms-container"></div>
+        </div>
+
         <div class="profile-section hidden" id="student-pbis-section" aria-label="PBIS strategies for this student">
           <h3 class="section-title">PBIS strategies (Top 3 disruptive behaviours)</h3>
           <p class="section-desc">5 Tier 1 strategies are suggested for each behaviour based on the PBIS World Book.</p>
@@ -7330,6 +7380,16 @@ body {
           </div>
 
         </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="busy-overlay" class="busy-overlay hidden" role="status" aria-live="polite">
+    <div class="busy-box">
+      <span class="busy-spinner" aria-hidden="true"></span>
+      <div>
+        <p class="busy-text" id="busy-text">Working…</p>
+        <p class="busy-sub" id="busy-sub" hidden></p>
       </div>
     </div>
   </div>
@@ -8677,6 +8737,691 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
   <script>
 /**
+ * Parent communication — reads the Compass parent communication export and shows:
+ *   - Overview: how many students had parent contact, which staff made it, by year level or homeroom
+ *   - Compare & Growth: contact over the year (month and term) and by group
+ *   - Student profile: that student's communication log
+ *
+ * Expected columns (Compass chronicle export): Form Group, Student Name, Display Code, Gender,
+ * Year Level, House, Campus, Category, Recorded Time, Occurred Time, ParentId, Overview, Details,
+ * Original Publisher, Rating, EntryId, Group Action(s)..., Comment, Commenter, Attachments,
+ * Acknowledgement Status. Only Student Name (or Display Code) and Original Publisher are required.
+ *
+ * app.js passes its own helpers in through configure() (date parsing, name matching, the Term
+ * filter). Everything stays in memory on this device. Chart.js comes from vendor/. No network.
+ */
+(function () {
+  "use strict";
+
+  // Aqua from the validated categorical palette; not used for any other series in this app.
+  const COMMS_COLOR = "#00a888";
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const TOP_STAFF = 10;
+
+  const HEADERS = {
+    name: ["Student Name", "Student", "Name"],
+    code: ["Display Code", "Student Code", "Student ID", "StudentId"],
+    form: ["Form Group", "Homeroom", "Home Group", "Class"],
+    year: ["Year Level", "Year"],
+    category: ["Category", "Type", "ChronicleItemTypeTextBox"],
+    occurred: ["Occurred Time", "Occurred", "Occurred Timestamp", "OccuredTimestamp", "Occured Time"],
+    recorded: ["Recorded Time", "Recorded", "Recorded Timestamp", "RecordedTimeStamp"],
+    publisher: ["Original Publisher", "Publisher", "Staff", "Staff Member"],
+    overview: ["Overview"],
+    details: ["Details"],
+    ack: ["Acknowledgement Status", "Acknowledgment Status", "Acknowledgement"],
+    entryId: ["EntryId", "Entry Id"],
+  };
+
+  let api = {};
+  let state = { rows: [], fileName: null, version: 0 };
+  let index = null; // student key -> rows
+  const charts = { overview: [], analysis: [], profile: [] };
+
+  // ---------------------------------------------------------------------------
+  // Helpers
+  // ---------------------------------------------------------------------------
+  function esc(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  const fmtInt = (n) => Math.round(n).toLocaleString("en-AU");
+  const fmtPct = (n) => (n == null ? "–" : Math.round(n) + "%");
+  const fmtDate = (d) => d.getDate() + " " + MONTHS[d.getMonth()] + " " + d.getFullYear();
+  const normHeader = (h) => String(h || "").replace(/^﻿/, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+
+  function call(name, fallback) {
+    return typeof api[name] === "function" ? api[name] : fallback;
+  }
+  const nameKey = (n) => call("nameKey", (v) => String(v || "").toLowerCase().trim())(n);
+  const idKey = (v) => call("idKey", (x) => String(x || "").toLowerCase().trim())(v);
+  const yearLabel = (y) => call("formatYear", (x) => (x ? "Year " + x : "Unknown"))(y);
+  const compareLabels = (a, b) => call("compareLabels", (x, y) => String(x).localeCompare(String(y), "en-AU", { numeric: true }))(a, b);
+  const inTimeframe = (date) => call("inTimeframe", () => true)(date);
+
+  function destroy(which) {
+    (which ? [which] : Object.keys(charts)).forEach((key) => {
+      charts[key].forEach((chart) => { try { chart.destroy(); } catch (err) { /* ignore */ } });
+      charts[key] = [];
+    });
+  }
+
+  function addChart(bucket, host, id, config) {
+    const canvas = host.querySelector("#" + id);
+    if (!canvas || typeof Chart === "undefined") return;
+    charts[bucket].push(new Chart(canvas, config));
+  }
+
+  function yearSort(a, b) {
+    const na = parseInt(String(a).replace(/\D/g, ""), 10);
+    const nb = parseInt(String(b).replace(/\D/g, ""), 10);
+    if (Number.isFinite(na) && Number.isFinite(nb) && na !== nb) return na - nb;
+    return String(a).localeCompare(String(b));
+  }
+
+  function studentYear(s) { return yearLabel(s.yearLevel || s.year); }
+  function studentHomeroom(s) { return String(s.classGroup || s.class || s.formGroup || "").trim(); }
+  function studentKeys(s) {
+    const keys = [];
+    const id = idKey(s.studentId || s.id || s.displayCode || "");
+    if (id) keys.push("id:" + id);
+    const nk = nameKey(s.name || "");
+    if (nk) keys.push("name:" + nk);
+    return keys;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Loading
+  // ---------------------------------------------------------------------------
+  function findColumns(sampleRow) {
+    const keys = Object.keys(sampleRow || {}).filter((k) => k.indexOf("__") !== 0);
+    const byNorm = {};
+    keys.forEach((k) => { if (!(normHeader(k) in byNorm)) byNorm[normHeader(k)] = k; });
+    const cols = {};
+    Object.keys(HEADERS).forEach((field) => {
+      cols[field] = null;
+      HEADERS[field].some((h) => {
+        const hit = byNorm[normHeader(h)];
+        if (hit) cols[field] = hit;
+        return !!hit;
+      });
+    });
+    return cols;
+  }
+
+  /** Normalise parsed CSV rows. Throws when the file isn't a parent communication export. */
+  function setRows(rawRows, fileName) {
+    const raw = Array.isArray(rawRows) ? rawRows : [];
+    if (!raw.length) throw new Error("No rows found in this file.");
+    const cols = findColumns(raw[0]);
+    if (!cols.name && !cols.code) throw new Error("This doesn't look like a parent communication export: there is no Student Name or Display Code column.");
+    if (!cols.publisher) throw new Error("This doesn't look like a parent communication export: there is no Original Publisher column.");
+    const parseDate = call("parseDate", (v) => { const d = new Date(v); return isNaN(d) ? null : d; });
+    const cell = (row, col) => (col && row[col] != null ? String(row[col]).trim() : "");
+    const rows = [];
+    raw.forEach((row) => {
+      const name = cell(row, cols.name);
+      const code = cell(row, cols.code);
+      if (!name && !code) return;
+      const occurred = cell(row, cols.occurred);
+      const recorded = cell(row, cols.recorded);
+      const date = (occurred && parseDate(occurred)) || (recorded && parseDate(recorded)) || null;
+      const id = idKey(code);
+      const nk = nameKey(name);
+      rows.push({
+        name: name || code,
+        code,
+        form: cell(row, cols.form),
+        year: cell(row, cols.year),
+        category: cell(row, cols.category) || "Parent communication",
+        date,
+        publisher: cell(row, cols.publisher) || "Unknown staff",
+        overview: cell(row, cols.overview),
+        details: cell(row, cols.details),
+        ack: cell(row, cols.ack),
+        idKey: id ? "id:" + id : "",
+        nameKey: nk ? "name:" + nk : "",
+      });
+    });
+    if (!rows.length) throw new Error("No student rows found in this file.");
+    state = { rows, fileName: fileName || null, version: state.version + 1 };
+    index = null;
+    const students = new Set(rows.map((r) => r.idKey || r.nameKey));
+    const staff = new Set(rows.map((r) => r.publisher));
+    return {
+      count: rows.length,
+      students: students.size,
+      staff: staff.size,
+      undated: rows.filter((r) => !r.date).length,
+    };
+  }
+
+  function clear() {
+    state = { rows: [], fileName: null, version: state.version + 1 };
+    index = null;
+    destroy();
+  }
+
+  function buildIndex() {
+    index = new Map();
+    state.rows.forEach((row) => {
+      [row.idKey, row.nameKey].forEach((k) => {
+        if (!k) return;
+        if (!index.has(k)) index.set(k, []);
+        index.get(k).push(row);
+      });
+    });
+  }
+
+  /** Every row for a student (matched by Display Code, otherwise by name). */
+  function rowsForStudent(student) {
+    if (!student || !state.rows.length) return [];
+    if (!index) buildIndex();
+    const seen = new Set();
+    const out = [];
+    studentKeys(student).forEach((k) => {
+      (index.get(k) || []).forEach((row) => {
+        if (seen.has(row)) return;
+        seen.add(row);
+        out.push(row);
+      });
+    });
+    return out;
+  }
+
+  /**
+   * Link each row to a loaded student where possible, so year level and homeroom come from the
+   * main files. Rows for students not in the other files keep their own Year Level / Form Group.
+   */
+  function resolveRows(allStudents) {
+    const byKey = new Map();
+    (allStudents || []).forEach((s) => studentKeys(s).forEach((k) => { if (!byKey.has(k)) byKey.set(k, s); }));
+    return state.rows.map((row) => {
+      const student = (row.idKey && byKey.get(row.idKey)) || (row.nameKey && byKey.get(row.nameKey)) || null;
+      return {
+        row,
+        student,
+        key: student ? studentKeys(student)[0] : (row.idKey || row.nameKey),
+        year: student ? studentYear(student) : yearLabel(row.year),
+        homeroom: (student ? studentHomeroom(student) : row.form) || "No homeroom",
+      };
+    });
+  }
+
+  function inScope(item, scope) {
+    if (!scope || scope.level === "school" || !scope.level) return true;
+    if (scope.level === "year") return item.year === yearLabel(scope.year);
+    if (scope.level === "class") return item.homeroom.toLowerCase() === String(scope.class || "").toLowerCase();
+    return true;
+  }
+
+  /**
+   * Groups to compare: year levels at whole-school scope, the homerooms of the year level when a
+   * year or class is picked (same rule as the Overview charts).
+   */
+  function buildGroups(items, allStudents, scope) {
+    const homeroomMode = scope && (scope.level === "year" || scope.level === "class");
+    let yearFilter = null;
+    if (homeroomMode) {
+      yearFilter = scope.year ? yearLabel(scope.year) : null;
+      if (!yearFilter && scope.class) {
+        const s = (allStudents || []).find((st) => studentHomeroom(st).toLowerCase() === String(scope.class).toLowerCase());
+        const it = items.find((i) => i.homeroom.toLowerCase() === String(scope.class).toLowerCase());
+        yearFilter = s ? studentYear(s) : (it ? it.year : null);
+      }
+    }
+    const groupOf = (year, homeroom) => {
+      if (!homeroomMode) return year;
+      if (yearFilter && year !== yearFilter) return null;
+      return homeroom || "No homeroom";
+    };
+    const map = new Map();
+    const bucket = (label) => {
+      if (!map.has(label)) map.set(label, { label, roster: new Set(), contacted: new Set(), comms: 0, items: [] });
+      return map.get(label);
+    };
+    (allStudents || []).forEach((s) => {
+      const label = groupOf(studentYear(s), studentHomeroom(s));
+      if (label) bucket(label).roster.add(studentKeys(s)[0]);
+    });
+    items.forEach((it) => {
+      const label = groupOf(it.year, it.homeroom);
+      if (!label) return;
+      const g = bucket(label);
+      g.contacted.add(it.key);
+      g.comms += 1;
+      g.items.push(it);
+    });
+    const groups = Array.from(map.values())
+      .filter((g) => g.label !== "Unknown" || g.comms > 0)
+      .sort((a, b) => (homeroomMode ? compareLabels(a.label, b.label) : yearSort(a.label, b.label)));
+    groups.forEach((g) => {
+      // A contacted student missing from the main files still counts as one student in the group.
+      g.rosterCount = new Set([...g.roster, ...g.contacted]).size;
+      g.pct = g.rosterCount ? (g.contacted.size / g.rosterCount) * 100 : null;
+    });
+    return {
+      mode: homeroomMode ? "homeroom" : "year",
+      yearLabel: yearFilter,
+      highlight: scope && scope.level === "class" && scope.class ? String(scope.class) : null,
+      groups,
+    };
+  }
+
+  function staffSummary(items) {
+    const map = new Map();
+    items.forEach((it) => {
+      const name = it.row.publisher;
+      if (!map.has(name)) map.set(name, { name, comms: 0, students: new Set() });
+      const s = map.get(name);
+      s.comms += 1;
+      s.students.add(it.key);
+    });
+    return Array.from(map.values()).sort((a, b) => b.comms - a.comms || b.students.size - a.students.size || a.name.localeCompare(b.name));
+  }
+
+  // ---------------------------------------------------------------------------
+  // Shared rendering pieces (reuse the Compare & Growth styles)
+  // ---------------------------------------------------------------------------
+  function statTile(label, value, note) {
+    return '<div class="analysis-stat"><p class="analysis-stat-label">' + esc(label) + '</p><p class="analysis-stat-value">' + value + "</p>"
+      + (note ? '<p class="analysis-stat-note">' + note + "</p>" : "") + "</div>";
+  }
+
+  function card(id, title, subtitle, bodyHtml, extraClass) {
+    return '<article class="analysis-card' + (extraClass ? " " + extraClass : "") + '" aria-labelledby="' + id + '-title">'
+      + '<h4 class="analysis-card-title" id="' + id + '-title">' + esc(title) + "</h4>"
+      + (subtitle ? '<p class="analysis-card-sub">' + esc(subtitle) + "</p>" : "")
+      + bodyHtml + "</article>";
+  }
+
+  function canvasHtml(id, label, height) {
+    return '<div class="analysis-chart"' + (height ? ' style="height:' + height + 'px"' : "") + '><canvas id="' + id + '" role="img" aria-label="' + esc(label) + '"></canvas></div>';
+  }
+
+  function tableHtml(caption, headers, rows, highlight, open) {
+    return '<details class="analysis-table-toggle"' + (open ? " open" : "") + "><summary>Show the numbers</summary>"
+      + '<div class="analysis-table-wrap"><table class="analysis-table"><caption class="visually-hidden">' + esc(caption) + "</caption><thead><tr>"
+      + headers.map((h, i) => "<th" + (i ? ' class="num"' : "") + ' scope="col">' + esc(h) + "</th>").join("")
+      + "</tr></thead><tbody>"
+      + rows.map((r) => "<tr" + (highlight && r[0] === highlight ? ' class="is-highlight"' : "") + ">"
+        + r.map((c, i) => (i ? '<td class="num">' : '<th scope="row">') + esc(c) + (i ? "</td>" : "</th>")).join("") + "</tr>").join("")
+      + "</tbody></table></div></details>";
+  }
+
+  function insightList(items, kind) {
+    if (!items.length) return '<p class="analysis-empty-note">Nothing stands out yet.</p>';
+    const icon = kind === "good" ? "✓" : "!";
+    return '<ul class="analysis-insights">' + items.map((t) => '<li><span class="analysis-insight-icon analysis-insight-icon--' + kind + '" aria-hidden="true">' + icon + "</span><span>" + esc(t) + "</span></li>").join("") + "</ul>";
+  }
+
+  function chartOptions(extra) {
+    const opts = {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: { duration: 250 },
+      plugins: {
+        legend: { display: false },
+        tooltip: { backgroundColor: "#1e2d3a", padding: 10, boxPadding: 4 },
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: "#5c5c5c" }, border: { color: "#d8d3ca" } },
+        y: { beginAtZero: true, ticks: { precision: 0, color: "#5c5c5c" }, grid: { color: "rgba(0,0,0,0.06)" }, border: { display: false } },
+      },
+    };
+    return Object.assign(opts, extra || {});
+  }
+
+  function barColors(groups, highlight) {
+    if (!highlight || !groups.some((g) => g.label === highlight)) return COMMS_COLOR;
+    return groups.map((g) => (g.label === highlight ? COMMS_COLOR : COMMS_COLOR + "40"));
+  }
+
+  function groupWord(mode) { return mode === "homeroom" ? "homeroom" : "year level"; }
+
+  const EMPTY_HINT = '<p class="analysis-empty-note">Upload the parent communication CSV (the fourth upload box) to see how many students had parent contact and which staff made it.</p>';
+
+  // ---------------------------------------------------------------------------
+  // Overview (Dashboard)
+  // ---------------------------------------------------------------------------
+  /**
+   * ctx = { scope, students (in scope), allStudents (whole school), timeframeLabel }
+   * The Term / Week filter applies here.
+   */
+  function renderOverview(host, ctx) {
+    destroy("overview");
+    if (!host) return;
+    const c = ctx || {};
+    const period = c.timeframeLabel ? " · " + c.timeframeLabel : "";
+    let html = '<h3 class="macro-section-title" id="macro-comms-heading">Parent Communication' + esc(period) + "</h3>";
+    if (!state.rows.length) {
+      host.innerHTML = html + EMPTY_HINT;
+      return;
+    }
+    // Term/Week filter first; the group chart compares every homeroom of the year, so it uses
+    // all of those rows, while the tiles and staff chart use only the picked scope.
+    const periodItems = resolveRows(c.allStudents).filter((it) => (it.row.date ? inTimeframe(it.row.date) : !c.timeframeLabel));
+    const items = periodItems.filter((it) => inScope(it, c.scope));
+    const roster = new Set((c.students || []).map((s) => studentKeys(s)[0]));
+    const contacted = new Set(items.map((it) => it.key));
+    const contactedOnRoster = Array.from(contacted).filter((k) => roster.has(k)).length;
+    const rosterSize = roster.size;
+    const pct = rosterSize ? (contactedOnRoster / rosterSize) * 100 : null;
+    const staff = staffSummary(items);
+    const grouping = buildGroups(periodItems, c.allStudents, c.scope);
+    const word = groupWord(grouping.mode);
+
+    html += '<div class="analysis-stats">'
+      + statTile("Students contacted", rosterSize ? fmtInt(contactedOnRoster) + ' <small class="comms-of">of ' + fmtInt(rosterSize) + "</small>" : fmtInt(contacted.size),
+        rosterSize ? fmtPct(pct) + " of students had parent communication" : "students with parent communication")
+      + statTile("Communications", fmtInt(items.length), contacted.size ? (Math.round((items.length / contacted.size) * 10) / 10) + " per contacted student" : "")
+      + statTile("Staff making contact", fmtInt(staff.length), staff.length ? "most: " + esc(staff[0].name) + " (" + fmtInt(staff[0].comms) + ")" : "")
+      + statTile("Not yet contacted", rosterSize ? fmtInt(rosterSize - contactedOnRoster) : "–", rosterSize ? "students with no parent communication" + (c.timeframeLabel ? " in this period" : "") : "load behaviour or attendance data to compare")
+      + "</div>";
+
+    if (!items.length) {
+      host.innerHTML = html + '<p class="analysis-empty-note">No parent communication recorded for this group' + (c.timeframeLabel ? " in " + esc(c.timeframeLabel) : "") + ".</p>";
+      return;
+    }
+
+    const groupTitle = grouping.mode === "homeroom"
+      ? "Students contacted by homeroom" + (grouping.yearLabel ? ": " + grouping.yearLabel : "")
+      : "Students contacted by year level";
+    const staffShown = staff.slice(0, TOP_STAFF);
+    html += '<div class="analysis-insight-grid comms-grid">'
+      + card("comms-groups", groupTitle, "Share of students in each " + word + " with at least one parent communication",
+        canvasHtml("comms-groups-canvas", groupTitle, 240)
+        + tableHtml(groupTitle, [word === "homeroom" ? "Homeroom" : "Year level", "Students", "Contacted", "% contacted", "Communications"],
+          grouping.groups.map((g) => [g.label, fmtInt(g.rosterCount), fmtInt(g.contacted.size), fmtPct(g.pct), fmtInt(g.comms)]), grouping.highlight))
+      + card("comms-staff", "Staff making parent contact", staff.length > TOP_STAFF ? "Top " + TOP_STAFF + " of " + staff.length + " staff by communications" : "Communications logged by each staff member",
+        canvasHtml("comms-staff-canvas", "Communications by staff member", Math.max(160, staffShown.length * 28 + 40))
+        + tableHtml("Parent communication by staff member", ["Staff member", "Communications", "Students reached"],
+          staff.map((s) => [s.name, fmtInt(s.comms), fmtInt(s.students.size)])))
+      + "</div>";
+    host.innerHTML = html;
+
+    const groups = grouping.groups;
+    addChart("overview", host, "comms-groups-canvas", {
+      type: "bar",
+      data: {
+        labels: groups.map((g) => g.label),
+        datasets: [{
+          label: "% of students contacted",
+          data: groups.map((g) => (g.pct == null ? 0 : Math.round(g.pct))),
+          backgroundColor: barColors(groups, grouping.highlight),
+          borderRadius: 4, borderSkipped: "start", maxBarThickness: 48,
+        }],
+      },
+      options: chartOptions({
+        scales: {
+          x: { grid: { display: false }, ticks: { color: "#5c5c5c" }, border: { color: "#d8d3ca" } },
+          y: { beginAtZero: true, max: 100, ticks: { color: "#5c5c5c", callback: (v) => v + "%" }, grid: { color: "rgba(0,0,0,0.06)" }, border: { display: false } },
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: "#1e2d3a", padding: 10,
+            callbacks: {
+              label: (ctx2) => {
+                const g = groups[ctx2.dataIndex];
+                return g.contacted.size + " of " + g.rosterCount + " students (" + fmtPct(g.pct) + ") · " + g.comms + " communications";
+              },
+            },
+          },
+        },
+      }),
+    });
+
+    addChart("overview", host, "comms-staff-canvas", {
+      type: "bar",
+      data: {
+        labels: staffShown.map((s) => s.name),
+        datasets: [{ label: "Communications", data: staffShown.map((s) => s.comms), backgroundColor: COMMS_COLOR, borderRadius: 4, borderSkipped: "start", maxBarThickness: 20 }],
+      },
+      options: chartOptions({
+        indexAxis: "y",
+        scales: {
+          x: { beginAtZero: true, ticks: { precision: 0, color: "#5c5c5c" }, grid: { color: "rgba(0,0,0,0.06)" }, border: { display: false } },
+          y: { grid: { display: false }, ticks: { color: "#1a1a1a" }, border: { color: "#d8d3ca" } },
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: "#1e2d3a", padding: 10,
+            callbacks: { label: (ctx2) => { const s = staffShown[ctx2.dataIndex]; return s.comms + " communications · " + s.students.size + " students"; } },
+          },
+        },
+      }),
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Compare & Growth
+  // ---------------------------------------------------------------------------
+  /** ctx = { scope, students (in scope, all dates), allStudents, getTerm } — Term filter ignored. */
+  function renderAnalysis(host, ctx) {
+    destroy("analysis");
+    if (!host) return;
+    const c = ctx || {};
+    let html = '<h3 class="analysis-section-title" id="analysis-comms-heading">Parent communication</h3>';
+    if (!state.rows.length) {
+      host.innerHTML = html + card("analysis-comms-empty", "Parent communication", "", EMPTY_HINT, "analysis-card--wide");
+      return;
+    }
+    const datedItems = resolveRows(c.allStudents).filter((it) => it.row.date);
+    const items = datedItems.filter((it) => inScope(it, c.scope));
+    if (!items.length) {
+      host.innerHTML = html + card("analysis-comms-empty", "Parent communication", "", '<p class="analysis-empty-note">No dated parent communication for this group.</p>', "analysis-card--wide");
+      return;
+    }
+    const getTerm = c.getTerm || ((d) => ({ key: String(d.getFullYear()), label: String(d.getFullYear()), order: d.getFullYear() }));
+    const roster = new Set((c.students || []).map((s) => studentKeys(s)[0]));
+    items.forEach((it) => roster.add(it.key));
+    const rosterSize = roster.size;
+
+    // Months
+    const sorted = items.slice().sort((a, b) => a.row.date - b.row.date);
+    const first = sorted[0].row.date;
+    const last = sorted[sorted.length - 1].row.date;
+    const months = [];
+    const cursor = new Date(first.getFullYear(), first.getMonth(), 1);
+    while (cursor <= last && months.length < 36) {
+      months.push({ key: cursor.getFullYear() + "-" + cursor.getMonth(), label: MONTHS[cursor.getMonth()] + (first.getFullYear() !== last.getFullYear() ? " " + String(cursor.getFullYear()).slice(2) : ""), comms: 0, students: new Set() });
+      cursor.setMonth(cursor.getMonth() + 1);
+    }
+    const monthIdx = new Map(months.map((m, i) => [m.key, i]));
+    // Terms
+    const termMap = new Map();
+    items.forEach((it) => {
+      const m = months[monthIdx.get(it.row.date.getFullYear() + "-" + it.row.date.getMonth())];
+      if (m) { m.comms += 1; m.students.add(it.key); }
+      const t = getTerm(it.row.date);
+      if (!termMap.has(t.key)) termMap.set(t.key, { key: t.key, label: t.label, order: t.order, comms: 0, students: new Set(), staff: new Set() });
+      const term = termMap.get(t.key);
+      term.comms += 1;
+      term.students.add(it.key);
+      term.staff.add(it.row.publisher);
+    });
+    const terms = Array.from(termMap.values()).sort((a, b) => a.order - b.order);
+    const multiYear = new Set(terms.map((t) => String(t.key).split("-")[0])).size > 1;
+    if (multiYear) terms.forEach((t) => { t.label = t.label + " " + String(t.key).split("-")[0]; });
+    terms.forEach((t) => { t.pct = rosterSize ? (t.students.size / rosterSize) * 100 : null; });
+
+    const contactedAll = new Set(items.map((it) => it.key));
+    const grouping = buildGroups(datedItems, c.allStudents, c.scope);
+    const staff = staffSummary(items);
+    const word = groupWord(grouping.mode);
+
+    // Insights
+    const good = [];
+    const warn = [];
+    if (terms.length >= 2) {
+      const a = terms[0];
+      const b = terms[terms.length - 1];
+      if (a.students.size >= 3) {
+        const change = Math.round(((b.students.size - a.students.size) / a.students.size) * 100);
+        if (change >= 10) good.push("Students contacted rose " + change + "% from " + a.label + " (" + a.students.size + ") to " + b.label + " (" + b.students.size + ").");
+        else if (change <= -10) warn.push("Students contacted fell " + Math.abs(change) + "% from " + a.label + " (" + a.students.size + ") to " + b.label + " (" + b.students.size + ").");
+      }
+      const busiest = terms.slice().sort((x, y) => y.comms - x.comms)[0];
+      const quietest = terms.slice().sort((x, y) => x.comms - y.comms)[0];
+      good.push(busiest.label + " had the most parent communication (" + fmtInt(busiest.comms) + ").");
+      if (quietest !== busiest) warn.push(quietest.label + " had the least parent communication (" + fmtInt(quietest.comms) + ").");
+    }
+    const pctAll = rosterSize ? (contactedAll.size / rosterSize) * 100 : null;
+    if (pctAll != null) {
+      (pctAll >= 75 ? good : warn).push(fmtPct(pctAll) + " of students (" + contactedAll.size + " of " + rosterSize + ") had at least one parent communication across the period.");
+      const none = rosterSize - contactedAll.size;
+      if (none > 0) warn.push(none + " student" + (none === 1 ? " has" : "s have") + " no parent communication recorded.");
+    }
+    const ranked = grouping.groups.filter((g) => g.rosterCount >= 3 && g.pct != null);
+    if (ranked.length >= 2) {
+      const hi = ranked.slice().sort((x, y) => y.pct - x.pct)[0];
+      const lo = ranked.slice().sort((x, y) => x.pct - y.pct)[0];
+      if (hi !== lo && hi.pct - lo.pct >= 10) {
+        good.push(hi.label + " has the highest share of students contacted (" + fmtPct(hi.pct) + ").");
+        warn.push(lo.label + " has the lowest share of students contacted (" + fmtPct(lo.pct) + ").");
+      }
+    }
+    if (staff.length) {
+      const share = Math.round((staff[0].comms / items.length) * 100);
+      if (staff.length >= 3 && share >= 40) warn.push(share + "% of communication came from one staff member (" + staff[0].name + "). Contact may be relying on a few people.");
+      else good.push(staff.length + " staff made parent contact; the most active logged " + fmtInt(staff[0].comms) + ".");
+    }
+
+    html += '<div class="analysis-insight-grid">'
+      + card("analysis-comms-good", "Parent contact: going well", "Across everything loaded", insightList(good, "good"), "analysis-card--good")
+      + card("analysis-comms-warn", "Parent contact: to follow up", "Where contact may be thin", insightList(warn, "warn"), "analysis-card--warn")
+      + "</div>";
+
+    html += card("analysis-comms-months", "Parent communications by month", fmtInt(items.length) + " communications, " + fmtDate(first) + " to " + fmtDate(last),
+      canvasHtml("analysis-comms-months-canvas", "Parent communications by month")
+      + tableHtml("Parent communications by month", ["Month", "Communications", "Students contacted"], months.map((m) => [m.label, fmtInt(m.comms), fmtInt(m.students.size)])));
+
+    html += card("analysis-comms-terms", "Students contacted each term", "Share of students with at least one parent communication in the term",
+      canvasHtml("analysis-comms-terms-canvas", "Share of students contacted each term")
+      + tableHtml("Parent communication by term", ["Term", "Communications", "Students contacted", "% of students", "Staff involved"],
+        terms.map((t) => [t.label, fmtInt(t.comms), fmtInt(t.students.size), fmtPct(t.pct), fmtInt(t.staff.size)])));
+
+    // Group × term table
+    const termKeys = terms.map((t) => t.key);
+    const groupRows = grouping.groups.map((g) => {
+      const perTerm = termKeys.map((k) => g.items.filter((it) => getTerm(it.row.date).key === k).length);
+      return [g.label, fmtInt(g.rosterCount), fmtInt(g.contacted.size), fmtPct(g.pct)].concat(perTerm.map(fmtInt));
+    });
+    const groupTitle = grouping.mode === "homeroom" ? "Homerooms compared" + (grouping.yearLabel ? ": " + grouping.yearLabel : "") : "Year levels compared";
+    html += card("analysis-comms-groups", groupTitle, "Students contacted across the period, and communications in each term",
+      '<div class="analysis-table-wrap"><table class="analysis-table"><caption class="visually-hidden">' + esc(groupTitle) + '</caption><thead><tr><th scope="col">' + (word === "homeroom" ? "Homeroom" : "Year level")
+      + '</th><th class="num" scope="col">Students</th><th class="num" scope="col">Contacted</th><th class="num" scope="col">% contacted</th>'
+      + terms.map((t) => '<th class="num" scope="col">' + esc(t.label) + "</th>").join("") + "</tr></thead><tbody>"
+      + groupRows.map((r) => "<tr" + (grouping.highlight && r[0] === grouping.highlight ? ' class="is-highlight"' : "") + ">" + r.map((v, i) => (i ? '<td class="num">' : '<th scope="row">') + esc(v) + (i ? "</td>" : "</th>")).join("") + "</tr>").join("")
+      + "</tbody></table></div>", "analysis-card--wide");
+
+    host.innerHTML = html;
+
+    addChart("analysis", host, "analysis-comms-months-canvas", {
+      type: "line",
+      data: {
+        labels: months.map((m) => m.label),
+        datasets: [{ label: "Communications", data: months.map((m) => m.comms), borderColor: COMMS_COLOR, backgroundColor: COMMS_COLOR, borderWidth: 2, pointRadius: 4, pointHoverRadius: 6, tension: 0 }],
+      },
+      options: chartOptions({
+        interaction: { mode: "index", intersect: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: { backgroundColor: "#1e2d3a", padding: 10, callbacks: { label: (x) => months[x.dataIndex].comms + " communications · " + months[x.dataIndex].students.size + " students" } },
+        },
+      }),
+    });
+    addChart("analysis", host, "analysis-comms-terms-canvas", {
+      type: "bar",
+      data: {
+        labels: terms.map((t) => t.label),
+        datasets: [{ label: "% of students contacted", data: terms.map((t) => (t.pct == null ? 0 : Math.round(t.pct))), backgroundColor: COMMS_COLOR, borderRadius: 4, borderSkipped: "start", maxBarThickness: 56 }],
+      },
+      options: chartOptions({
+        scales: {
+          x: { grid: { display: false }, ticks: { color: "#5c5c5c" }, border: { color: "#d8d3ca" } },
+          y: { beginAtZero: true, max: 100, ticks: { color: "#5c5c5c", callback: (v) => v + "%" }, grid: { color: "rgba(0,0,0,0.06)" }, border: { display: false } },
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: { backgroundColor: "#1e2d3a", padding: 10, callbacks: { label: (x) => { const t = terms[x.dataIndex]; return t.students.size + " of " + rosterSize + " students (" + fmtPct(t.pct) + ") · " + t.comms + " communications"; } } },
+        },
+      }),
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Student profile
+  // ---------------------------------------------------------------------------
+  /** Rows for this student inside the active Term / Week filter, newest first. */
+  function studentRowsInTimeframe(student, hasTimeframe) {
+    return rowsForStudent(student)
+      .filter((r) => (r.date ? inTimeframe(r.date) : !hasTimeframe))
+      .sort((a, b) => (b.date ? b.date.getTime() : 0) - (a.date ? a.date.getTime() : 0));
+  }
+
+  /** Returns the number of communications shown, or null when no file is loaded. */
+  function renderStudent(host, student, ctx) {
+    if (!host) return null;
+    if (!state.rows.length) {
+      host.innerHTML = EMPTY_HINT;
+      return null;
+    }
+    const c = ctx || {};
+    const rows = studentRowsInTimeframe(student, !!c.timeframeLabel);
+    if (!rows.length) {
+      host.innerHTML = '<p class="analysis-empty-note">No parent communication recorded for this student' + (c.timeframeLabel ? " in " + esc(c.timeframeLabel) : "") + ".</p>";
+      return 0;
+    }
+    const staff = new Set(rows.map((r) => r.publisher));
+    const latest = rows.find((r) => r.date);
+    const acknowledged = rows.filter((r) => /acknowledg|read|viewed|yes/i.test(r.ack) && !/not|un|no\b/i.test(r.ack)).length;
+    let html = '<p class="comms-summary"><strong>' + fmtInt(rows.length) + "</strong> communication" + (rows.length === 1 ? "" : "s")
+      + " by <strong>" + fmtInt(staff.size) + "</strong> staff member" + (staff.size === 1 ? "" : "s")
+      + (latest ? " · latest " + esc(fmtDate(latest.date)) : "")
+      + (rows.some((r) => r.ack) ? " · " + fmtInt(acknowledged) + " acknowledged" : "")
+      + (c.timeframeLabel ? " · " + esc(c.timeframeLabel) : "") + "</p>";
+    html += '<div class="analysis-table-wrap"><table class="analysis-table comms-log"><caption class="visually-hidden">Parent communication log</caption><thead><tr>'
+      + '<th scope="col">Date</th><th scope="col">Staff</th><th scope="col">Category</th><th scope="col">Overview</th><th scope="col">Acknowledgement</th></tr></thead><tbody>';
+    rows.forEach((r) => {
+      const overview = r.overview || r.details || "";
+      html += "<tr><td>" + (r.date ? esc(fmtDate(r.date)) : "No date") + "</td><td>" + esc(r.publisher) + "</td><td>" + esc(r.category) + "</td>"
+        + '<td class="comms-overview"' + (r.details && r.details !== overview ? ' title="' + esc(r.details) + '"' : "") + ">" + esc(overview) + "</td>"
+        + "<td>" + esc(r.ack || "–") + "</td></tr>";
+    });
+    html += "</tbody></table></div>";
+    host.innerHTML = html;
+    return rows.length;
+  }
+
+  /** Count for the profile badge (Term filter applied). null when no file is loaded. */
+  function countForStudent(student, hasTimeframe) {
+    if (!state.rows.length) return null;
+    return studentRowsInTimeframe(student, hasTimeframe).length;
+  }
+
+  window.ParentComms = {
+    configure(helpers) { api = Object.assign({}, api, helpers || {}); index = null; },
+    setRows,
+    clear,
+    hasData: () => state.rows.length > 0,
+    getVersion: () => state.version,
+    getFileName: () => state.fileName,
+    rowsForStudent,
+    countForStudent,
+    renderOverview,
+    renderAnalysis,
+    renderStudent,
+    destroy,
+  };
+})();
+
+</script>
+  <script>
+/**
  * Student Profiles - Data-driven: reads CSV, infers structure, builds profile from the file only.
  * No fixed categories; charts and sections use the CSV's own columns and values.
  */
@@ -8695,6 +9440,42 @@ function debugLog() {
  * @param {string} message  Plain text; never HTML.
  * @param {"info"|"error"} [kind]
  */
+/**
+ * Busy overlay: a spinner and message while big files load or heavy views redraw, so the page
+ * never looks frozen. The spinner turns on the compositor, so it keeps moving while scripts run.
+ */
+const busyState = { depth: 0 };
+function showBusy(message, detail) {
+  const overlay = document.getElementById("busy-overlay");
+  if (!overlay) return;
+  busyState.depth += 1;
+  const text = document.getElementById("busy-text");
+  const sub = document.getElementById("busy-sub");
+  if (text) text.textContent = message || "Working…";
+  if (sub) {
+    sub.textContent = detail || "";
+    sub.hidden = !detail;
+  }
+  overlay.classList.remove("hidden");
+  overlay.setAttribute("aria-busy", "true");
+  document.body.setAttribute("aria-busy", "true");
+}
+function hideBusy(force) {
+  const overlay = document.getElementById("busy-overlay");
+  if (!overlay) return;
+  busyState.depth = force ? 0 : Math.max(0, busyState.depth - 1);
+  if (busyState.depth > 0) return;
+  overlay.classList.add("hidden");
+  overlay.removeAttribute("aria-busy");
+  document.body.removeAttribute("aria-busy");
+}
+/** Resolves after the browser has painted, so the overlay is on screen before heavy work starts. */
+function nextPaint() {
+  return new Promise((resolve) => {
+    requestAnimationFrame(() => setTimeout(resolve, 0));
+  });
+}
+
 function notifyUser(message, kind) {
   let host = document.getElementById("sp-notice");
   if (!host) {
@@ -8893,6 +9674,9 @@ function getActiveData() {
   const behaviourSummarySection = document.getElementById("behaviour-summary-section");
   const noBehaviourMsg = document.getElementById("no-behaviour-msg");
   const studentPbisSection = document.getElementById("student-pbis-section");
+  const parentCommsSection = document.getElementById("parent-comms-section");
+  const parentCommsContainer = document.getElementById("parent-comms-container");
+  const macroCommsSection = document.getElementById("macro-comms-section");
   const studentPbisContainer = document.getElementById("student-pbis-container");
   const pbisTop3El = document.getElementById("pbis-top-3-disruptive");
   const pbisStrategiesByBehaviourEl = document.getElementById("pbis-strategies-by-behaviour");
@@ -9112,7 +9896,7 @@ function getActiveData() {
   let suspensionsChartInstances = [];
 
   const COMPASS_COLUMN_CANDIDATES = {
-    studentId: ["student id", "student code", "id"],
+    studentId: ["student id", "student code", "display code", "id"],
     yearLevel: ["year level", "year", "yearlevel"],
     classGroup: ["form", "class group", "class", "home group", "form group", "homeroom"],
   };
@@ -9172,10 +9956,27 @@ function getActiveData() {
       .trim();
   }
 
+  // Pure string normalisers are memoised: big exports call them hundreds of thousands of times.
+  function memoizeString(fn, limit) {
+    const cache = new Map();
+    const max = limit || 200000;
+    return function (value) {
+      const key = value == null ? "" : String(value);
+      const hit = cache.get(key);
+      if (hit !== undefined) return hit;
+      const out = fn(key);
+      if (cache.size >= max) cache.clear();
+      cache.set(key, out);
+      return out;
+    };
+  }
+
+  const normalizeStudentIdKey = memoizeString(normalizeStudentIdKeyRaw);
+
   /**
    * Harden Student ID lookups: strip quotes/spaces and leading zeros so "001234" === "1234".
    */
-  function normalizeStudentIdKey(id) {
+  function normalizeStudentIdKeyRaw(id) {
     let s = String(id == null ? "" : id)
       .replace(/[\u200B-\u200D\uFEFF]/g, "")
       .replace(/\u00a0/g, " ")
@@ -9214,7 +10015,9 @@ function getActiveData() {
   }
 
   /** Name-order–independent merge key (Last, First vs First Last). */
-  function normalizeNameForMerge(n) {
+  const normalizeNameForMerge = memoizeString(normalizeNameForMergeRaw);
+
+  function normalizeNameForMergeRaw(n) {
     const clean = sanitizeCleanStudentName(stripCodeFromName(n));
     const base = normalizeStudentMatchKey(clean);
     if (!base) return "";
@@ -9469,12 +10272,17 @@ function getActiveData() {
       if (candidates.includes(normalized[i])) return headers[i];
     }
     for (let i = 0; i < normalized.length; i++) {
+      // Record ids (EntryId, ParentId…) are not student ids: matching "id" inside them made every
+      // Compass row its own student.
+      if (candidates === COMPASS_COLUMN_CANDIDATES.studentId && NON_STUDENT_ID_HEADER.test(normalized[i])) continue;
       for (const candidate of candidates) {
         if (normalized[i].includes(candidate)) return headers[i];
       }
     }
     return null;
   }
+
+  const NON_STUDENT_ID_HEADER = /entry|parent|incident|event|record|row|group|action|chronicle|staff|teacher|publisher/;
 
   function parseYearLevel(value) {
     const raw = String(value || "").trim();
@@ -9697,7 +10505,7 @@ function getActiveData() {
     if (!studentOrRef) return "";
     if (typeof studentOrRef === "string") return studentOrRef;
     if (studentOrRef.studentKey) return studentOrRef.studentKey;
-    const indexes = masterStudentDirectory.size ? buildMasterDirectoryIndexes() : null;
+    const indexes = masterStudentDirectory.size ? getCachedMasterDirectoryIndexes() : null;
     const masterKey = indexes ? resolveMasterDirectoryKey(studentOrRef, indexes) : null;
     if (masterKey) return masterKey;
     return normalizeDirectoryStudentKey({
@@ -10104,6 +10912,19 @@ function getActiveData() {
       return Array.from(masterStudentDirectory.values()).map((record) => mapMasterRecordToStudent(record));
     }
     return getLegacyMergedStudents();
+  }
+
+  /**
+   * Read-only lookups (resolveOperationalStorageKey) run once per student, and rebuilding the
+   * indexes each time made big imports quadratic. Reuse them until the directory size changes or
+   * the current task ends.
+   */
+  let masterIndexCache = null;
+  function getCachedMasterDirectoryIndexes() {
+    if (masterIndexCache && masterIndexCache.size === masterStudentDirectory.size) return masterIndexCache.indexes;
+    masterIndexCache = { size: masterStudentDirectory.size, indexes: buildMasterDirectoryIndexes() };
+    setTimeout(() => { masterIndexCache = null; }, 0);
+    return masterIndexCache.indexes;
   }
 
   function buildMasterDirectoryIndexes() {
@@ -10732,6 +11553,98 @@ function getActiveData() {
       debugLog("Compare & Growth render failed:", err);
       analysisView.innerHTML = '<p class="analysis-empty">Compare &amp; Growth could not be built from these files.</p>';
     }
+    renderParentCommsAnalysis();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Parent communication CSV (rendering lives in ParentComms.js)
+  // ---------------------------------------------------------------------------
+  let parentCommsConfigured = false;
+
+  function getParentComms() {
+    const pc = window.ParentComms;
+    if (!pc) return null;
+    if (!parentCommsConfigured) {
+      pc.configure({
+        parseDate: parseTimestampToDate,
+        nameKey: normalizeNameForMerge,
+        idKey: normalizeStudentIdKey,
+        formatYear: formatYearLevelLabel,
+        compareLabels: compareHomeroomLabels,
+        inTimeframe: (date) => {
+          const tf = getActiveTimeFrameSelection();
+          return isIncidentInTimeframe(date, tf.term, tf.week);
+        },
+      });
+      parentCommsConfigured = true;
+    }
+    return pc;
+  }
+
+  /** "Term 2", "Term 2, Week 3" or "" when the Term/Week filter is off. */
+  function getTimeFrameLabel() {
+    const tf = getActiveTimeFrameSelection();
+    if (!tf.term) return "";
+    return "Term " + tf.term + (tf.week ? ", Week " + tf.week : "");
+  }
+
+  function renderParentCommsOverview(students) {
+    const pc = getParentComms();
+    if (!pc || !macroCommsSection) return;
+    try {
+      pc.renderOverview(macroCommsSection, {
+        scope: schoolState.currentScope,
+        students: students || [],
+        allStudents: schoolState.allStudents || [],
+        timeframeLabel: getTimeFrameLabel(),
+      });
+    } catch (err) {
+      debugLog("Parent communication overview failed:", err);
+      macroCommsSection.innerHTML = '<h3 class="macro-section-title" id="macro-comms-heading">Parent Communication</h3>'
+        + '<p class="analysis-empty-note">Parent communication could not be shown from this file.</p>';
+    }
+  }
+
+  function renderParentCommsAnalysis() {
+    const pc = getParentComms();
+    if (!pc || !analysisView) return;
+    const host = document.createElement("section");
+    host.className = "analysis-comms";
+    host.setAttribute("aria-labelledby", "analysis-comms-heading");
+    analysisView.appendChild(host);
+    try {
+      pc.renderAnalysis(host, {
+        scope: schoolState.currentScope,
+        students: getScopedStudentsAllTime(),
+        allStudents: schoolState.allStudents || [],
+        getTerm: getAnalysisTermForDate,
+      });
+    } catch (err) {
+      debugLog("Parent communication trends failed:", err);
+      host.innerHTML = '<p class="analysis-empty-note">Parent communication trends could not be built from this file.</p>';
+    }
+  }
+
+  function renderStudentParentComms(student) {
+    if (!parentCommsSection || !parentCommsContainer) return;
+    const pc = getParentComms();
+    if (!pc || !pc.hasData()) {
+      parentCommsSection.classList.add("hidden");
+      parentCommsContainer.innerHTML = "";
+      return;
+    }
+    parentCommsSection.classList.remove("hidden");
+    try {
+      pc.renderStudent(parentCommsContainer, student, { timeframeLabel: getTimeFrameLabel() });
+    } catch (err) {
+      debugLog("Parent communication log failed:", err);
+      parentCommsContainer.innerHTML = '<p class="analysis-empty-note">This student\'s parent communication could not be shown.</p>';
+    }
+  }
+
+  function destroyAnalysisCharts() {
+    if (window.AnalysisTab) window.AnalysisTab.destroy();
+    if (window.ParentComms) window.ParentComms.destroy("analysis");
   }
 
   function getMacroDashboardTitle() {
@@ -10982,7 +11895,7 @@ function getActiveData() {
     if (homeroomComparisonView) homeroomComparisonView.classList.toggle("hidden", !showHomeroomComparison);
     if (suspensionsHubView) suspensionsHubView.classList.toggle("hidden", !showSuspensionsHub);
     if (analysisView) analysisView.classList.toggle("hidden", !showAnalysis);
-    if (!showAnalysis && window.AnalysisTab) window.AnalysisTab.destroy();
+    if (!showAnalysis) destroyAnalysisCharts();
     if (profileCard) profileCard.classList.toggle("hidden", !(inDashboard && isStudentScope && selectedStudent));
 
     if (onLanding || onGuide) hideAllGroupSummaries();
@@ -11605,10 +12518,7 @@ function getActiveData() {
     return Object.entries(counts).sort((a, b) => b[1] - a[1]);
   }
 
-  function normalizeHeader(str) {
-    if (str == null) return "";
-    return String(str).trim().toLowerCase().replace(/\s+/g, " ");
-  }
+  const normalizeHeader = memoizeString((str) => str.trim().toLowerCase().replace(/\s+/g, " "), 5000);
 
   function looksLikeDate(val) {
     if (!val || typeof val !== "string") return false;
@@ -13208,13 +14118,40 @@ function getActiveData() {
     renderWanderingKpiCards(computeWanderingKpiValues(getActiveData()));
   }
 
+  function formatFileSize(bytes) {
+    const n = Number(bytes || 0);
+    if (n >= 1048576) return (n / 1048576).toFixed(1) + " MB";
+    if (n >= 1024) return Math.round(n / 1024) + " KB";
+    return n + " bytes";
+  }
+
+  /**
+   * Read a CSV with the busy overlay up: "Reading…" while the file is parsed, then "Building…"
+   * while the app links it to students. Each stage waits for a paint so the message shows.
+   */
+  function parseCSVFileWithProgress(file, label) {
+    showBusy("Reading the " + label + " file…", (file.name || "CSV") + " · " + formatFileSize(file.size));
+    return nextPaint()
+      .then(() => parseCSVFile(file))
+      .then((result) => {
+        const rows = result && Array.isArray(result.rawData) ? result.rawData.length : 0;
+        showBusy("Updating profiles and charts…", rows.toLocaleString("en-AU") + " rows from " + (file.name || "the file"));
+        hideBusy(); // keep one level: the second showBusy only changed the text
+        return nextPaint().then(() => result);
+      })
+      .finally(() => {
+        // Let the work chained after this promise run first, then take the overlay down.
+        setTimeout(() => requestAnimationFrame(() => hideBusy()), 0);
+      });
+  }
+
   if (fileInputBehaviour) {
     fileInputBehaviour.addEventListener("change", (e) => {
       const file = e.target.files[0];
       if (!file) return;
       uploadStatusBehaviour.textContent = "Loading…";
       uploadStatusBehaviour.className = "upload-status";
-      parseCSVFile(file)
+      parseCSVFileWithProgress(file, "behaviour")
         .then(setBehaviourResult)
         .catch((err) => {
           uploadStatusBehaviour.textContent = "Error: " + (err.message || "Could not read file.");
@@ -13229,7 +14166,7 @@ function getActiveData() {
       if (!file) return;
       uploadStatusAttendance.textContent = "Loading…";
       uploadStatusAttendance.className = "upload-status";
-      parseCSVFile(file)
+      parseCSVFileWithProgress(file, "attendance")
         .then(setAttendanceResult)
         .catch((err) => {
           uploadStatusAttendance.textContent = "Error: " + (err.message || "Could not read file.");
@@ -13247,7 +14184,7 @@ function getActiveData() {
         uploadStatusWandering.textContent = "Loading wandering CSV…";
         uploadStatusWandering.className = "upload-status";
       }
-      parseCSVFile(file)
+      parseCSVFileWithProgress(file, "wandering")
         .then((result) => {
           setWanderingCsvResult(result, file);
           // Upload complete: explicitly re-render both charts and Chart.js .update().
@@ -13264,6 +14201,43 @@ function getActiveData() {
           }
         });
       fileInputWandering.value = "";
+    });
+  }
+
+  const fileInputCommunication = document.getElementById("csv-communication-file");
+  const communicationFileStatus = document.getElementById("communication-file-status");
+  const uploadStatusCommunication = document.getElementById("upload-status-communication");
+  if (fileInputCommunication) {
+    fileInputCommunication.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const pc = getParentComms();
+      if (!pc) return;
+      if (communicationFileStatus) communicationFileStatus.textContent = file.name || "Loading…";
+      if (uploadStatusCommunication) {
+        uploadStatusCommunication.textContent = "Loading parent communication CSV…";
+        uploadStatusCommunication.className = "upload-status";
+      }
+      parseCSVFileWithProgress(file, "parent communication")
+        .then((result) => {
+          const stats = pc.setRows(result.rawData, file.name);
+          if (uploadStatusCommunication) {
+            uploadStatusCommunication.textContent = "Loaded " + stats.count + " parent communication(s) · "
+              + stats.students + " student(s) · " + stats.staff + " staff"
+              + (stats.undated ? " · " + stats.undated + " without a date" : "")
+              + (schoolState.allStudents.length ? "." : ". Load the behaviour or attendance file too to see students who haven't been contacted.");
+            uploadStatusCommunication.className = "upload-status success";
+          }
+          if (layoutPhase === "dashboard") updateDashboardView();
+        })
+        .catch((err) => {
+          if (communicationFileStatus) communicationFileStatus.textContent = "No file chosen";
+          if (uploadStatusCommunication) {
+            uploadStatusCommunication.textContent = "Error: " + (err.message || "Could not read file.");
+            uploadStatusCommunication.className = "upload-status error";
+          }
+        });
+      fileInputCommunication.value = "";
     });
   }
   function getInitials(name) {
@@ -14531,7 +15505,7 @@ function getActiveData() {
     if (viewAnalysisBtn) viewAnalysisBtn.setAttribute("aria-selected", view === "analysis" ? "true" : "false");
     if (view !== "analysis") {
       if (analysisView) analysisView.classList.add("hidden");
-      if (window.AnalysisTab) window.AnalysisTab.destroy();
+      destroyAnalysisCharts();
     } else {
       // Compare & Growth: hide every other view, then build it for the current year/class scope.
       [groupSummaryBehaviourEl, groupSummaryPositiveEl, groupSummaryWanderingEl, groupSummaryAttendanceEl,
@@ -14860,6 +15834,8 @@ function getActiveData() {
         });
       }
     }
+
+    renderStudentParentComms(profileStudent);
 
     if (profileStudent.behaviourEntries?.length || profileStudent.attendanceEntries?.length) {
       renderPbisRatioGauge([profileStudent]);
@@ -15971,7 +16947,9 @@ function getActiveData() {
     return parts.join(" ").trim();
   }
 
-  function normalizeChronicleTemplateText(text) {
+  const normalizeChronicleTemplateText = memoizeString(normalizeChronicleTemplateTextRaw);
+
+  function normalizeChronicleTemplateTextRaw(text) {
     return String(text == null ? "" : text)
       .replace(/[\u200B-\u200D\uFEFF]/g, "")
       .replace(/\u00a0/g, " ")
@@ -15979,9 +16957,7 @@ function getActiveData() {
       .trim();
   }
 
-  function normalizeChronicleTemplateKey(text) {
-    return normalizeChronicleTemplateText(text).toLowerCase();
-  }
+  const normalizeChronicleTemplateKey = memoizeString((text) => normalizeChronicleTemplateText(text).toLowerCase());
 
   function readChronicleRowFieldRaw(row, aliases) {
     if (!row || typeof row !== "object") return "";
@@ -16011,9 +16987,34 @@ function getActiveData() {
     return "";
   }
 
+  /**
+   * Template texts are read for every entry against every category rule. They only depend on the
+   * entry and the behaviour columns, so keep them per entry until the schema or columns change.
+   */
+  const chronicleTemplateTextCache = new WeakMap();
+
   function getChronicleEntryTemplateTexts(entry, keys) {
     if (!entry) return [];
     const fieldKeys = keys || getBehaviourFieldKeys();
+    if (typeof entry !== "object") return computeChronicleEntryTemplateTexts(entry, fieldKeys);
+    const cached = chronicleTemplateTextCache.get(entry);
+    if (cached
+      && cached.schema === schema
+      && cached.primary === fieldKeys.primaryCategoryKey
+      && cached.detail === fieldKeys.detailColumnKey) {
+      return cached.texts;
+    }
+    const texts = computeChronicleEntryTemplateTexts(entry, fieldKeys);
+    chronicleTemplateTextCache.set(entry, {
+      schema,
+      primary: fieldKeys.primaryCategoryKey,
+      detail: fieldKeys.detailColumnKey,
+      texts,
+    });
+    return texts;
+  }
+
+  function computeChronicleEntryTemplateTexts(entry, fieldKeys) {
     const texts = [];
     const seen = new Set();
 
@@ -22493,6 +23494,7 @@ function getActiveData() {
       key: [scope.level, scope.year, scope.class, tf.term, tf.week].join("|"),
       students: schoolState.allStudents,
       wandering: wanderingCsvData ? wanderingCsvData.rawData : null,
+      comms: window.ParentComms ? window.ParentComms.getVersion() : 0,
     };
   }
 
@@ -22503,6 +23505,7 @@ function getActiveData() {
       || last.key !== current.key
       || last.students !== current.students
       || last.wandering !== current.wandering
+      || last.comms !== current.comms
       || !macroChartInstance;
   }
 
@@ -22516,6 +23519,7 @@ function getActiveData() {
     updateKpiCards(cohort);
     updateMacroChart(cohort);
     renderSchoolMacroAnalytics(cohort, { force: true });
+    renderParentCommsOverview(cohort);
     renderForensicDashboard(cohort);
   }
 
@@ -22817,7 +23821,10 @@ function getActiveData() {
       viewStudent.isModifiedTimetable ? "status-active" : "status-missing"
     );
 
-    const commsCount = Number(viewStudent.parentCommsCount || 0);
+    // Parent communication CSV wins when loaded (Term/Week filter applied); otherwise chronicle tallies.
+    const pcModule = window.ParentComms && window.ParentComms.hasData() ? getParentComms() : null;
+    const fileCommsCount = pcModule ? pcModule.countForStudent(viewStudent, !!getTimeFrameLabel()) : null;
+    const commsCount = fileCommsCount != null ? fileCommsCount : Number(viewStudent.parentCommsCount || 0);
     setInterventionBadge(
       studCommsCountEl,
       commsCount + " Contacts",
@@ -24286,7 +25293,64 @@ function getActiveData() {
   normalizeActiveStudentRecord = normalizeStudentRecordWithOperationalTiers;
   wireOperationalTrackingHandlers();
   wireExecutiveBriefingExport();
+  wireBusyOverlayForHeavyActions();
   initAppState();
+
+  /**
+   * With big files, changing year level / class / term, switching tabs or opening a student can
+   * take a second or more. For those actions, put the busy overlay up first, wait for it to paint,
+   * then replay the same event so the normal handlers run. Small files are left alone.
+   */
+  function wireBusyOverlayForHeavyActions() {
+    const HEAVY_CHANGE = "#select-year-level, #select-class, #select-term, #select-week, #landing-select-year, #landing-select-class";
+    const HEAVY_CLICK = "#view-toggle [data-view], [data-landing-action], [data-scope-level], #student-list button";
+    const LARGE_ROWS = 6000;
+    let replaying = false;
+    let sizeCache = { students: null, rows: 0 };
+
+    function loadedRowCount() {
+      const students = schoolState.allStudents || [];
+      if (sizeCache.students !== students) {
+        let rows = 0;
+        students.forEach((st) => {
+          rows += (st.behaviourEntries ? st.behaviourEntries.length : 0) + (st.attendanceEntries ? st.attendanceEntries.length : 0);
+        });
+        sizeCache = { students, rows };
+      }
+      const wandering = wanderingCsvData && Array.isArray(wanderingCsvData.rawData) ? wanderingCsvData.rawData.length : 0;
+      return sizeCache.rows + wandering;
+    }
+
+    function messageFor(target) {
+      if (target.matches("#select-term, #select-week")) return "Filtering to the chosen term…";
+      if (target.matches("#student-list button")) return "Opening student profile…";
+      if (target.matches("#view-toggle [data-view]")) return "Opening " + (target.textContent || "view").trim() + "…";
+      return "Updating the dashboard…";
+    }
+
+    function intercept(event, selector) {
+      if (replaying || !event.isTrusted) return;
+      const target = event.target && event.target.closest ? event.target.closest(selector) : null;
+      if (!target || loadedRowCount() < LARGE_ROWS) return;
+      event.stopImmediatePropagation();
+      if (event.type === "click") event.preventDefault();
+      showBusy(messageFor(target), loadedRowCount().toLocaleString("en-AU") + " rows loaded");
+      nextPaint().then(() => {
+        replaying = true;
+        try {
+          if (event.type === "click") target.click();
+          else target.dispatchEvent(new Event("change", { bubbles: true }));
+        } finally {
+          replaying = false;
+        }
+        // Term/week changes are debounced (175 ms), so wait past that before hiding.
+        setTimeout(() => requestAnimationFrame(() => hideBusy()), 250);
+      });
+    }
+
+    document.addEventListener("change", (event) => intercept(event, HEAVY_CHANGE), true);
+    document.addEventListener("click", (event) => intercept(event, HEAVY_CLICK), true);
+  }
 })();
 
 

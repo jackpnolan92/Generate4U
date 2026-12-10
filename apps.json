@@ -68,8 +68,8 @@
       "id": "student-profiles",
       "name": "Student Profiles",
       "short_name": "Profiles",
-      "version": "1.6.0",
-      "description": "Behaviour, attendance and wellbeing dashboard built from Compass CSV exports: whole school, year level, form group and individual student views.",
+      "version": "1.7.0",
+      "description": "Behaviour, attendance and wellbeing dashboard built from Compass CSV exports (behaviour, attendance, wandering and parent communication): whole school, year level, form group and individual student views.",
       "audience": "Wellbeing and leadership staff",
       "data_note": "Compass exports are read on the device only. Manual tracking counts are saved in this browser only and can be cleared at any time.",
       "devices": "Windows, Mac, Chromebook, iPad (laptop or tablet screen recommended)",
@@ -80,6 +80,16 @@
       "background_color": "#f5f2ec",
       "icon_text": "SP",
       "changelog": [
+        {
+          "version": "1.7.0",
+          "date": "2026-12",
+          "notes": [
+            "New parent communication upload (Compass CSV), shown in the Overview, Compare & Growth and each student's profile.",
+            "A loading indicator shows during big imports and redraws.",
+            "Much faster with large files.",
+            "Entry IDs are no longer mistaken for student IDs."
+          ]
+        },
         {
           "version": "1.6.0",
           "date": "2026-12",
