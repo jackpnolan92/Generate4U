@@ -25,6 +25,9 @@ Generated from `apps.json` by `tools/build.py`. Edit `apps.json`, not this file.
 
 ## Student Profiles
 
+### 1.6.0 (2026-12)
+- Picking a year level now compares its homerooms in Overview and Compare & Growth.
+
 ### 1.5.0 (2026-12)
 - New Compare & Growth tab.
 - Term and Week filters now apply to all Overview stats and charts.

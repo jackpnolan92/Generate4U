@@ -68,7 +68,7 @@
       "id": "student-profiles",
       "name": "Student Profiles",
       "short_name": "Profiles",
-      "version": "1.5.0",
+      "version": "1.6.0",
       "description": "Behaviour, attendance and wellbeing dashboard built from Compass CSV exports: whole school, year level, form group and individual student views.",
       "audience": "Wellbeing and leadership staff",
       "data_note": "Compass exports are read on the device only. Manual tracking counts are saved in this browser only and can be cleared at any time.",
@@ -80,6 +80,13 @@
       "background_color": "#f5f2ec",
       "icon_text": "SP",
       "changelog": [
+        {
+          "version": "1.6.0",
+          "date": "2026-12",
+          "notes": [
+            "Picking a year level now compares its homerooms in Overview and Compare & Growth."
+          ]
+        },
         {
           "version": "1.5.0",
           "date": "2026-12",
