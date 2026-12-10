@@ -68,7 +68,7 @@
       "id": "student-profiles",
       "name": "Student Profiles",
       "short_name": "Profiles",
-      "version": "1.7.0",
+      "version": "1.8.0",
       "description": "Behaviour, attendance and wellbeing dashboard built from Compass CSV exports (behaviour, attendance, wandering and parent communication): whole school, year level, form group and individual student views.",
       "audience": "Wellbeing and leadership staff",
       "data_note": "Compass exports are read on the device only. Manual tracking counts are saved in this browser only and can be cleared at any time.",
@@ -80,6 +80,14 @@
       "background_color": "#f5f2ec",
       "icon_text": "SP",
       "changelog": [
+        {
+          "version": "1.8.0",
+          "date": "2026-12",
+          "notes": [
+            "One whole-school SWPBS 80/15/5 tier rule now drives Case Management, the Behaviour, Wandering and Attendance pyramids, and new tier badges on each profile.",
+            "Positive recognition tiers are now Gold, Silver and Bronze; tracking counters are now Levels."
+          ]
+        },
         {
           "version": "1.7.0",
           "date": "2026-12",

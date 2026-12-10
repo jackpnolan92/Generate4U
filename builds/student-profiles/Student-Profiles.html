@@ -8,7 +8,7 @@
     Offline-only: this page handles student information and must never contact a server.
     The policy below blocks every network request; all scripts, styles and fonts load from this folder.
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EoZs2zk/IxFvUFvDmpGgO8pbS2RM6AwWhYr8oSiTOR0=' 'sha256-PokNZ11bJs8lpdmUgaMONhXO/VeMdD68HO8UD4do3SE=' 'sha256-pn/pM7ezZfa02XZjfK8GbgqGnbRxQ7f34EI14FT1JL4=' 'sha256-cTyfBYnlMm/eysCNxOZXroG7v4+E9NVZcsPZGHBu78o=' 'sha256-vMp5RfqeXvlj9BUqpmljcAt81OWjmLprdZoE6FyiRn8=' 'sha256-o4JX/dvD6o4jbEgHg90sBjEDLyOmGIl0Xq5V6pMCjLE=' 'sha256-8N+BTn0JdfNLEawmbDZZfBEPWn+8D57V7mXMIR9L6x8='; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EoZs2zk/IxFvUFvDmpGgO8pbS2RM6AwWhYr8oSiTOR0=' 'sha256-PokNZ11bJs8lpdmUgaMONhXO/VeMdD68HO8UD4do3SE=' 'sha256-pn/pM7ezZfa02XZjfK8GbgqGnbRxQ7f34EI14FT1JL4=' 'sha256-7gq8c4TDerDU9Y6ZbKJq2lb03zRRZqTGdnyVoxbg4fs=' 'sha256-vMp5RfqeXvlj9BUqpmljcAt81OWjmLprdZoE6FyiRn8=' 'sha256-o4JX/dvD6o4jbEgHg90sBjEDLyOmGIl0Xq5V6pMCjLE=' 'sha256-DfPxF/U0H18K05+XnGpnFk29yIu+6CeQa6KxZk6omS8='; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
   <meta name="referrer" content="no-referrer">
   <style>
 /* Local copies of DM Sans and Fraunces (SIL Open Font License, see vendor/licenses).
@@ -2432,8 +2432,8 @@ body {
 }
 
 .tier-band.tier-3 {
-  background: #ffe0b2;
-  border-left: 6px solid #ef6c00;
+  background: #ffebee;
+  border-left: 6px solid #c62828;
 }
 
 .tier-band.tier-4 {
@@ -6449,6 +6449,9 @@ body {
 @keyframes busy-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .busy-spinner { animation-duration: 2.4s; } }
 
+/* Case Management: how tiers are set */
+.case-mgmt-banner-rule { margin: 0; font-size: 0.88rem; line-height: 1.5; color: var(--text-muted); }
+
 </style>
   <script>
 /*!
@@ -7084,6 +7087,14 @@ body {
               <h5>Parent Communication Logs</h5>
               <span class="status-badge" id="stud-comms-count">0 Contacts</span>
             </div>
+            <div class="intervention-card" data-type="behaviour-tier" title="Whole-school ranking on negative incidents for the selected period: top ~5% Tier 3, next ~15% Tier 2, everyone else Tier 1.">
+              <h5>Behaviour Support Tier</h5>
+              <span class="status-badge" id="stud-behaviour-tier">No data</span>
+            </div>
+            <div class="intervention-card" data-type="attendance-tier" title="Whole-school ranking on attendance: lowest ~5% Tier 3 (below 80%), next ~15% Tier 2 (below 90%), everyone else Tier 1.">
+              <h5>Attendance Support Tier</h5>
+              <span class="status-badge" id="stud-attendance-tier">No attendance data</span>
+            </div>
           </div>
         </div>
 
@@ -7155,19 +7166,19 @@ body {
       </article>
 
       <div class="group-summary hidden" id="group-summary-behaviour" aria-labelledby="group-summary-behaviour-title">
-        <h2 class="group-summary-title" id="group-summary-behaviour-title">Behavioural Summary (Tier 1–4)</h2>
+        <h2 class="group-summary-title" id="group-summary-behaviour-title">Behavioural Summary (Tiers 1–3)</h2>
         <div class="group-summary-stats" id="group-summary-stats-behaviour"></div>
         <div class="tier-pyramids" id="tier-pyramids-behaviour"></div>
       </div>
 
       <div class="group-summary hidden" id="group-summary-positive" aria-labelledby="group-summary-positive-title">
-        <h2 class="group-summary-title" id="group-summary-positive-title">Positive Summary (Tier 1–4)</h2>
+        <h2 class="group-summary-title" id="group-summary-positive-title">Positive Recognition Levels</h2>
         <div class="group-summary-stats" id="group-summary-stats-positive"></div>
         <div class="tier-pyramids" id="tier-pyramids-positive"></div>
       </div>
 
       <div class="group-summary hidden" id="group-summary-wandering" aria-labelledby="group-summary-wandering-title">
-        <h2 class="group-summary-title" id="group-summary-wandering-title">Wandering (Tier 1–4)</h2>
+        <h2 class="group-summary-title" id="group-summary-wandering-title">Wandering (Tiers 1–3)</h2>
         <div class="group-summary-stats" id="group-summary-stats-wandering"></div>
         <div class="tier-pyramids" id="tier-pyramids-wandering"></div>
 
@@ -7221,7 +7232,7 @@ body {
       </div>
 
       <div class="group-summary hidden" id="group-summary-attendance" aria-labelledby="group-summary-attendance-title">
-        <h2 class="group-summary-title" id="group-summary-attendance-title">Attendance (Tier 1–4)</h2>
+        <h2 class="group-summary-title" id="group-summary-attendance-title">Attendance (Tiers 1–3)</h2>
         <div class="group-summary-stats" id="group-summary-stats-attendance"></div>
         <div class="tier-pyramids" id="tier-pyramids-attendance"></div>
       </div>
@@ -7440,10 +7451,12 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
   const MTSS_YEAR_LEVELS = [7, 8, 9, 10, 11, 12];
   const TIER_LABELS = {
-    1: "Tier 1 — Well-Behaved / Low Risk",
+    1: "Tier 1 — Universal Support",
     2: "Tier 2 — Targeted Support",
-    3: "Tier 3 — Intensive Case Management",
+    3: "Tier 3 — Intensive Support",
   };
+  // SWPBS guide: about 80% / 15% / 5% of students.
+  const TIER_TARGET_PCT = { 1: 80, 2: 15, 3: 5 };
   const TIER_COLORS = {
     1: "rgba(34, 197, 94, 0.85)",
     2: "rgba(245, 158, 11, 0.88)",
@@ -7468,11 +7481,17 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     chartInstances = [];
   }
 
-  function assignMtssTier(totalNegatives) {
+  /**
+   * Tier from negative incidents. app.js passes whole-school cut-offs (top ~5% Tier 3, next ~15%
+   * Tier 2) so tiers match the SWPBS model and every other tier in the app. The fixed fallback is
+   * only used if no cut-offs are passed.
+   */
+  function assignMtssTier(totalNegatives, cutoffs) {
     const total = Number(totalNegatives || 0);
-    if (total <= 2) return 1;
-    if (total <= 7) return 2;
-    return 3;
+    const cut = cutoffs || { tier2From: 3, tier3From: 8 };
+    if (total >= cut.tier3From) return 3;
+    if (total >= cut.tier2From) return 2;
+    return 1;
   }
 
   function parseYearLevel(student) {
@@ -7524,18 +7543,18 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       totalNegatives,
       positivePoints,
       positivesRatio,
-      tier: assignMtssTier(totalNegatives),
-      actionStatus: resolveActionStatus(enriched, totalNegatives),
+      tier: assignMtssTier(totalNegatives, deps.tierCutoffs),
+      actionStatus: resolveActionStatus(enriched, assignMtssTier(totalNegatives, deps.tierCutoffs)),
       studentRef: enriched,
     };
   }
 
-  function resolveActionStatus(student, totalNegatives) {
+  function resolveActionStatus(student, tier) {
     if (student && student.hasBSP) return "BSP Active";
     if (student && student.hasIEP) return "IEP Active";
     if (student && student.hasSafetyPlan) return "Safety Plan Active";
-    if (Number(totalNegatives || 0) >= 8) return "Pending Intervention";
-    if (Number(totalNegatives || 0) >= 3) return "Targeted Support";
+    if (tier === 3) return "Pending Intervention";
+    if (tier === 2) return "Targeted Support";
     return "Monitor";
   }
 
@@ -7602,16 +7621,22 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     };
   }
 
-  function renderBanner(stats, escapeHtml) {
+  function renderBanner(stats, escapeHtml, deps) {
+    const ranges = deps.tierRanges || {};
+    const period = deps.periodLabel || "this period";
     return (
-      '<section class="case-mgmt-banner" aria-label="MTSS mindset shift summary">'
+      '<section class="case-mgmt-banner" aria-label="MTSS tier summary">'
       + '<p class="case-mgmt-banner-lead">'
-      + '<strong>' + escapeHtml(String(stats.tier1Pct)) + '%</strong> of students have '
-      + '<strong>2 or fewer</strong> incidents this term (Tier 1).'
+      + '<strong>' + escapeHtml(String(stats.tier1Pct)) + '%</strong> of students are in Tier 1 (universal support; the SWPBS guide is about 80%).'
       + '</p>'
       + '<p class="case-mgmt-banner-impact">'
-      + '<strong>' + escapeHtml(String(stats.tier3IncidentPct)) + '%</strong> of total incidents are driven by just '
-      + '<strong>' + escapeHtml(String(stats.tier3Count)) + ' students</strong> (Tier 3).'
+      + '<strong>' + escapeHtml(String(stats.tier3IncidentPct)) + '%</strong> of negative incidents come from the '
+      + '<strong>' + escapeHtml(String(stats.tier3Count)) + ' students</strong> in Tier 3.'
+      + '</p>'
+      + '<p class="case-mgmt-banner-rule">'
+      + 'How tiers are set: students across the whole school are ranked by negative incidents (disruptive + unsafe + wandering) for '
+      + escapeHtml(period) + '. The top ~5% are Tier 3, the next ~15% Tier 2, and everyone else Tier 1. '
+      + (ranges[3] ? 'Right now that is Tier 3: ' + escapeHtml(ranges[3]) + ' · Tier 2: ' + escapeHtml(ranges[2]) + ' · Tier 1: ' + escapeHtml(ranges[1]) + '.' : '')
       + '</p>'
       + '</section>'
     );
@@ -7626,7 +7651,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         + '<h3 class="case-mgmt-tier-card-title">' + escapeHtml(TIER_LABELS[tier]) + '</h3>'
         + '<p class="case-mgmt-tier-card-stat"><span class="case-mgmt-tier-card-value">' + escapeHtml(String(count)) + '</span> students</p>'
         + '<p class="case-mgmt-tier-card-meta">'
-        + escapeHtml(String(stats.populationPct[tier])) + '% of population · '
+        + escapeHtml(String(stats.populationPct[tier])) + '% of students (guide ~' + TIER_TARGET_PCT[tier] + '%) · '
         + escapeHtml(String(incidents)) + ' incidents ('
         + escapeHtml(String(stats.incidentPct[tier])) + '% of total)'
         + '</p>'
@@ -7652,6 +7677,14 @@ https://github.com/nodeca/pako/blob/main/LICENSE
               data: [stats.populationPct[1], stats.populationPct[2], stats.populationPct[3]],
               backgroundColor: [TIER_COLORS[1], TIER_COLORS[2], TIER_COLORS[3]],
               borderColor: [TIER_BORDER[1], TIER_BORDER[2], TIER_BORDER[3]],
+              borderWidth: 1,
+              borderRadius: 6,
+            },
+            {
+              label: "SWPBS guide (80 / 15 / 5)",
+              data: [TIER_TARGET_PCT[1], TIER_TARGET_PCT[2], TIER_TARGET_PCT[3]],
+              backgroundColor: "rgba(100, 116, 139, 0.18)",
+              borderColor: "#64748b",
               borderWidth: 1,
               borderRadius: 6,
             },
@@ -7752,7 +7785,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     }
   }
 
-  function renderTier3Table(rows, escapeHtml, escapeAttr) {
+  function renderTier3Table(rows, escapeHtml, escapeAttr, rangeText) {
     const escAttr = escapeAttr || ((s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;"));
     const tier3 = rows
       .filter((r) => r.tier === 3)
@@ -7760,7 +7793,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
     if (!tier3.length) {
       return (
-        '<p class="case-mgmt-empty">No Tier 3 students in the active scope — intensive case management list will appear here when students reach 8+ negative incidents.</p>'
+        '<p class="case-mgmt-empty">No Tier 3 students in the active scope. Tier 3 is the ~5% of students school-wide with the most negative incidents' + (rangeText ? ' (currently ' + escapeHtml(rangeText) + ')' : '') + '.</p>'
       );
     }
 
@@ -8108,7 +8141,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     const stats = aggregateMtssStats(rows);
 
     host.innerHTML = (
-      renderBanner(stats, escapeHtml)
+      renderBanner(stats, escapeHtml, deps)
       + '<div class="case-mgmt-tier-cards">' + renderTierSummaryCards(stats, escapeHtml) + '</div>'
       + '<div class="case-mgmt-charts-grid">'
       + '<article class="case-mgmt-chart-card">'
@@ -8119,9 +8152,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       + '</article>'
       + '</div>'
       + '<section class="case-mgmt-tier3-section" aria-labelledby="case-mgmt-tier3-title">'
-      + '<h3 class="case-mgmt-section-title" id="case-mgmt-tier3-title">Tier 3 — Intensive Case Management</h3>'
-      + '<p class="section-desc">Focused intervention list for staff targeting students with 8 or more negative incidents (disruptive + unsafe + wandering).</p>'
-      + renderTier3Table(rows, escapeHtml, deps.escapeAttr)
+      + '<h3 class="case-mgmt-section-title" id="case-mgmt-tier3-title">Tier 3 — Intensive Support</h3>'
+      + '<p class="section-desc">Students in this scope who are in the top ~5% school-wide for negative incidents (disruptive + unsafe + wandering)'
+      + (deps.tierRanges && deps.tierRanges[3] ? ': currently ' + escapeHtml(deps.tierRanges[3]) : '') + '.</p>'
+      + renderTier3Table(rows, escapeHtml, deps.escapeAttr, deps.tierRanges && deps.tierRanges[3])
       + '</section>'
     );
 
@@ -9658,6 +9692,8 @@ function getActiveData() {
   const studSafetyStatusEl = document.getElementById("stud-safety-status");
   const studTimetableStatusEl = document.getElementById("stud-timetable-status");
   const studCommsCountEl = document.getElementById("stud-comms-count");
+  const studBehaviourTierEl = document.getElementById("stud-behaviour-tier");
+  const studAttendanceTierEl = document.getElementById("stud-attendance-tier");
   const chartHomeroomBalanceCanvas = document.getElementById("chart-homeroom-balance");
   const chartHomeroomWanderingCanvas = document.getElementById("chart-homeroom-wandering");
   const homeroomMatrixTableBody = document.querySelector("#homeroom-matrix-table tbody");
@@ -13269,22 +13305,6 @@ function getActiveData() {
     return Math.sqrt(sq / arr.length);
   }
 
-  /** Assign students to Tier 1 (below avg), Tier 2 (around avg), Tier 3 (above avg), Tier 4 (top 10). getCount(student) returns the metric count for that student. */
-  function computeTiers(studentsByName, getCount) {
-    const withCount = studentsByName.map((s) => ({ name: s.name, count: getCount(s) }));
-    const counts = withCount.map((x) => x.count);
-    const avg = mean(counts);
-    const sd = stdDev(counts);
-    const band = Math.max(sd * 0.25, 0.5);
-    const sorted = [...withCount].sort((a, b) => b.count - a.count);
-    const tier4 = sorted.slice(0, 10);
-    const rest = sorted.slice(10);
-    const tier1 = rest.filter((x) => x.count < avg - band);
-    const tier2 = rest.filter((x) => x.count >= avg - band && x.count <= avg + band);
-    const tier3 = rest.filter((x) => x.count > avg + band);
-    return { tier1, tier2, tier3, tier4, mean: avg };
-  }
-
   /** Safe read of preserved student.positives (never re-parse CSV). */
   function getStudentPositivesMetric(student) {
     const n = Number(student && student.positives);
@@ -13364,10 +13384,12 @@ function getActiveData() {
 
     // Visual pyramid: Gold at top (CSS .tier-4), then Silver (.tier-3), Bronze (.tier-2), None (.tier-1).
     const rows = [
-      { label: "Tier 1 (Gold / High Achievers) — 10+ positives", class: "tier-4", students: tiers.tier1 },
-      { label: "Tier 2 (Silver) — 5–9 positives", class: "tier-3", students: tiers.tier2 },
-      { label: "Tier 3 (Bronze) — 1–4 positives", class: "tier-2", students: tiers.tier3 },
-      { label: "Tier 4 (No Positives Yet) — 0", class: "tier-1", students: tiers.tier4 },
+      // Recognition levels, not support tiers (support tiers are only for need: behaviour,
+      // wandering, attendance), so these are named Gold / Silver / Bronze rather than Tier 1–4.
+      { label: "Gold — 10+ positives", class: "tier-4", students: tiers.tier1 },
+      { label: "Silver — 5–9 positives", class: "tier-3", students: tiers.tier2 },
+      { label: "Bronze — 1–4 positives", class: "tier-2", students: tiers.tier3 },
+      { label: "Not yet recognised — 0", class: "tier-1", students: tiers.tier4 },
     ];
 
     let html = `<div class="tier-pyramid-block">`
@@ -13414,9 +13436,9 @@ function getActiveData() {
     });
   }
 
-  /** Attendance tiers by SchlPercentage: Tier 1 >80%, Tier 2 >60%, Tier 3 >40%, Tier 4 ≤40%. Returns { tier1, tier2, tier3, tier4 } (each array of { name, pct }). */
-  function computeAttendanceTiersByPercentage(studentsByName, keyMap) {
-    const withPct = studentsByName.map((s) => {
+  /** Attendance % per student from the attendance rows (latest row with a rate). */
+  function computeAttendancePercentages(studentsByName, keyMap) {
+    return studentsByName.map((s) => {
       let pct = null;
       if (keyMap && s.entries && s.entries.length) {
         for (let i = s.entries.length - 1; i >= 0; i--) {
@@ -13426,11 +13448,6 @@ function getActiveData() {
       }
       return { name: s.name, pct };
     }).filter((x) => x.pct != null);
-    const tier1 = withPct.filter((x) => x.pct > 80);
-    const tier2 = withPct.filter((x) => x.pct > 60 && x.pct <= 80);
-    const tier3 = withPct.filter((x) => x.pct > 40 && x.pct <= 60);
-    const tier4 = withPct.filter((x) => x.pct <= 40);
-    return { tier1, tier2, tier3, tier4 };
   }
 
   function refreshAfterDataLoad() {
@@ -15325,7 +15342,7 @@ function getActiveData() {
     containerEl.innerHTML = config.tiers.map((tierDef) => (
       `<div class="tracking-tier-row tier-band tier-${tierDef.tier}" data-tier="${tierDef.tier}">`
       + `<div class="tracking-tier-info">`
-      + `<span class="tracking-tier-label">Tier ${tierDef.tier}</span>`
+      + `<span class="tracking-tier-label">Level ${tierDef.tier}</span>`
       + `<p class="tracking-tier-desc">${escapeHtml(tierDef.desc)}</p>`
       + `</div>`
       + `<div class="tracking-tier-counter">`
@@ -23181,6 +23198,183 @@ function getActiveData() {
     });
   }
 
+  // ---------------------------------------------------------------------------
+  // Support tiers (SWPBS / MTSS): one rule for every tier in the app.
+  //
+  //   Tier 3 (Intensive): the ~5% of students with the highest need.
+  //   Tier 2 (Targeted):  the next ~15%.
+  //   Tier 1 (Universal): everyone else (~80%).
+  //
+  // Students are ranked across the WHOLE SCHOOL for the selected Term/Week, so a student's tier
+  // is the same whichever year, class or tab you look from. Cut-offs never split students on
+  // the same score (so a tier can land a little over or under its share), and a minimum
+  // applies so a calm period doesn't push students with one incident into Tier 2.
+  //   Behaviour: negative incidents (disruptive + unsafe + wandering); Tier 2 needs 2+, Tier 3 needs 3+.
+  //   Wandering: wandering logs; same minimums.
+  //   Attendance: lowest attendance; Tier 2 must be below 90%, Tier 3 below 80%.
+  // ---------------------------------------------------------------------------
+  const SUPPORT_TIER_SHARES = { tier3: 0.05, tier2: 0.15 };
+  const SUPPORT_TIER_MINIMUMS = {
+    behaviour: { tier2: 2, tier3: 3 },
+    wandering: { tier2: 2, tier3: 3 },
+    attendance: { tier2: 90, tier3: 80 }, // attendance % must be BELOW these
+  };
+
+  /**
+   * Cut-offs for a list of need scores (higher = more need). Returns the lowest score that is
+   * Tier 3 and Tier 2 (Infinity when nobody qualifies).
+   */
+  function computeSupportTierCutoffs(needs, minimums) {
+    const values = needs.filter((v) => Number.isFinite(v)).sort((a, b) => b - a);
+    const n = values.length;
+    // Walk the scores from highest down; students on the same score always stay together. Pick
+    // the cut-off whose head-count is closest to the target share (on a tie, the smaller group).
+    function cutFor(share, minimum) {
+      const target = share * n;
+      let best = Infinity;
+      let bestGap = target; // gap when nobody is in the tier
+      let i = 0;
+      while (i < n) {
+        const v = values[i];
+        if (v < minimum) break;
+        let j = i;
+        while (j < n && values[j] === v) j += 1;
+        const gap = Math.abs(j - target);
+        if (gap < bestGap) {
+          best = v;
+          bestGap = gap;
+        }
+        if (j > target) break;
+        i = j;
+      }
+      return best;
+    }
+    const tier3From = cutFor(SUPPORT_TIER_SHARES.tier3, minimums.tier3);
+    let tier2From = cutFor(SUPPORT_TIER_SHARES.tier3 + SUPPORT_TIER_SHARES.tier2, minimums.tier2);
+    if (tier2From > tier3From) tier2From = tier3From; // Tier 2 empty rather than above Tier 3
+    return { tier2From, tier3From, population: n };
+  }
+
+  function supportTierForNeed(need, cutoffs) {
+    if (!cutoffs || !Number.isFinite(need)) return null;
+    if (need >= cutoffs.tier3From) return 3;
+    if (need >= cutoffs.tier2From) return 2;
+    return 1;
+  }
+
+  function getCaseMgmtDeps() {
+    return {
+      escapeHtml,
+      escapeAttr: (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;"),
+      createChart,
+      attachChronicleCompliance,
+      countGranularBehaviourMetrics,
+      getWanderingComplianceCounts,
+    };
+  }
+
+  /** Negative incidents (disruptive + unsafe + wandering), the same count Case Management shows. */
+  function getStudentNegativeLoad(student) {
+    if (window.CaseManagementTab && typeof window.CaseManagementTab.buildStudentMtssRow === "function") {
+      return window.CaseManagementTab.buildStudentMtssRow(student, getCaseMgmtDeps()).totalNegatives;
+    }
+    return Math.max(0, Number(student.disruptions || 0)) + Math.max(0, Number(student.unsafe || 0))
+      + Math.max(0, Number(student.wandering || 0));
+  }
+
+  function getStudentWanderingLoad(student) {
+    return Math.max(0, Number(student.wandering != null ? student.wandering : student.wanderingCount) || 0);
+  }
+
+  let supportTierCache = null;
+
+  /** Whole-school need scores and cut-offs for the current Term/Week (cached until data or filter change). */
+  function getSupportTierModel() {
+    const tf = getActiveTimeFrameSelection();
+    const key = [tf.term, tf.week].join("|");
+    const wanderingRows = wanderingCsvData ? wanderingCsvData.rawData : null;
+    if (supportTierCache
+      && supportTierCache.key === key
+      && supportTierCache.students === schoolState.allStudents
+      && supportTierCache.wandering === wanderingRows
+      && supportTierCache.schema === schema) {
+      return supportTierCache.model;
+    }
+    const population = getWholeSchoolActiveData();
+    const needs = { behaviour: new Map(), wandering: new Map(), attendance: new Map() };
+    population.forEach((student) => {
+      const id = getStudentKey(student);
+      if (!id) return;
+      needs.behaviour.set(id, getStudentNegativeLoad(student));
+      needs.wandering.set(id, getStudentWanderingLoad(student));
+      const rate = getStudentAttendanceRate(student);
+      if (rate != null) needs.attendance.set(id, rate);
+    });
+    const model = {
+      needs,
+      behaviour: computeSupportTierCutoffs(Array.from(needs.behaviour.values()), SUPPORT_TIER_MINIMUMS.behaviour),
+      wandering: computeSupportTierCutoffs(Array.from(needs.wandering.values()), SUPPORT_TIER_MINIMUMS.wandering),
+      // Attendance: need = 100 − attendance %, so the lowest attendance ranks first.
+      attendance: (function () {
+        const cut = computeSupportTierCutoffs(
+          Array.from(needs.attendance.values()).map((rate) => 100 - rate),
+          { tier2: 100 - SUPPORT_TIER_MINIMUMS.attendance.tier2 + 1e-9, tier3: 100 - SUPPORT_TIER_MINIMUMS.attendance.tier3 + 1e-9 }
+        );
+        return {
+          population: cut.population,
+          tier2From: cut.tier2From,
+          tier3From: cut.tier3From,
+          // In attendance % terms: Tier 3 at or below tier3Below, Tier 2 at or below tier2Below.
+          tier3Below: Number.isFinite(cut.tier3From) ? 100 - cut.tier3From : null,
+          tier2Below: Number.isFinite(cut.tier2From) ? 100 - cut.tier2From : null,
+        };
+      })(),
+    };
+    supportTierCache = { key, students: schoolState.allStudents, wandering: wanderingRows, schema, model };
+    return model;
+  }
+
+  function getStudentSupportTier(domain, student, value) {
+    const model = getSupportTierModel();
+    let need = value;
+    if (need == null) {
+      const id = getStudentKey(student);
+      need = model.needs[domain] ? model.needs[domain].get(id) : undefined;
+      if (need == null && domain === "behaviour") need = getStudentNegativeLoad(student);
+      if (need == null && domain === "wandering") need = getStudentWanderingLoad(student);
+      if (need == null && domain === "attendance") need = getStudentAttendanceRate(student);
+    }
+    if (need == null) return null;
+    if (domain === "attendance") return supportTierForNeed(100 - need, model.attendance);
+    return supportTierForNeed(need, model[domain]);
+  }
+
+  /** "3+ incidents", "2–4 incidents", "below 82.5%"… for labels. */
+  function describeSupportTierRange(domain, tier) {
+    const model = getSupportTierModel();
+    if (domain === "attendance") {
+      const c = model.attendance;
+      const fmt = (v) => (Math.round(v * 10) / 10) + "%";
+      if (tier === 3) return c.tier3Below == null ? "nobody this period" : "attendance " + fmt(c.tier3Below) + " or lower";
+      if (tier === 2) {
+        if (c.tier2Below == null) return "nobody this period";
+        return c.tier3Below == null ? "attendance " + fmt(c.tier2Below) + " or lower" : "attendance above " + fmt(c.tier3Below) + " up to " + fmt(c.tier2Below);
+      }
+      return c.tier2Below == null ? "everyone" : "attendance above " + fmt(c.tier2Below);
+    }
+    const c = model[domain];
+    const unit = domain === "wandering" ? "wandering logs" : "negative incidents";
+    if (tier === 3) return Number.isFinite(c.tier3From) ? c.tier3From + "+ " + unit : "nobody this period";
+    if (tier === 2) {
+      if (!Number.isFinite(c.tier2From)) return "nobody this period";
+      const top = Number.isFinite(c.tier3From) ? c.tier3From - 1 : null;
+      if (top == null) return c.tier2From + "+ " + unit;
+      return (top === c.tier2From ? String(top) : c.tier2From + "–" + top) + " " + unit;
+    }
+    if (!Number.isFinite(c.tier2From)) return "everyone";
+    return c.tier2From <= 1 ? "0 " + unit : "0–" + (c.tier2From - 1) + " " + unit;
+  }
+
   function renderCaseManagementView(students) {
     if (!caseManagementView || currentView !== "case-management") return;
     const scopeStudents = students || getActiveData() || [];
@@ -23189,19 +23383,21 @@ function getActiveData() {
       return;
     }
 
-    window.CaseManagementTab.render(scopeStudents, {
-      escapeHtml,
-      escapeAttr: (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;"),
-      createChart,
-      attachChronicleCompliance,
-      countGranularBehaviourMetrics,
-      getWanderingComplianceCounts,
+    const tierModel = getSupportTierModel();
+    window.CaseManagementTab.render(scopeStudents, Object.assign(getCaseMgmtDeps(), {
+      tierCutoffs: tierModel.behaviour,
+      tierRanges: {
+        1: describeSupportTierRange("behaviour", 1),
+        2: describeSupportTierRange("behaviour", 2),
+        3: describeSupportTierRange("behaviour", 3),
+      },
+      periodLabel: getTimeFrameLabel() || "the whole period loaded",
       onSelectStudent: (name) => {
         const hit = lookupStudentByKey(name)
           || (schoolState.allStudents || []).find((s) => normalizeNameForMerge(s.name) === normalizeNameForMerge(name));
         if (hit) selectStudent(hit);
       },
-    });
+    }));
 
     // Pattern engine owns #casemgmt-homeroom-patterns (homeroom + wandering matrix).
     renderCaseMgmtHomeroomPatterns(scopeStudents);
@@ -23829,6 +24025,22 @@ function getActiveData() {
       studCommsCountEl,
       commsCount + " Contacts",
       commsCount > 0 ? "status-active" : (auditAlert && commsCount === 0 ? "status-alert" : "status-missing")
+    );
+
+    // Support tiers: the same whole-school 80/15/5 rule as Case Management and the tier pyramids.
+    const tierVariant = { 1: "status-active", 2: "status-missing", 3: "status-alert" };
+    const tierName = { 1: "Tier 1 · Universal", 2: "Tier 2 · Targeted", 3: "Tier 3 · Intensive" };
+    const behaviourTier = getStudentSupportTier("behaviour", viewStudent);
+    setInterventionBadge(
+      studBehaviourTierEl,
+      behaviourTier ? tierName[behaviourTier] : "No data",
+      behaviourTier ? tierVariant[behaviourTier] : "status-missing"
+    );
+    const attendanceTier = getStudentSupportTier("attendance", viewStudent);
+    setInterventionBadge(
+      studAttendanceTierEl,
+      attendanceTier ? tierName[attendanceTier] : "No attendance data",
+      attendanceTier ? tierVariant[attendanceTier] : "status-missing"
     );
   }
 
@@ -24963,6 +25175,44 @@ function getActiveData() {
     });
   }
 
+  /**
+   * Tier bands (3 → 1) for a pyramid. Items carry { name, count, tier }. Behaviour and wandering
+   * list the most incidents first; attendance lists the lowest attendance first.
+   */
+  function supportTierBandRows(domain, items) {
+    const order = domain === "attendance"
+      ? (a, b) => a.count - b.count || a.name.localeCompare(b.name, undefined, { sensitivity: "base" })
+      : (a, b) => b.count - a.count || a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
+    const names = { 3: "Tier 3 — Intensive", 2: "Tier 2 — Targeted", 1: "Tier 1 — Universal" };
+    return [3, 2, 1].map((tier) => ({
+      label: names[tier] + " (" + describeSupportTierRange(domain, tier) + ")",
+      class: "tier-" + tier,
+      students: items.filter((x) => x.tier === tier).sort(order),
+    }));
+  }
+
+  function renderSupportTierPyramid(title, domain, items, formatValue) {
+    const escapeAttrLocal = (v) => String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    const rows = supportTierBandRows(domain, items);
+    const totalStudents = rows.reduce((sum, r) => sum + r.students.length, 0);
+    const pct = (n) => (totalStudents ? Math.round((n / totalStudents) * 100) : 0) + "%";
+    let html = `<div class="tier-pyramid-block"><h3 class="tier-pyramid-title">${escapeHtml(title)}</h3>`
+      + `<p class="tier-pyramid-mean">${escapeHtml(SUPPORT_TIER_RULE_TEXT)}</p><div class="tier-pyramid-shape">`;
+    rows.forEach((row) => {
+      const count = row.students.length;
+      const namesHtml = count
+        ? row.students.map((x) => `<button type="button" class="tier-name-btn" data-student-name="${escapeAttrLocal(x.name)}">${escapeHtml(x.name)} <span class="tier-name-count">(${escapeHtml(formatValue(x))})</span></button>`).join("")
+        : "<span class=\"tier-empty\">—</span>";
+      const minH = totalStudents > 0 ? Math.max(60, 50 + Math.round((count / totalStudents) * 220)) : 80;
+      html += `<div class="tier-band ${row.class}" data-count="${count}" style="--tier-count: ${count}; min-height: ${minH}px"><div class="tier-band-inner"><span class="tier-band-label">${escapeHtml(row.label)} <span class="tier-band-n">(${count} · ${pct(count)})</span></span><div class="tier-band-names">${namesHtml}</div></div></div>`;
+    });
+    html += "</div></div>";
+    return html;
+  }
+
+  const SUPPORT_TIER_RULE_TEXT = "SWPBS tiers: students across the whole school are ranked for the selected period. "
+    + "The ~5% with the highest need are Tier 3, the next ~15% Tier 2, and everyone else Tier 1 (about 80%).";
+
   function renderGroupSummary() {
     const contextualData = getActiveData();
     const escapeAttr = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
@@ -25017,50 +25267,18 @@ function getActiveData() {
       unsafe: Math.max(0, Number(s.unsafe || 0)),
     }));
     if (studentsForBehaviourTiers.length) {
-      const primaryCategoryKey = schema ? schema.primaryCategoryKey : null;
-      const detailColumnKey = schema ? schema.detailColumnKey : null;
-      function behaviourCount(s) {
-        // Prefer preserved disruptions + unsafe when present.
-        const preserved = Math.max(0, Number(s.disruptions || 0)) + Math.max(0, Number(s.unsafe || 0));
-        if (preserved > 0) return preserved;
-        const disruptive = TREND_FOCUS.find((f) => f.key === "disruptive");
-        const unsafe = TREND_FOCUS.find((f) => f.key === "unsafe");
-        if (!primaryCategoryKey || !disruptive || !unsafe) return 0;
-        return (s.entries || []).filter((e) => {
-          const cat = (e[primaryCategoryKey] != null ? String(e[primaryCategoryKey]) : "").trim();
-          const detail = (detailColumnKey && e[detailColumnKey] != null ? String(e[detailColumnKey]) : "").trim();
-          return disruptive.match(cat) || disruptive.match(detail) || unsafe.match(cat) || unsafe.match(detail);
-        }).length;
-      }
-      const behaviourTiers = computeTiers(studentsForBehaviourTiers, behaviourCount);
-      const totalDisruptiveUnsafe = studentsForBehaviourTiers.reduce((sum, s) => sum + behaviourCount(s), 0);
-      const avgDisruptiveUnsafe = studentsForBehaviourTiers.length ? Math.round((totalDisruptiveUnsafe / studentsForBehaviourTiers.length) * 100) / 100 : 0;
-      const behaviourStatsHtmlBehaviourTab = `<div class="group-stats-grid"><div class="group-stat"><span class="group-stat-value">${contextualData.length}</span><span class="group-stat-label">Students</span></div><div class="group-stat"><span class="group-stat-value">${totalDisruptiveUnsafe}</span><span class="group-stat-label">Total disruptive &amp; unsafe entries</span></div><div class="group-stat"><span class="group-stat-value">${avgDisruptiveUnsafe}</span><span class="group-stat-label">Avg disruptive &amp; unsafe per student</span></div></div>`;
+      // Same rule and count as Case Management: negative incidents, whole-school 80/15/5 ranking.
+      const behaviourItems = contextualData.map((student) => {
+        const need = getStudentNegativeLoad(student);
+        return { name: student.name, count: need, tier: getStudentSupportTier("behaviour", student, need) };
+      });
+      const totalNegative = behaviourItems.reduce((sum, x) => sum + x.count, 0);
+      const avgNegative = behaviourItems.length ? Math.round((totalNegative / behaviourItems.length) * 100) / 100 : 0;
+      const behaviourStatsHtmlBehaviourTab = `<div class="group-stats-grid"><div class="group-stat"><span class="group-stat-value">${contextualData.length}</span><span class="group-stat-label">Students</span></div><div class="group-stat"><span class="group-stat-value">${totalNegative}</span><span class="group-stat-label">Negative incidents (disruptive, unsafe, wandering)</span></div><div class="group-stat"><span class="group-stat-value">${avgNegative}</span><span class="group-stat-label">Avg negative incidents per student</span></div></div>`;
       if (groupSummaryStatsBehaviourEl) groupSummaryStatsBehaviourEl.innerHTML = behaviourStatsHtmlBehaviourTab;
-      function renderPyramid(title, tiers, meanVal) {
-        const sortByCountDesc = (list) => [...list].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
-        const rows = [
-          { label: "Tier 4 (top 10)", class: "tier-4", students: sortByCountDesc(tiers.tier4) },
-          { label: "Tier 3 (above average)", class: "tier-3", students: sortByCountDesc(tiers.tier3) },
-          { label: "Tier 2 (around average)", class: "tier-2", students: sortByCountDesc(tiers.tier2) },
-          { label: "Tier 1 (below average)", class: "tier-1", students: sortByCountDesc(tiers.tier1) },
-        ];
-        let html = `<div class="tier-pyramid-block"><h3 class="tier-pyramid-title">${escapeHtml(title)}</h3><p class="tier-pyramid-mean">Group average: ${meanVal.toFixed(2)}</p><div class="tier-pyramid-shape">`;
-        const totalStudents = rows.reduce((sum, r) => sum + r.students.length, 0);
-        rows.forEach((row) => {
-          const count = row.students.length;
-          const namesHtml = count
-            ? row.students.map((x) => `<button type="button" class="tier-name-btn" data-student-name="${escapeAttr(x.name)}">${escapeHtml(x.name)} <span class="tier-name-count">(${x.count})</span></button>`).join("")
-            : "<span class=\"tier-empty\">—</span>";
-          const minH = totalStudents > 0 ? Math.max(60, 50 + Math.round((count / totalStudents) * 220)) : 80;
-          html += `<div class="tier-band ${row.class}" data-count="${count}" style="--tier-count: ${count}; min-height: ${minH}px"><div class="tier-band-inner"><span class="tier-band-label">${escapeHtml(row.label)} <span class="tier-band-n">(${count})</span></span><div class="tier-band-names">${namesHtml}</div></div></div>`;
-        });
-        html += "</div></div>";
-        return html;
-      }
 
       /**
-       * Wandering Tier 1–4: individual students sorted by wandering logs (desc).
+       * Wandering tiers (same 80/15/5 rule, ranked on wandering logs): students sorted by logs (desc).
        * Label format: "Student Name (N logs)".
        * Sum of all tier log counts === Total Wandering Incidents KPI.
        */
@@ -25084,16 +25302,9 @@ function getActiveData() {
           );
         }
 
-        const tiers = computeTiers(withLogs, (s) => s.count);
-        const sortByCountDesc = (list) => [...list].sort(
-          (a, b) => b.count - a.count || a.name.localeCompare(b.name, undefined, { sensitivity: "base" })
-        );
-        const bandRows = [
-          { label: "Tier 4 (top 10 by wandering logs)", class: "tier-4", students: sortByCountDesc(tiers.tier4) },
-          { label: "Tier 3 (above average)", class: "tier-3", students: sortByCountDesc(tiers.tier3) },
-          { label: "Tier 2 (around average)", class: "tier-2", students: sortByCountDesc(tiers.tier2) },
-          { label: "Tier 1 (below average)", class: "tier-1", students: sortByCountDesc(tiers.tier1) },
-        ];
+        withLogs.forEach((x) => { x.tier = getStudentSupportTier("wandering", null, x.count); });
+        const bandRows = supportTierBandRows("wandering", withLogs);
+        const meanLogs = students.length ? withLogs.reduce((n, x) => n + x.count, 0) / students.length : 0;
 
         const sumAcrossTiers = bandRows.reduce(
           (sum, row) => sum + row.students.reduce((n, s) => n + Number(s.count || 0), 0),
@@ -25102,7 +25313,7 @@ function getActiveData() {
 
         let html = `<div class="tier-pyramid-block tier-pyramid-block--wandering">`
           + `<h3 class="tier-pyramid-title">Wandering</h3>`
-          + `<p class="tier-pyramid-mean">Group average: ${Number(tiers.mean || 0).toFixed(2)} logs/student`
+          + `<p class="tier-pyramid-mean">Group average: ${meanLogs.toFixed(2)} logs/student`
           + ` · Tier log total: <strong id="wandering-tier-incident-sum">${sumAcrossTiers}</strong>`
           + ` (must equal KPI <strong>${alignedTotal}</strong>)</p>`
           + `<div class="tier-pyramid-shape">`;
@@ -25166,7 +25377,10 @@ function getActiveData() {
         avgWanderingPerStudent,
       });
 
-      const behaviourHtml = renderPyramid("Disruptive & unsafe entries", behaviourTiers, behaviourTiers.mean);
+      const behaviourHtml = renderSupportTierPyramid(
+        "Negative incidents (disruptive, unsafe, wandering)", "behaviour", behaviourItems,
+        (x) => String(x.count)
+      );
       const wanderingPyramid = renderWanderingTierPyramid(studentsForBehaviourTiers, totalWanderingIncidents);
       if (tierPyramidsBehaviourEl) {
         tierPyramidsBehaviourEl.innerHTML = behaviourHtml;
@@ -25190,24 +25404,10 @@ function getActiveData() {
         const lowRunNamesHtml = lowRunStudents.map((x) => `<button type="button" class="tier-name-btn" data-student-name="${escapeAttr(x.name)}">${escapeHtml(x.name)} <span class="tier-name-count">(Run: ${escapeHtml(x.run)})</span></button>`).join("");
         attHtml += `<div class="tier-pyramid-block attendance-flagged-block"><h3 class="tier-pyramid-title">Students not enrolled in classes (Run &lt; 10)</h3><p class="tier-pyramid-mean">These students have a Run (Classes Run) value less than 10 and are flagged as not enrolled in classes.</p><div class="tier-band-names tier-band-names-flagged">${lowRunNamesHtml}</div></div>`;
       }
-      const attendanceTiers = computeAttendanceTiersByPercentage(scopedAttendanceStudents, attKeyMap);
-      const attRows = [
-        { label: "Tier 4 (below 40%)", class: "tier-4", students: attendanceTiers.tier4 },
-        { label: "Tier 3 (above 40%)", class: "tier-3", students: attendanceTiers.tier3 },
-        { label: "Tier 2 (above 60%)", class: "tier-2", students: attendanceTiers.tier2 },
-        { label: "Tier 1 (above 80%)", class: "tier-1", students: attendanceTiers.tier1 },
-      ];
-      attHtml += `<div class="tier-pyramid-block"><h3 class="tier-pyramid-title">Attendance (by SchlPercentage)</h3><p class="tier-pyramid-mean">Tiers based on school attendance percentage.</p><div class="tier-pyramid-shape">`;
-      const totalAtt = attRows.reduce((sum, r) => sum + r.students.length, 0);
-      attRows.forEach((row) => {
-        const count = row.students.length;
-        const namesHtml = count
-          ? row.students.map((x) => `<button type="button" class="tier-name-btn" data-student-name="${escapeAttr(x.name)}">${escapeHtml(x.name)} <span class="tier-name-count">(${typeof x.pct === "number" ? x.pct.toFixed(1) + "%" : x.pct})</span></button>`).join("")
-          : "<span class=\"tier-empty\">—</span>";
-        const minH = totalAtt > 0 ? Math.max(60, 50 + Math.round((count / totalAtt) * 220)) : 80;
-        attHtml += `<div class="tier-band ${row.class}" data-count="${count}" style="--tier-count: ${count}; min-height: ${minH}px"><div class="tier-band-inner"><span class="tier-band-label">${escapeHtml(row.label)} <span class="tier-band-n">(${count})</span></span><div class="tier-band-names">${namesHtml}</div></div></div>`;
-      });
-      attHtml += "</div></div>";
+      const attendanceItems = computeAttendancePercentages(scopedAttendanceStudents, attKeyMap)
+        .map((x) => ({ name: x.name, pct: x.pct, count: x.pct, tier: getStudentSupportTier("attendance", null, x.pct) }));
+      attHtml += renderSupportTierPyramid("Attendance (school attendance %)", "attendance", attendanceItems,
+        (x) => x.pct.toFixed(1) + "%");
       attendancePyramidsHtml = attHtml;
     }
     if (tierPyramidsAttendanceEl) {
