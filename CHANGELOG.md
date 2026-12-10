@@ -51,6 +51,11 @@ Generated from `apps.json` by `tools/build.py`. Edit `apps.json`, not this file.
 
 ## Generate4U IEP & BSP Planner
 
+### 1.4.0 (2026-12)
+- Autosaved drafts are deleted automatically if nobody comes back to them within 30 days.
+- The browser no longer remembers student names typed into the form, so they aren't suggested to the next person on a shared computer.
+- The letterhead starts blank, ready for your own school's name and logo.
+
 ### 1.3.3 (2026-12)
 - Exported IEP, BSP and Adjustments now follow the Victorian Department templates; signature section removed.
 
