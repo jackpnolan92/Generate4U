@@ -25,6 +25,12 @@ Generated from `apps.json` by `tools/build.py`. Edit `apps.json`, not this file.
 
 ## Student Profiles
 
+### 1.7.0 (2026-12)
+- New parent communication upload (Compass CSV), shown in the Overview, Compare & Growth and each student's profile.
+- A loading indicator shows during big imports and redraws.
+- Much faster with large files.
+- Entry IDs are no longer mistaken for student IDs.
+
 ### 1.6.0 (2026-12)
 - Picking a year level now compares its homerooms in Overview and Compare & Growth.
 
