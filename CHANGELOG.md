@@ -25,6 +25,10 @@ Generated from `apps.json` by `tools/build.py`. Edit `apps.json`, not this file.
 
 ## Student Profiles
 
+### 1.8.0 (2026-12)
+- One whole-school SWPBS 80/15/5 tier rule now drives Case Management, the Behaviour, Wandering and Attendance pyramids, and new tier badges on each profile.
+- Positive recognition tiers are now Gold, Silver and Bronze; tracking counters are now Levels.
+
 ### 1.7.0 (2026-12)
 - New parent communication upload (Compass CSV), shown in the Overview, Compare & Growth and each student's profile.
 - A loading indicator shows during big imports and redraws.
