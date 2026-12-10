@@ -8,7 +8,7 @@
     Offline-only: this page handles student information and must never contact a server.
     The policy below blocks every network request; all scripts, styles and fonts load from this folder.
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EoZs2zk/IxFvUFvDmpGgO8pbS2RM6AwWhYr8oSiTOR0=' 'sha256-PokNZ11bJs8lpdmUgaMONhXO/VeMdD68HO8UD4do3SE=' 'sha256-pn/pM7ezZfa02XZjfK8GbgqGnbRxQ7f34EI14FT1JL4=' 'sha256-cTyfBYnlMm/eysCNxOZXroG7v4+E9NVZcsPZGHBu78o=' 'sha256-3IcBnYpsXMcteVjztTml7KROJ+/uBFKGuzzXjjmHT2M='; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EoZs2zk/IxFvUFvDmpGgO8pbS2RM6AwWhYr8oSiTOR0=' 'sha256-PokNZ11bJs8lpdmUgaMONhXO/VeMdD68HO8UD4do3SE=' 'sha256-pn/pM7ezZfa02XZjfK8GbgqGnbRxQ7f34EI14FT1JL4=' 'sha256-cTyfBYnlMm/eysCNxOZXroG7v4+E9NVZcsPZGHBu78o=' 'sha256-Y1OB77sr/smisOKdhy5aa+cHOZqGCK8a8juSAB7dRVE=' 'sha256-Duv7yNUWRZBKRoPLeYg4g6p2eawzKh17Bun2mpXv8Dk='; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
   <meta name="referrer" content="no-referrer">
   <style>
 /* Local copies of DM Sans and Fraunces (SIL Open Font License, see vendor/licenses).
@@ -6342,6 +6342,82 @@ body {
 }
 @media (prefers-reduced-motion: reduce) { .sp-notice { transition: none; } }
 
+/* ---------- Compare & Growth tab ---------- */
+.analysis-view {
+  margin-bottom: 1rem;
+  padding: 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.analysis-view.hidden { display: none; }
+.analysis-header, .analysis-stats, .analysis-insight-grid, .analysis-card--wide, .analysis-empty { grid-column: 1 / -1; }
+.analysis-title { margin: 0; font-family: var(--font-display); font-size: 1.6rem; color: var(--navy); }
+.analysis-period { margin: 0.35rem 0 0; font-weight: 600; color: var(--text); }
+.analysis-note { margin: 0.25rem 0 0; font-size: 0.85rem; color: var(--text-muted); }
+.analysis-empty { margin: 0; color: var(--text-muted); }
+
+.analysis-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; }
+.analysis-stat { border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); padding: 0.85rem 1rem; }
+.analysis-stat-label { margin: 0; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted); }
+.analysis-stat-value { margin: 0.25rem 0 0.2rem; font-family: var(--font-display); font-size: 1.7rem; font-weight: 700; color: var(--navy); }
+.analysis-stat-note { margin: 0; font-size: 0.8rem; color: var(--text-muted); }
+
+.analysis-change { font-weight: 600; white-space: nowrap; }
+.analysis-change--good { color: #1b6e2a; }
+.analysis-change--bad { color: #a8341e; }
+.analysis-change--flat { color: var(--text-muted); font-weight: 500; }
+
+.analysis-insight-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.analysis-card { border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); padding: 1rem 1.1rem; min-width: 0; box-sizing: border-box; }
+.analysis-card--good { border-top: 4px solid #1b6e2a; }
+.analysis-card--warn { border-top: 4px solid #c27c0e; }
+.analysis-card-title { margin: 0; font-family: var(--font-display); font-size: 1.05rem; color: var(--navy); }
+.analysis-card-sub { margin: 0.2rem 0 0.75rem; font-size: 0.82rem; color: var(--text-muted); }
+.analysis-insights { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.55rem; }
+.analysis-insights li { display: flex; gap: 0.6rem; align-items: flex-start; font-size: 0.9rem; line-height: 1.45; }
+.analysis-insight-icon { flex: 0 0 auto; width: 1.35rem; height: 1.35rem; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; color: #fff; margin-top: 0.05rem; }
+.analysis-insight-icon--good { background: #1b6e2a; }
+.analysis-insight-icon--warn { background: #c27c0e; }
+.analysis-empty-note { margin: 0; font-size: 0.88rem; color: var(--text-muted); }
+
+.analysis-chart { position: relative; height: 260px; }
+.analysis-chart--tall { height: 300px; }
+
+.analysis-table-toggle { margin-top: 0.6rem; font-size: 0.85rem; }
+.analysis-table-toggle summary { cursor: pointer; color: var(--text-muted); font-weight: 600; }
+.analysis-table-wrap { overflow-x: auto; margin-top: 0.5rem; }
+.analysis-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.analysis-table th, .analysis-table td { padding: 0.4rem 0.55rem; border-bottom: 1px solid var(--border); text-align: left; }
+.analysis-table thead th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+.analysis-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.analysis-table--years { margin-top: 0.9rem; }
+
+.analysis-heatmap-wrap { overflow-x: auto; }
+.analysis-heatmap { border-collapse: separate; border-spacing: 2px; width: 100%; font-size: 0.82rem; }
+.analysis-heatmap th { font-weight: 600; color: var(--text-muted); padding: 0.3rem; text-align: center; white-space: nowrap; }
+.analysis-heatmap tbody th { text-align: left; }
+.analysis-heatmap td { text-align: center; padding: 0.55rem 0.3rem; border-radius: 4px; font-variant-numeric: tabular-nums; font-weight: 600; min-width: 2.5rem; }
+.analysis-heat-legend { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.6rem; font-size: 0.78rem; color: var(--text-muted); }
+.analysis-heat-ramp { width: 140px; height: 10px; border-radius: 5px; background: linear-gradient(90deg, rgb(238, 244, 252), rgb(26, 79, 150)); }
+
+.analysis-weeks { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.4rem; font-size: 0.9rem; }
+.analysis-weeks li span { display: inline-block; min-width: 12rem; }
+.analysis-weeks strong { font-variant-numeric: tabular-nums; }
+
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+@media (max-width: 1100px) {
+  .analysis-view { grid-template-columns: minmax(0, 1fr); }
+  .analysis-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .analysis-insight-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
 </style>
   <script>
 /*!
@@ -6556,9 +6632,9 @@ body {
     <section class="profile-view" id="profile-view">
       <div class="view-toggle hidden" id="view-toggle" role="tablist" aria-label="Dashboard views">
         <button type="button" class="view-toggle-btn" role="tab" aria-selected="true" data-view="dashboard" id="view-dashboard">Dashboard Summary</button>
+        <button type="button" class="view-toggle-btn" role="tab" aria-selected="false" data-view="analysis" id="view-analysis">Compare &amp; Growth</button>
         <button type="button" class="view-toggle-btn" role="tab" aria-selected="false" data-view="action-centre" id="view-action-centre">Action Centre</button>
         <button type="button" class="view-toggle-btn" role="tab" aria-selected="false" data-view="case-management" id="view-case-management">Case Management</button>
-        <button type="button" class="view-toggle-btn" role="tab" aria-selected="false" data-view="homeroom-comparison" id="view-homeroom-comparison">Homeroom Leaderboard</button>
         <button type="button" class="view-toggle-btn" role="tab" aria-selected="false" data-view="behaviour" id="view-behaviour">Behavioural Analysis</button>
         <button type="button" class="view-toggle-btn" role="tab" aria-selected="false" data-view="positive" id="view-positive">Positive Recognition</button>
         <button type="button" class="view-toggle-btn" role="tab" aria-selected="false" data-view="wandering" id="view-wandering">Wandering Tiers</button>
@@ -6650,6 +6726,7 @@ body {
         </div>
       </div>
 
+      <section id="analysis-view" class="analysis-view hidden" aria-label="Compare and growth"></section>
       <section id="macro-dashboard-view" class="macro-dashboard hidden" aria-labelledby="macro-dashboard-title">
         <h2 class="macro-dashboard-title" id="macro-dashboard-title">Whole School Snapshot</h2>
         <p class="macro-dashboard-desc">Top-level KPIs for school-wide visibility before drilling into cohorts and learners.</p>
@@ -8005,6 +8082,563 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
   <script>
 /**
+ * Compare & Growth tab — looks across everything loaded (for example a whole school year)
+ * and shows trends over time, term / day / session patterns, year-level comparisons and
+ * plain-English successes and challenges.
+ *
+ * app.js builds the data model (it owns the CSV parsing and the behaviour classifiers) and
+ * calls window.AnalysisTab.render(container, model). Everything here is plain functions plus
+ * Chart.js (bundled locally in vendor/). No network access.
+ *
+ * model = {
+ *   scopeLabel: "Whole School" | "Year 9" | "9B",
+ *   events: [{ date: Date, kind: "disruptive"|"unsafe"|"wandering"|"positive", year: "Year 9", hasTime: bool }],
+ *   students: [{ year: "Year 9", attendance: number|null }],
+ *   getTerm: (date) => ({ key: "2026-1", label: "Term 1" }),
+ *   sessions: [{ label, start, end }]   // minutes after midnight
+ * }
+ */
+(function () {
+  "use strict";
+
+  // Validated with the dataviz palette checker (adjacent CVD ΔE ≥ 8). Order = legend order.
+  const KIND_ORDER = ["disruptive", "wandering", "unsafe", "positive"];
+  const KINDS = {
+    disruptive: { label: "Disruptive", color: "#f47230", point: "circle" },
+    wandering: { label: "Wandering", color: "#6a4ce2", point: "rect" },
+    unsafe: { label: "Unsafe", color: "#ec4647", point: "triangle" },
+    positive: { label: "Positive", color: "#008a17", point: "rectRot" },
+  };
+  const NEGATIVE_KINDS = ["disruptive", "wandering", "unsafe"];
+  const NEGATIVE_COLOR = "#257de0"; // "All negative incidents" (any of the three negative kinds)
+  const POSITIVE_COLOR = KINDS.positive.color;
+  const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const PBIS_TARGET_RATIO = 4;
+  const MIN_EVENTS_FOR_INSIGHT = 5;
+
+  let charts = [];
+
+  function destroy() {
+    charts.forEach((chart) => {
+      try { chart.destroy(); } catch (err) { /* ignore */ }
+    });
+    charts = [];
+  }
+
+  function esc(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  const fmtInt = (n) => Math.round(n).toLocaleString("en-AU");
+  const fmt1 = (n) => (Math.round(n * 10) / 10).toLocaleString("en-AU", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const fmtPct = (n) => Math.round(n) + "%";
+  const isNeg = (kind) => NEGATIVE_KINDS.indexOf(kind) >= 0;
+
+  function fmtDate(d) {
+    return d.getDate() + " " + MONTHS[d.getMonth()] + " " + d.getFullYear();
+  }
+
+  function pctChange(from, to) {
+    if (!(from > 0)) return null;
+    return ((to - from) / from) * 100;
+  }
+
+  function mondayOf(d) {
+    const m = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const day = m.getDay();
+    m.setDate(m.getDate() - (day === 0 ? 6 : day - 1));
+    return m;
+  }
+
+  function yearSortValue(label) {
+    const n = parseInt(String(label).replace(/\D/g, ""), 10);
+    return Number.isFinite(n) ? n : 999;
+  }
+
+  function emptyKindCounts() {
+    return { disruptive: 0, wandering: 0, unsafe: 0, positive: 0 };
+  }
+
+  function negTotal(counts) {
+    return counts.disruptive + counts.wandering + counts.unsafe;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Aggregation (pure)
+  // ---------------------------------------------------------------------------
+  function aggregate(model) {
+    const events = (model.events || []).filter((e) => e && e.date instanceof Date && !isNaN(e.date.getTime()) && KINDS[e.kind]);
+    events.sort((a, b) => a.date - b.date);
+    const out = { events, totals: emptyKindCounts() };
+    if (!events.length) return out;
+
+    out.first = events[0].date;
+    out.last = events[events.length - 1].date;
+    const multiYear = out.first.getFullYear() !== out.last.getFullYear();
+
+    // Months (continuous range so quiet months show as zero)
+    const monthMap = new Map();
+    const cursor = new Date(out.first.getFullYear(), out.first.getMonth(), 1);
+    const endMonth = new Date(out.last.getFullYear(), out.last.getMonth(), 1);
+    while (cursor <= endMonth) {
+      const key = cursor.getFullYear() + "-" + cursor.getMonth();
+      monthMap.set(key, {
+        label: MONTHS[cursor.getMonth()] + (multiYear ? " " + String(cursor.getFullYear()).slice(2) : ""),
+        counts: emptyKindCounts(),
+      });
+      cursor.setMonth(cursor.getMonth() + 1);
+    }
+
+    const termMap = new Map();
+    const weekMap = new Map();
+    const weekday = WEEKDAYS.map(() => emptyKindCounts());
+    const sessions = model.sessions || [];
+    const heat = WEEKDAYS.map(() => sessions.map(() => 0));
+    let timedNeg = 0;
+    let negTotalAll = 0;
+    const yearMap = new Map();
+
+    function yearBucket(label) {
+      const key = label || "Unknown";
+      if (!yearMap.has(key)) yearMap.set(key, { label: key, counts: emptyKindCounts(), byTerm: new Map(), students: 0, attendance: [] });
+      return yearMap.get(key);
+    }
+
+    (model.students || []).forEach((s) => {
+      const y = yearBucket(s.year);
+      y.students += 1;
+      if (s.attendance != null && Number.isFinite(s.attendance)) y.attendance.push(s.attendance);
+    });
+
+    events.forEach((e) => {
+      const d = e.date;
+      out.totals[e.kind] += 1;
+      monthMap.get(d.getFullYear() + "-" + d.getMonth()).counts[e.kind] += 1;
+
+      const term = model.getTerm ? model.getTerm(d) : null;
+      if (term) {
+        if (!termMap.has(term.key)) termMap.set(term.key, { key: term.key, label: term.label, order: term.order, counts: emptyKindCounts() });
+        termMap.get(term.key).counts[e.kind] += 1;
+      }
+
+      const wd = d.getDay() - 1;
+      if (wd >= 0 && wd < 5) weekday[wd][e.kind] += 1;
+
+      const y = yearBucket(e.year);
+      y.counts[e.kind] += 1;
+      if (term) {
+        if (!y.byTerm.has(term.key)) y.byTerm.set(term.key, emptyKindCounts());
+        y.byTerm.get(term.key)[e.kind] += 1;
+      }
+
+      if (isNeg(e.kind)) {
+        negTotalAll += 1;
+        const wk = mondayOf(d);
+        const wkKey = wk.getTime();
+        if (!weekMap.has(wkKey)) weekMap.set(wkKey, { start: wk, neg: 0, pos: 0 });
+        weekMap.get(wkKey).neg += 1;
+        if (e.hasTime && wd >= 0 && wd < 5 && sessions.length) {
+          const mins = d.getHours() * 60 + d.getMinutes();
+          let idx = sessions.findIndex((p) => mins >= p.start && mins < p.end);
+          if (idx < 0) idx = mins < sessions[0].start ? 0 : sessions.length - 1;
+          heat[wd][idx] += 1;
+          timedNeg += 1;
+        }
+      } else {
+        const wk = mondayOf(d);
+        const wkKey = wk.getTime();
+        if (!weekMap.has(wkKey)) weekMap.set(wkKey, { start: wk, neg: 0, pos: 0 });
+        weekMap.get(wkKey).pos += 1;
+      }
+    });
+
+    out.months = Array.from(monthMap.values());
+    out.terms = Array.from(termMap.values()).sort((a, b) => (a.order || 0) - (b.order || 0) || String(a.key).localeCompare(String(b.key)));
+    out.weekday = weekday;
+    out.weeks = Array.from(weekMap.values()).sort((a, b) => a.start - b.start);
+    out.heat = heat;
+    out.heatCoverage = negTotalAll ? timedNeg / negTotalAll : 0;
+    out.sessions = sessions;
+    out.years = Array.from(yearMap.values())
+      .filter((y) => y.label !== "Unknown" || negTotal(y.counts) + y.counts.positive > 0)
+      .sort((a, b) => yearSortValue(a.label) - yearSortValue(b.label));
+    out.years.forEach((y) => {
+      y.neg = negTotal(y.counts);
+      y.pos = y.counts.positive;
+      y.negPerStudent = y.students ? y.neg / y.students : null;
+      y.posPerStudent = y.students ? y.pos / y.students : null;
+      y.attendanceAvg = y.attendance.length ? y.attendance.reduce((a, b) => a + b, 0) / y.attendance.length : null;
+      // Change from the first to the last term that has data for this year level.
+      const termKeys = out.terms.map((t) => t.key).filter((k) => y.byTerm.has(k));
+      if (termKeys.length >= 2) {
+        const a = y.byTerm.get(termKeys[0]);
+        const b = y.byTerm.get(termKeys[termKeys.length - 1]);
+        y.firstTermLabel = out.terms.find((t) => t.key === termKeys[0]).label;
+        y.lastTermLabel = out.terms.find((t) => t.key === termKeys[termKeys.length - 1]).label;
+        y.negFirst = negTotal(a);
+        y.negLast = negTotal(b);
+        y.negChange = pctChange(y.negFirst, y.negLast);
+        y.posFirst = a.positive;
+        y.posLast = b.positive;
+        y.posChange = pctChange(y.posFirst, y.posLast);
+      }
+    });
+    out.neg = negTotal(out.totals);
+    out.pos = out.totals.positive;
+    out.schoolWeeks = out.weeks.length;
+    return out;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Successes & challenges (plain-English findings from the aggregates)
+  // ---------------------------------------------------------------------------
+  function buildInsights(agg) {
+    const successes = [];
+    const challenges = [];
+    if (!agg.events.length) return { successes, challenges };
+
+    // Term-to-term change
+    const termsWithData = agg.terms.filter((t) => negTotal(t.counts) + t.counts.positive > 0);
+    if (termsWithData.length >= 2) {
+      const a = termsWithData[0];
+      const b = termsWithData[termsWithData.length - 1];
+      const negA = negTotal(a.counts);
+      const negB = negTotal(b.counts);
+      const negCh = pctChange(negA, negB);
+      if (negCh != null && negA + negB >= MIN_EVENTS_FOR_INSIGHT * 2) {
+        if (negCh <= -10) successes.push(`Negative incidents fell ${fmtPct(-negCh)} from ${a.label} (${fmtInt(negA)}) to ${b.label} (${fmtInt(negB)}).`);
+        else if (negCh >= 10) challenges.push(`Negative incidents rose ${fmtPct(negCh)} from ${a.label} (${fmtInt(negA)}) to ${b.label} (${fmtInt(negB)}).`);
+      }
+      const posCh = pctChange(a.counts.positive, b.counts.positive);
+      if (posCh != null && a.counts.positive + b.counts.positive >= MIN_EVENTS_FOR_INSIGHT * 2) {
+        if (posCh >= 10) successes.push(`Positive entries grew ${fmtPct(posCh)} from ${a.label} (${fmtInt(a.counts.positive)}) to ${b.label} (${fmtInt(b.counts.positive)}).`);
+        else if (posCh <= -10) challenges.push(`Positive entries dropped ${fmtPct(-posCh)} from ${a.label} (${fmtInt(a.counts.positive)}) to ${b.label} (${fmtInt(b.counts.positive)}).`);
+      }
+      const ranked = termsWithData.slice().sort((x, y) => negTotal(y.counts) - negTotal(x.counts));
+      const busiest = ranked[0];
+      const quietest = ranked[ranked.length - 1];
+      if (agg.neg >= MIN_EVENTS_FOR_INSIGHT && negTotal(busiest.counts) > negTotal(quietest.counts)) {
+        challenges.push(`${busiest.label} was the busiest term, with ${fmtInt(negTotal(busiest.counts))} negative incidents (${fmtPct((negTotal(busiest.counts) / agg.neg) * 100)} of the period).`);
+        successes.push(`${quietest.label} was the calmest term, with ${fmtInt(negTotal(quietest.counts))} negative incidents.`);
+      }
+    }
+
+    // Days of the week
+    const dayNeg = agg.weekday.map((c) => negTotal(c));
+    const dayTotal = dayNeg.reduce((a, b) => a + b, 0);
+    if (dayTotal >= MIN_EVENTS_FOR_INSIGHT * 5) {
+      const avg = dayTotal / 5;
+      const worst = dayNeg.indexOf(Math.max.apply(null, dayNeg));
+      const best = dayNeg.indexOf(Math.min.apply(null, dayNeg));
+      if (dayNeg[worst] > avg * 1.1) challenges.push(`${WEEKDAYS[worst]}s are the hardest day: ${fmtInt(dayNeg[worst])} negative incidents, ${fmtPct(((dayNeg[worst] - avg) / avg) * 100)} above an average day.`);
+      if (dayNeg[best] < avg * 0.9) successes.push(`${WEEKDAYS[best]}s are the calmest day: ${fmtInt(dayNeg[best])} negative incidents, ${fmtPct(((avg - dayNeg[best]) / avg) * 100)} below an average day.`);
+    }
+
+    // Peak session
+    if (agg.heatCoverage >= 0.5 && agg.sessions.length) {
+      const bySession = agg.sessions.map((s, i) => agg.heat.reduce((sum, row) => sum + row[i], 0));
+      const total = bySession.reduce((a, b) => a + b, 0);
+      if (total >= MIN_EVENTS_FOR_INSIGHT * 4) {
+        const peak = bySession.indexOf(Math.max.apply(null, bySession));
+        challenges.push(`${agg.sessions[peak].label} is the peak time of day, with ${fmtPct((bySession[peak] / total) * 100)} of timed negative incidents.`);
+      }
+    }
+
+    // Year levels
+    const years = agg.years.filter((y) => y.label !== "Unknown");
+    const withChange = years.filter((y) => y.negChange != null && y.negFirst + y.negLast >= MIN_EVENTS_FOR_INSIGHT);
+    if (withChange.length >= 2) {
+      const improved = withChange.slice().sort((a, b) => a.negChange - b.negChange)[0];
+      const worsened = withChange.slice().sort((a, b) => b.negChange - a.negChange)[0];
+      if (improved.negChange <= -10) successes.push(`${improved.label} improved the most: negative incidents down ${fmtPct(-improved.negChange)} from ${improved.firstTermLabel} to ${improved.lastTermLabel}.`);
+      if (worsened.negChange >= 10 && worsened !== improved) challenges.push(`${worsened.label} needs attention: negative incidents up ${fmtPct(worsened.negChange)} from ${worsened.firstTermLabel} to ${worsened.lastTermLabel}.`);
+    }
+    const perStudent = years.filter((y) => y.students > 0);
+    if (perStudent.length >= 2) {
+      const topPos = perStudent.slice().sort((a, b) => b.posPerStudent - a.posPerStudent)[0];
+      const topNeg = perStudent.slice().sort((a, b) => b.negPerStudent - a.negPerStudent)[0];
+      if (topPos.pos >= MIN_EVENTS_FOR_INSIGHT) successes.push(`${topPos.label} earned the most positives per student (${fmt1(topPos.posPerStudent)}).`);
+      if (topNeg.neg >= MIN_EVENTS_FOR_INSIGHT) challenges.push(`${topNeg.label} has the most negative incidents per student (${fmt1(topNeg.negPerStudent)}).`);
+    }
+
+    // PBIS ratio
+    if (agg.neg > 0 && agg.pos + agg.neg >= MIN_EVENTS_FOR_INSIGHT * 2) {
+      const ratio = agg.pos / agg.neg;
+      if (ratio >= PBIS_TARGET_RATIO) successes.push(`The positive-to-negative ratio is ${fmt1(ratio)} : 1, meeting the PBIS 4 : 1 target.`);
+      else challenges.push(`The positive-to-negative ratio is ${fmt1(ratio)} : 1, below the PBIS 4 : 1 target.`);
+    }
+
+    // Busiest week
+    if (agg.weeks.length >= 4) {
+      const top = agg.weeks.slice().sort((a, b) => b.neg - a.neg)[0];
+      const avgWeek = agg.neg / agg.weeks.length;
+      if (top.neg >= avgWeek * 1.75 && top.neg >= MIN_EVENTS_FOR_INSIGHT) {
+        challenges.push(`The week starting ${fmtDate(top.start)} was the busiest, with ${fmtInt(top.neg)} negative incidents (an average week has ${fmt1(avgWeek)}).`);
+      }
+    }
+    return { successes, challenges };
+  }
+
+  // ---------------------------------------------------------------------------
+  // Rendering
+  // ---------------------------------------------------------------------------
+  function tableHtml(caption, headers, rows) {
+    return '<details class="analysis-table-toggle"><summary>Show the numbers</summary>'
+      + '<div class="analysis-table-wrap"><table class="analysis-table"><caption class="visually-hidden">' + esc(caption) + "</caption><thead><tr>"
+      + headers.map((h, i) => "<th" + (i ? ' class="num"' : "") + ' scope="col">' + esc(h) + "</th>").join("")
+      + "</tr></thead><tbody>"
+      + rows.map((r) => "<tr>" + r.map((c, i) => (i ? '<td class="num">' : '<th scope="row">') + esc(c) + (i ? "</td>" : "</th>")).join("") + "</tr>").join("")
+      + "</tbody></table></div></details>";
+  }
+
+  function card(id, title, subtitle, bodyHtml, extraClass) {
+    return '<article class="analysis-card' + (extraClass ? " " + extraClass : "") + '" aria-labelledby="' + id + '-title">'
+      + '<h3 class="analysis-card-title" id="' + id + '-title">' + esc(title) + "</h3>"
+      + (subtitle ? '<p class="analysis-card-sub">' + esc(subtitle) + "</p>" : "")
+      + bodyHtml + "</article>";
+  }
+
+  function canvasHtml(id, label, tall) {
+    return '<div class="analysis-chart' + (tall ? " analysis-chart--tall" : "") + '"><canvas id="' + id + '" role="img" aria-label="' + esc(label) + '"></canvas></div>';
+  }
+
+  function changeBadge(change, goodWhenDown) {
+    if (change == null || !Number.isFinite(change)) return '<span class="analysis-change analysis-change--flat">no earlier term to compare</span>';
+    const rounded = Math.round(change);
+    if (Math.abs(rounded) < 1) return '<span class="analysis-change analysis-change--flat">no change</span>';
+    const up = rounded > 0;
+    const good = goodWhenDown ? !up : up;
+    return '<span class="analysis-change ' + (good ? "analysis-change--good" : "analysis-change--bad") + '">'
+      + (up ? "▲ " : "▼ ") + Math.abs(rounded) + "% " + (good ? "(better)" : "(worse)") + "</span>";
+  }
+
+  function heatColor(t) {
+    // Sequential single-hue ramp (blue = negative incidents), light → dark.
+    const a = [238, 244, 252];
+    const b = [26, 79, 150];
+    const mix = (i) => Math.round(a[i] + (b[i] - a[i]) * t);
+    return "rgb(" + mix(0) + "," + mix(1) + "," + mix(2) + ")";
+  }
+
+  function heatmapHtml(agg) {
+    const max = Math.max(1, ...agg.heat.map((row) => Math.max(...row)));
+    let html = '<div class="analysis-heatmap-wrap"><table class="analysis-heatmap"><caption class="visually-hidden">Negative incidents by day and session</caption><thead><tr><th scope="col"><span class="visually-hidden">Day</span></th>'
+      + agg.sessions.map((s) => '<th scope="col">' + esc(s.label) + "</th>").join("") + "</tr></thead><tbody>";
+    agg.heat.forEach((row, d) => {
+      html += '<tr><th scope="row">' + esc(WEEKDAYS[d].slice(0, 3)) + "</th>";
+      row.forEach((v, s) => {
+        const t = v / max;
+        html += '<td style="background:' + heatColor(t) + ";color:" + (t > 0.55 ? "#fff" : "#1a1a1a") + '" title="'
+          + esc(WEEKDAYS[d] + ", " + agg.sessions[s].label + ": " + v + " negative incident" + (v === 1 ? "" : "s")) + '">' + (v || "") + "</td>";
+      });
+      html += "</tr>";
+    });
+    html += '</tbody></table></div><div class="analysis-heat-legend" aria-hidden="true"><span>Fewer</span><span class="analysis-heat-ramp"></span><span>More</span></div>';
+    return html;
+  }
+
+  function insightList(items, kind) {
+    if (!items.length) return '<p class="analysis-empty-note">Nothing stands out yet. More data will sharpen these.</p>';
+    const icon = kind === "good" ? "✓" : "!";
+    return '<ul class="analysis-insights">' + items.map((t) => '<li><span class="analysis-insight-icon analysis-insight-icon--' + kind + '" aria-hidden="true">' + icon + "</span><span>" + esc(t) + "</span></li>").join("") + "</ul>";
+  }
+
+  function statTile(label, value, note) {
+    return '<div class="analysis-stat"><p class="analysis-stat-label">' + esc(label) + '</p><p class="analysis-stat-value">' + value + "</p>"
+      + (note ? '<p class="analysis-stat-note">' + note + "</p>" : "") + "</div>";
+  }
+
+  function baseOptions(extra) {
+    const opts = {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: { duration: 250 },
+      interaction: { mode: "index", intersect: false },
+      plugins: {
+        legend: { position: "top", align: "start", labels: { usePointStyle: true, boxWidth: 8, boxHeight: 8, padding: 14, color: "#5c5c5c" } },
+        tooltip: { backgroundColor: "#1e2d3a", padding: 10, boxPadding: 4, usePointStyle: true },
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: "#5c5c5c" }, border: { color: "#d8d3ca" } },
+        y: { beginAtZero: true, ticks: { precision: 0, color: "#5c5c5c" }, grid: { color: "rgba(0,0,0,0.06)" }, border: { display: false } },
+      },
+    };
+    return Object.assign(opts, extra || {});
+  }
+
+  function addChart(container, id, config) {
+    const canvas = container.querySelector("#" + id);
+    if (!canvas || typeof Chart === "undefined") return;
+    charts.push(new Chart(canvas, config));
+  }
+
+  function render(container, model) {
+    destroy();
+    if (!container) return;
+    const agg = aggregate(model || {});
+    const scopeLabel = (model && model.scopeLabel) || "Whole School";
+
+    if (!agg.events.length) {
+      container.innerHTML = '<header class="analysis-header"><h2 class="analysis-title">Compare &amp; Growth: ' + esc(scopeLabel) + "</h2></header>"
+        + '<p class="analysis-empty">No dated behaviour or wandering entries for this group yet. Load a Compass behaviour export (and optionally the wandering export) covering a term or a whole year to see trends here.</p>';
+      return;
+    }
+
+    const insights = buildInsights(agg);
+    const terms = agg.terms;
+    const firstTerm = terms[0];
+    const lastTerm = terms[terms.length - 1];
+    const negTermChange = terms.length >= 2 ? pctChange(negTotal(firstTerm.counts), negTotal(lastTerm.counts)) : null;
+    const posTermChange = terms.length >= 2 ? pctChange(firstTerm.counts.positive, lastTerm.counts.positive) : null;
+    const ratio = agg.neg ? agg.pos / agg.neg : null;
+    const compareNote = terms.length >= 2 ? esc(lastTerm.label) + " vs " + esc(firstTerm.label) + ": " : "";
+
+    let html = '<header class="analysis-header">'
+      + '<h2 class="analysis-title">Compare &amp; Growth: ' + esc(scopeLabel) + "</h2>"
+      + '<p class="analysis-period">' + esc(fmtDate(agg.first)) + " to " + esc(fmtDate(agg.last)) + " · " + fmtInt(agg.schoolWeeks) + " school week" + (agg.schoolWeeks === 1 ? "" : "s") + " with entries · "
+      + fmtInt(agg.events.length) + " entries</p>"
+      + '<p class="analysis-note">This tab always looks at everything loaded, so the Term and Week filters don’t apply here. The year level and class pickers do.</p>'
+      + "</header>";
+
+    html += '<div class="analysis-stats">'
+      + statTile("Negative incidents", fmtInt(agg.neg), compareNote + changeBadge(negTermChange, true))
+      + statTile("Positive entries", fmtInt(agg.pos), compareNote + changeBadge(posTermChange, false))
+      + statTile("Positive : negative", ratio == null ? "–" : fmt1(ratio) + " : 1", ratio == null ? "" : (ratio >= PBIS_TARGET_RATIO ? '<span class="analysis-change analysis-change--good">✓ meets PBIS 4 : 1</span>' : '<span class="analysis-change analysis-change--bad">! below PBIS 4 : 1</span>'))
+      + statTile("Busiest term", terms.length ? esc(terms.slice().sort((a, b) => negTotal(b.counts) - negTotal(a.counts))[0].label) : "–", terms.length ? "by negative incidents" : "")
+      + "</div>";
+
+    html += '<div class="analysis-insight-grid">'
+      + card("analysis-successes", "Successes", "What went well across the period", insightList(insights.successes, "good"), "analysis-card--good")
+      + card("analysis-challenges", "Challenges", "Where support may be needed", insightList(insights.challenges, "warn"), "analysis-card--warn")
+      + "</div>";
+
+    // Monthly trend
+    html += card("analysis-monthly", "Entries per month, by type", "Each line is one entry type. Hover for the numbers.",
+      canvasHtml("analysis-monthly-canvas", "Line chart of entries per month by type", true)
+      + tableHtml("Entries per month by type", ["Month"].concat(KIND_ORDER.map((k) => KINDS[k].label)), agg.months.map((m) => [m.label].concat(KIND_ORDER.map((k) => m.counts[k])))), "analysis-card--wide");
+
+    // Terms
+    if (terms.length) {
+      html += card("analysis-terms", "Entries by term", "Compare terms side by side.",
+        canvasHtml("analysis-terms-canvas", "Grouped bar chart of entries by term and type")
+        + tableHtml("Entries by term and type", ["Term"].concat(KIND_ORDER.map((k) => KINDS[k].label), ["All negative"]), terms.map((t) => [t.label].concat(KIND_ORDER.map((k) => t.counts[k]), [negTotal(t.counts)]))));
+    }
+
+    // Weekdays
+    html += card("analysis-days", "Negative and positive entries by day of the week", "Totals across the whole period.",
+      canvasHtml("analysis-days-canvas", "Grouped bar chart of negative and positive entries by weekday")
+      + tableHtml("Entries by weekday", ["Day", "Negative incidents", "Positive entries"], WEEKDAYS.map((d, i) => [d, negTotal(agg.weekday[i]), agg.weekday[i].positive])));
+
+    // Heatmap
+    if (agg.heatCoverage >= 0.3 && agg.sessions.length) {
+      html += card("analysis-heat", "When negative incidents happen", "Day of the week by session. Darker means more incidents." + (agg.heatCoverage < 0.95 ? " Entries without a time are left out." : ""),
+        heatmapHtml(agg), "analysis-card--wide");
+    }
+
+    // Year levels
+    const years = agg.years.filter((y) => y.label !== "Unknown" || y.neg + y.pos > 0);
+    if (years.length) {
+      html += card("analysis-years", "Year levels compared", "Per student, so year levels of different sizes compare fairly.",
+        canvasHtml("analysis-years-canvas", "Grouped bar chart of negative incidents and positive entries per student by year level")
+        + '<div class="analysis-table-wrap"><table class="analysis-table analysis-table--years"><caption class="visually-hidden">Year level comparison</caption><thead><tr>'
+        + '<th scope="col">Year level</th><th class="num" scope="col">Students</th><th class="num" scope="col">Negative per student</th><th class="num" scope="col">Positive per student</th><th class="num" scope="col">Attendance</th><th scope="col">Negative incidents, first to last term</th>'
+        + "</tr></thead><tbody>"
+        + years.map((y) => "<tr><th scope=\"row\">" + esc(y.label) + '</th><td class="num">' + (y.students || "–") + '</td><td class="num">' + (y.negPerStudent == null ? fmtInt(y.neg) : fmt1(y.negPerStudent)) + '</td><td class="num">'
+          + (y.posPerStudent == null ? fmtInt(y.pos) : fmt1(y.posPerStudent)) + '</td><td class="num">' + (y.attendanceAvg == null ? "–" : fmt1(y.attendanceAvg) + "%") + "</td><td>"
+          + (y.negChange == null ? '<span class="analysis-change analysis-change--flat">not enough terms</span>' : esc(fmtInt(y.negFirst) + " → " + fmtInt(y.negLast)) + " " + changeBadge(y.negChange, true)) + "</td></tr>").join("")
+        + "</tbody></table></div>", "analysis-card--wide");
+    }
+
+    // Busiest weeks
+    if (agg.weeks.length >= 3) {
+      const topWeeks = agg.weeks.slice().sort((a, b) => b.neg - a.neg).slice(0, 5);
+      html += card("analysis-weeks", "Busiest weeks", "Weeks with the most negative incidents.",
+        '<ol class="analysis-weeks">' + topWeeks.map((w) => "<li><span>Week of " + esc(fmtDate(w.start)) + "</span><strong>" + fmtInt(w.neg) + "</strong></li>").join("") + "</ol>");
+    }
+
+    container.innerHTML = html;
+
+    // Charts
+    addChart(container, "analysis-monthly-canvas", {
+      type: "line",
+      data: {
+        labels: agg.months.map((m) => m.label),
+        datasets: KIND_ORDER.map((k) => ({
+          label: KINDS[k].label,
+          data: agg.months.map((m) => m.counts[k]),
+          borderColor: KINDS[k].color,
+          backgroundColor: KINDS[k].color,
+          pointStyle: KINDS[k].point,
+          pointRadius: 4,
+          pointHoverRadius: 6,
+          borderWidth: 2,
+          tension: 0.25,
+        })),
+      },
+      options: baseOptions(),
+    });
+
+    if (terms.length) {
+      addChart(container, "analysis-terms-canvas", {
+        type: "bar",
+        data: {
+          labels: terms.map((t) => t.label),
+          datasets: KIND_ORDER.map((k) => ({
+            label: KINDS[k].label,
+            data: terms.map((t) => t.counts[k]),
+            backgroundColor: KINDS[k].color,
+            pointStyle: KINDS[k].point,
+            borderRadius: 4,
+            borderSkipped: "start",
+            borderColor: "#ffffff",
+            borderWidth: { left: 1, right: 1 },
+          })),
+        },
+        options: baseOptions(),
+      });
+    }
+
+    addChart(container, "analysis-days-canvas", {
+      type: "bar",
+      data: {
+        labels: WEEKDAYS,
+        datasets: [
+          { label: "Negative incidents", data: agg.weekday.map((c) => negTotal(c)), backgroundColor: NEGATIVE_COLOR, pointStyle: "circle", borderRadius: 4, borderSkipped: "start", borderColor: "#ffffff", borderWidth: { left: 1, right: 1 } },
+          { label: "Positive entries", data: agg.weekday.map((c) => c.positive), backgroundColor: POSITIVE_COLOR, pointStyle: "rectRot", borderRadius: 4, borderSkipped: "start", borderColor: "#ffffff", borderWidth: { left: 1, right: 1 } },
+        ],
+      },
+      options: baseOptions(),
+    });
+
+    if (years.length) {
+      addChart(container, "analysis-years-canvas", {
+        type: "bar",
+        data: {
+          labels: years.map((y) => y.label),
+          datasets: [
+            { label: "Negative incidents per student", data: years.map((y) => (y.negPerStudent == null ? y.neg : Math.round(y.negPerStudent * 10) / 10)), backgroundColor: NEGATIVE_COLOR, pointStyle: "circle", borderRadius: 4, borderSkipped: "start", borderColor: "#ffffff", borderWidth: { left: 1, right: 1 } },
+            { label: "Positive entries per student", data: years.map((y) => (y.posPerStudent == null ? y.pos : Math.round(y.posPerStudent * 10) / 10)), backgroundColor: POSITIVE_COLOR, pointStyle: "rectRot", borderRadius: 4, borderSkipped: "start", borderColor: "#ffffff", borderWidth: { left: 1, right: 1 } },
+          ],
+        },
+        options: baseOptions({
+          scales: {
+            x: { grid: { display: false }, ticks: { color: "#5c5c5c" }, border: { color: "#d8d3ca" } },
+            y: { beginAtZero: true, ticks: { color: "#5c5c5c" }, grid: { color: "rgba(0,0,0,0.06)" }, border: { display: false } },
+          },
+        }),
+      });
+    }
+  }
+
+  window.AnalysisTab = { render, destroy, aggregate, buildInsights };
+})();
+
+</script>
+  <script>
+/**
  * Student Profiles - Data-driven: reads CSV, infers structure, builds profile from the file only.
  * No fixed categories; charts and sections use the CSV's own columns and values.
  */
@@ -8146,6 +8780,7 @@ function getActiveData() {
     || document.getElementById("heatmap-container");
   const viewToggle = document.getElementById("view-toggle");
   const viewDashboardBtn = document.getElementById("view-dashboard");
+  const viewAnalysisBtn = document.getElementById("view-analysis");
   const viewActionCentreBtn = document.getElementById("view-action-centre");
   const viewCaseManagementBtn = document.getElementById("view-case-management");
   const viewHomeroomComparisonBtn = document.getElementById("view-homeroom-comparison");
@@ -8229,6 +8864,7 @@ function getActiveData() {
   const pbisStrategiesContainer = document.getElementById("pbis-strategies-container");
   const pbisStrategiesNote = document.getElementById("pbis-strategies-note");
   const macroDashboardView = document.getElementById("macro-dashboard-view");
+  const analysisView = document.getElementById("analysis-view");
   const macroDashboardTitle = document.getElementById("macro-dashboard-title");
   const macroChartCanvas = document.getElementById("macro-chart");
   const macroAttendanceCanvas = document.getElementById("macro-attendance-trends-canvas");
@@ -9911,6 +10547,123 @@ function getActiveData() {
     });
   }
 
+  // ---------------------------------------------------------------------------
+  // Compare & Growth tab (rendering lives in AnalysisTab.js)
+  // ---------------------------------------------------------------------------
+
+  /** Students in the current year/class scope across ALL dates (Term/Week filter ignored). */
+  function getScopedStudentsAllTime() {
+    const scope = schoolState.currentScope;
+    let data = schoolState.allStudents || [];
+    if (scope.level === "year" && scope.year != null) {
+      const yearKey = String(scope.year);
+      data = data.filter((s) => String(s.yearLevel || s.year || "") === yearKey);
+    } else if (scope.level === "class" && scope.class != null) {
+      const classKey = String(scope.class);
+      data = data.filter((s) => String(s.classGroup || s.class || s.formGroup || "") === classKey);
+    }
+    return data;
+  }
+
+  /** School term for a date: the 2026 calendar when it matches, otherwise typical Victorian term boundaries. */
+  function getAnalysisTermForDate(date) {
+    const year = date.getFullYear();
+    let term = null;
+    if (year === SCHOOL_CALENDAR_2026.year) {
+      Object.keys(SCHOOL_CALENDAR_2026.terms).forEach((key) => {
+        const def = SCHOOL_CALENDAR_2026.terms[key];
+        const start = parseCalendarDay(def.start);
+        const end = parseCalendarDay(def.end);
+        if (start && end) {
+          end.setHours(23, 59, 59, 999);
+          if (date >= start && date <= end) term = Number(key);
+        }
+      });
+    }
+    if (!term) {
+      // Holidays and other years: nearest term by typical Victorian dates.
+      const md = (date.getMonth() + 1) * 100 + date.getDate();
+      term = md < 410 ? 1 : md < 705 ? 2 : md < 927 ? 3 : 4;
+    }
+    return { key: year + "-" + term, label: "Term " + term, order: year * 10 + term };
+  }
+
+  function hasClockTime(value) {
+    return /\d{1,2}:\d{2}/.test(String(value || ""));
+  }
+
+  function buildAnalysisModel() {
+    const scope = schoolState.currentScope;
+    const students = getScopedStudentsAllTime();
+    const keys = getBehaviourFieldKeys();
+    const wanderingRows = getDedicatedWanderingCsvRows();
+    const useWanderingCsv = Array.isArray(wanderingRows) && wanderingRows.length > 0;
+    const yearByStudentKey = new Map();
+    const events = [];
+
+    students.forEach((student) => {
+      const yearLabel = formatYearLevelLabel(student.yearLevel || student.year);
+      yearByStudentKey.set(normalizeNameForMerge(student.name || ""), yearLabel);
+      (student.behaviourEntries || []).forEach((entry) => {
+        let kind = null;
+        if (isPositiveBehaviourEntry(entry, keys.primaryCategoryKey, keys.detailColumnKey)) kind = "positive";
+        else if (isWanderingBehaviourEntry(entry, keys.primaryCategoryKey, keys.detailColumnKey)) kind = useWanderingCsv ? null : "wandering";
+        else {
+          const text = entryCategoryText(entry, keys.primaryCategoryKey, keys.detailColumnKey);
+          if (matchesUnsafeTemplate(text)) kind = "unsafe";
+          else if (matchesDisruptionTemplate(text)) kind = "disruptive";
+        }
+        if (!kind) return;
+        const date = getIncidentDateFromEntry(entry, "behaviour");
+        if (!date) return;
+        const rawTime = keys.occuredTimestampKey ? entry[keys.occuredTimestampKey] : "";
+        events.push({ date, kind, year: yearLabel, hasTime: hasClockTime(rawTime) });
+      });
+    });
+
+    if (useWanderingCsv) {
+      const scopedRows = scope.level === "school"
+        ? wanderingRows
+        : filterWanderingCsvRowsForStudents(wanderingRows, students);
+      scopedRows.forEach((row) => {
+        const stamp = readWanderingCsvRowTimestamp(row);
+        const date = parseTimestampToDate(stamp)
+          || (row.__parsedIncidentDate instanceof Date ? row.__parsedIncidentDate : null);
+        if (!date) return;
+        const identity = extractCompassWanderingRowIdentity(row);
+        const yearLabel = identity.yearLevel
+          ? formatYearLevelLabel(identity.yearLevel)
+          : (yearByStudentKey.get(normalizeNameForMerge(identity.name || "")) || "Unknown");
+        events.push({ date, kind: "wandering", year: yearLabel, hasTime: hasClockTime(stamp) });
+      });
+    }
+
+    let scopeLabel = "Whole School";
+    if (scope.level === "class" && scope.class) scopeLabel = String(scope.class);
+    else if (scope.level === "year" && scope.year) scopeLabel = formatYearLevelLabel(scope.year);
+
+    return {
+      scopeLabel,
+      events,
+      students: students.map((s) => ({
+        year: formatYearLevelLabel(s.yearLevel || s.year),
+        attendance: getStudentAttendanceRate(s),
+      })),
+      getTerm: getAnalysisTermForDate,
+      sessions: HEATMAP_PERIODS,
+    };
+  }
+
+  function renderAnalysisView() {
+    if (!analysisView || !window.AnalysisTab) return;
+    try {
+      window.AnalysisTab.render(analysisView, buildAnalysisModel());
+    } catch (err) {
+      debugLog("Compare & Growth render failed:", err);
+      analysisView.innerHTML = '<p class="analysis-empty">Compare &amp; Growth could not be built from these files.</p>';
+    }
+  }
+
   function getMacroDashboardTitle() {
     const scope = schoolState.currentScope;
     if (scope.level === "class" && scope.class) return scope.class + " Snapshot";
@@ -10126,6 +10879,7 @@ function getActiveData() {
     const showCaseManagement = inDashboard && !isStudentScope && currentView === "case-management";
     const showHomeroomComparison = inDashboard && !isStudentScope && currentView === "homeroom-comparison" && yearLevelActive;
     const showSuspensionsHub = inDashboard && !isStudentScope && currentView === "suspensions-hub";
+    const showAnalysis = inDashboard && !isStudentScope && currentView === "analysis";
 
     syncHomeroomTabAvailability();
 
@@ -10138,6 +10892,8 @@ function getActiveData() {
     if (caseManagementView) caseManagementView.classList.toggle("hidden", !showCaseManagement);
     if (homeroomComparisonView) homeroomComparisonView.classList.toggle("hidden", !showHomeroomComparison);
     if (suspensionsHubView) suspensionsHubView.classList.toggle("hidden", !showSuspensionsHub);
+    if (analysisView) analysisView.classList.toggle("hidden", !showAnalysis);
+    if (!showAnalysis && window.AnalysisTab) window.AnalysisTab.destroy();
     if (profileCard) profileCard.classList.toggle("hidden", !(inDashboard && isStudentScope && selectedStudent));
 
     if (onLanding || onGuide) hideAllGroupSummaries();
@@ -10173,6 +10929,8 @@ function getActiveData() {
       // Lazy-render: only rebuild the active tab's heavy UI (charts/tables).
       if (currentView === "dashboard") {
         renderMacroDashboard(contextualData);
+      } else if (currentView === "analysis") {
+        renderAnalysisView();
       } else if (currentView === "homeroom-comparison" && isYearLevelScopeActive()) {
         renderHomeroomComparison();
       } else if (currentView === "suspensions-hub") {
@@ -13681,6 +14439,24 @@ function getActiveData() {
     }
     currentView = view;
     if (viewDashboardBtn) viewDashboardBtn.setAttribute("aria-selected", view === "dashboard" ? "true" : "false");
+    if (viewAnalysisBtn) viewAnalysisBtn.setAttribute("aria-selected", view === "analysis" ? "true" : "false");
+    if (view !== "analysis") {
+      if (analysisView) analysisView.classList.add("hidden");
+      if (window.AnalysisTab) window.AnalysisTab.destroy();
+    } else {
+      // Compare & Growth: hide every other view, then build it for the current year/class scope.
+      [groupSummaryBehaviourEl, groupSummaryPositiveEl, groupSummaryWanderingEl, groupSummaryAttendanceEl,
+        groupSummaryPbisEl, profilePlaceholder, profileCard, macroDashboardView, actionCentreView,
+        caseManagementView, homeroomComparisonView, suspensionsHubView, pbisStrategiesSection]
+        .forEach((el) => { if (el) el.classList.add("hidden"); });
+      destroyHomeroomCharts();
+      destroySuspensionsCharts();
+      if (window.CaseManagementTab) window.CaseManagementTab.destroyCharts();
+      syncUILayout();
+      renderAnalysisView();
+      renderStudentList(searchInput ? searchInput.value : "");
+      return;
+    }
     if (viewActionCentreBtn) viewActionCentreBtn.setAttribute("aria-selected", view === "action-centre" ? "true" : "false");
     if (viewCaseManagementBtn) viewCaseManagementBtn.setAttribute("aria-selected", view === "case-management" ? "true" : "false");
     if (viewIndividualBtn) viewIndividualBtn.setAttribute("aria-selected", view === "individual" ? "true" : "false");
@@ -14911,9 +15687,37 @@ function getActiveData() {
     return isIncidentInTimeframe(incidentDate, term, week);
   }
 
+  /** Date of a wandering log row (dedicated wandering CSV row or a behaviour Chronicle row). */
+  function getWanderingLogDate(log) {
+    if (!log) return null;
+    if (log.__parsedIncidentDate instanceof Date && !isNaN(log.__parsedIncidentDate.getTime())) {
+      return log.__parsedIncidentDate;
+    }
+    const stamp = readWanderingCsvRowTimestamp(log);
+    return (stamp ? parseTimestampToDate(stamp) : null) || getIncidentDateFromEntry(log, "behaviour");
+  }
+
+  function wanderingLogMatchesTimeFrame(log, term, week) {
+    return isIncidentInTimeframe(getWanderingLogDate(log), term, week);
+  }
+
+  function countWanderingSubTypes(logs) {
+    let leftClass = 0;
+    let notPresent = 0;
+    (logs || []).forEach((row) => {
+      const text = (
+        String(row["Category"] || "") + " " + String(row["Overview"] || "") + " " + String(row["Details"] || "")
+      ).toLowerCase();
+      if (text.includes("left class") || text.includes("without permission")) leftClass += 1;
+      if (text.includes("previous class") || text.includes("not present")) notPresent += 1;
+    });
+    return { leftClass, notPresent };
+  }
+
   /**
-   * Timeframe slicing may still filter behaviour entry lists for other charts,
-   * but wanderingCount / wanderingLogs are NEVER wiped by date filters.
+   * Term/Week filter: slices behaviour entries AND wandering logs to the selected dates, and
+   * recounts disruptions / unsafe / positives / wandering from what is left, so every Overview
+   * number and chart follows the filter. Rows whose date can't be read are kept, never dropped.
    */
   function applyTimeframeFilterToStudents(students) {
     const { term, week } = getActiveTimeFrameSelection();
@@ -14947,12 +15751,39 @@ function getActiveData() {
           behaviourEntries: filteredEntries,
           attendanceEntries: normalized.attendanceEntries || [],
         }));
-        // Hard override: do not recompute wandering from filtered rows.
-        scoped.wanderingCount = preservedWander.wanderingCount;
-        scoped.wandering = preservedWander.wanderingCount;
-        scoped.wanderingLogs = preservedWander.wanderingLogs;
-        scoped.wanderingMissingNow = preservedWander.wanderingMissingNow;
-        scoped.wanderingLeftClass = preservedWander.wanderingLeftClass;
+        // Behaviour counts from the filtered entries only (the all-year ingest totals would
+        // otherwise win in getSnapshotTotals' Math.max and the Term filter would do nothing).
+        const termMetrics = countGranularBehaviourMetrics({ behaviourEntries: filteredEntries });
+        scoped.disruptions = termMetrics.disruptionCount;
+        scoped.unsafe = termMetrics.unsafeCount;
+        scoped.positives = termMetrics.positivePoints;
+
+        // Wandering: keep only logs dated inside the timeframe.
+        const allLogs = preservedWander.wanderingLogs;
+        const logsCoverCount = allLogs.length >= preservedWander.wanderingCount;
+        if (logsCoverCount) {
+          const termLogs = allLogs.filter((log) => wanderingLogMatchesTimeFrame(log, term, week));
+          const dedicated = Array.isArray(student._dedicatedWanderingLogs) ? student._dedicatedWanderingLogs : [];
+          const termDedicated = dedicated.filter((log) => wanderingLogMatchesTimeFrame(log, term, week));
+          const sub = countWanderingSubTypes(termDedicated.length ? termDedicated : termLogs);
+          scoped.wanderingCount = termLogs.length;
+          scoped.wandering = termLogs.length;
+          scoped.wanderingLogs = termLogs;
+          scoped._dedicatedWanderingLogs = termDedicated;
+          scoped._dedicatedWanderingTotal = termDedicated.length;
+          scoped._dedicatedWanderingLeftClass = sub.leftClass;
+          scoped._dedicatedWanderingNotPresent = sub.notPresent;
+          scoped.wanderingLeftClass = sub.leftClass;
+          scoped.wanderingMissingNow = sub.notPresent;
+          scoped.wanderingNotPresent = sub.notPresent;
+        } else {
+          // Counts without logs (no dates to filter by): keep the totals as they are.
+          scoped.wanderingCount = preservedWander.wanderingCount;
+          scoped.wandering = preservedWander.wanderingCount;
+          scoped.wanderingLogs = allLogs;
+          scoped.wanderingMissingNow = preservedWander.wanderingMissingNow;
+          scoped.wanderingLeftClass = preservedWander.wanderingLeftClass;
+        }
         return scoped;
       } catch (err) {
         console.warn("Timeframe filter failed for student:", student && student.name, err);
@@ -15859,7 +16690,10 @@ function getActiveData() {
       (student.attendanceEntries || []).forEach((row) => {
         let d = dateKey ? parseTimestampToDate(row[dateKey]) : null;
         if (!d && attSchema.dataColumns) {
+          // Only date-like columns: summary exports hold numbers (e.g. "87.3", "1023") that the
+          // browser would otherwise read as dates and invent absence days.
           for (const col of attSchema.dataColumns) {
+            if (!/date|time|day/i.test(normalizeHeader(col))) continue;
             d = parseTimestampToDate(row[col]);
             if (d) break;
           }
@@ -22229,8 +23063,12 @@ function getActiveData() {
     );
     const dayCounts = createEmptyWeekdayCounts();
     const sessionCounts = WANDERING_TIMELINE_SESSIONS.map(() => 0);
+    const { term, week } = getActiveTimeFrameSelection();
+    const timeframeRows = (term || week)
+      ? rows.filter((row) => wanderingLogMatchesTimeFrame(row, term, week))
+      : rows;
 
-    rows.forEach((row) => {
+    timeframeRows.forEach((row) => {
       const timestamp = String(row["Recorded timestamp"] || row["Recorded"] || "").trim()
         || readWanderingCsvRowTimestamp(row);
 
@@ -22249,7 +23087,7 @@ function getActiveData() {
       }
     });
 
-    return { dayCounts, sessionCounts, rowCount: rows.length };
+    return { dayCounts, sessionCounts, rowCount: timeframeRows.length };
   }
 
   /**
@@ -23215,6 +24053,12 @@ function getActiveData() {
     rosterBrowseMode = false;
     switchView("dashboard");
   });
+  if (viewAnalysisBtn) {
+    viewAnalysisBtn.addEventListener("click", () => {
+      rosterBrowseMode = false;
+      switchView("analysis");
+    });
+  }
   if (viewActionCentreBtn) {
     viewActionCentreBtn.addEventListener("click", () => {
       rosterBrowseMode = false;

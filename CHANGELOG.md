@@ -25,6 +25,12 @@ Generated from `apps.json` by `tools/build.py`. Edit `apps.json`, not this file.
 
 ## Student Profiles
 
+### 1.5.0 (2026-12)
+- New Compare & Growth tab.
+- Term and Week filters now apply to all Overview stats and charts.
+- Unexcused-absence bars no longer estimated from the attendance summary.
+- Removed the Homeroom Leaderboard.
+
 ### 1.4.0 (2026-12)
 - Fixed blank Dashboard Summary charts after choosing a year level or form group.
 - Year-Level Insights now show for year and class views too, with the selected year highlighted.
