@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <!--
+    Learning Walks: a free, offline tool for Victorian schools.
+
+    Privacy: this page is completely self-contained. The timetable you load is
+    read inside your browser and never leaves the device. The policy below
+    stops the page from making any network connection at all.
+  -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="color-scheme" content="light" />
+  <title>Learning Walks</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --text-2: #334155;
+      --muted: #64748b;
+      --faint: #94a3b8;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: #eef2ff;
+      --accent-ring: rgba(79, 70, 229, 0.3);
+      --accent-text: #312e81;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-text: #78350f;
+      --radius: 16px;
+      --radius-sm: 12px;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 20px 40px -12px rgba(15, 23, 42, 0.25);
+      --tap: 48px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html { -webkit-text-size-adjust: 100%; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      padding:
+        max(1rem, env(safe-area-inset-top))
+        max(1rem, env(safe-area-inset-right))
+        max(1.5rem, env(safe-area-inset-bottom))
+        max(1rem, env(safe-area-inset-left));
+    }
+
+    .wrap { max-width: 44rem; margin: 0 auto; }
+
+    header { margin: 0.5rem 0 1.75rem; }
+    h1 { margin: 0; font-size: clamp(1.6rem, 4vw, 2rem); font-weight: 700; letter-spacing: -0.02em; }
+    .lead { margin: 0.5rem 0 0; color: var(--text-2); font-size: 0.95rem; }
+    .meta { margin: 0.5rem 0 0; color: var(--faint); font-size: 0.78rem; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.25rem;
+    }
+
+    label.field-label {
+      display: block;
+      margin-bottom: 0.4rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-2);
+    }
+
+    .field + .field { margin-top: 1rem; }
+
+    input[type="search"], select {
+      display: block;
+      width: 100%;
+      min-height: 3.25rem;
+      padding: 0.75rem 1rem;
+      font: inherit;
+      font-size: 1.05rem;
+      color: var(--text);
+      background: #f8fafc;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+    }
+
+    select {
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 2.75rem;
+      font-weight: 500;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.85rem center;
+      background-size: 1.25rem;
+    }
+
+    input[type="search"]:focus, select:focus {
+      background-color: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-ring);
+    }
+
+    .hint { margin: 0.4rem 0 0; font-size: 0.8rem; color: var(--muted); }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+      margin: 2rem 0 1rem;
+    }
+    .section-head h2 { margin: 0; font-size: 1.2rem; font-weight: 700; color: var(--text); }
+    .section-head p { margin: 0.2rem 0 0; font-size: 0.875rem; color: var(--muted); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: var(--tap);
+      padding: 0.6rem 1.25rem;
+      font: inherit;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background-color 0.15s, border-color 0.15s, color 0.15s, transform 0.05s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:focus-visible { outline: 3px solid var(--accent-ring); outline-offset: 2px; }
+
+    .btn-secondary { background: #fff; color: var(--text-2); border: 1px solid var(--border-strong); }
+    .btn-secondary:hover { background: var(--accent-soft); border-color: #a5b4fc; color: var(--accent-text); }
+
+    .btn-primary { width: 100%; background: var(--accent); color: #fff; border: 1px solid var(--accent); }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .day { margin-bottom: 1.25rem; }
+    .day h3 {
+      margin: 0 0 0.5rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .slots {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+      gap: 0.6rem;
+    }
+
+    .slot {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.15rem;
+      min-height: 4rem;
+      padding: 0.75rem 1rem;
+      text-align: left;
+      font: inherit;
+      color: var(--text);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
+    }
+    .slot:hover { border-color: #a5b4fc; background: var(--accent-soft); }
+    .slot:focus-visible { outline: 3px solid var(--accent-ring); outline-offset: 2px; }
+    .slot-name { font-size: 1.05rem; font-weight: 700; }
+    .slot-count { font-size: 0.78rem; font-weight: 500; color: var(--muted); }
+    .slot.none .slot-count { color: var(--faint); }
+
+    .notice {
+      padding: 1rem;
+      font-size: 0.9rem;
+      color: var(--warn-text);
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-radius: var(--radius-sm);
+    }
+
+    .empty-state { padding: 1.5rem 0; text-align: center; color: var(--muted); font-size: 0.95rem; }
+
+    [hidden] { display: none !important; }
+
+    /* Dialog */
+    dialog {
+      width: min(28rem, calc(100vw - 2rem));
+      max-height: calc(100vh - 2rem);
+      padding: 0;
+      color: var(--text);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+    }
+    dialog::backdrop { background: rgba(15, 23, 42, 0.45); }
+    .dialog-body { display: flex; flex-direction: column; max-height: calc(100vh - 2rem); padding: 1.5rem; }
+    .dialog-body h2 { margin: 0; font-size: 1.15rem; font-weight: 700; }
+    .slot-banner {
+      margin-top: 0.75rem;
+      padding: 0.75rem 1rem;
+      background: var(--accent-soft);
+      border: 1px solid #c7d2fe;
+      border-radius: var(--radius-sm);
+    }
+    .slot-banner strong { display: block; font-size: 1.05rem; color: var(--accent-text); }
+    .slot-banner span { font-size: 0.85rem; color: #4338ca; }
+    .peers {
+      flex: 1 1 auto;
+      min-height: 0;
+      margin: 1rem 0 0;
+      padding: 0;
+      list-style: none;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .peers li {
+      padding: 0.65rem 0.9rem;
+      font-weight: 500;
+      color: var(--text-2);
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .peers li + li { margin-top: 0.4rem; }
+    .dialog-actions { margin-top: 1.25rem; }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+    }
+
+    .step-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 1.6rem; height: 1.6rem; margin-right: 0.5rem;
+      font-size: 0.85rem; font-weight: 700; color: #fff; background: var(--accent); border-radius: 999px;
+    }
+    .card h2 { display: flex; align-items: center; margin: 0 0 1rem; font-size: 1.1rem; font-weight: 700; }
+    .card + .card { margin-top: 1rem; }
+
+    .drop {
+      position: relative;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.35rem;
+      min-height: 8.5rem; padding: 1.25rem; text-align: center;
+      background: #f8fafc; border: 2px dashed var(--border-strong); border-radius: var(--radius-sm);
+      cursor: pointer; transition: border-color 0.15s, background-color 0.15s;
+    }
+    .drop:hover, .drop.over { border-color: var(--accent); background: var(--accent-soft); }
+    .drop:focus-within { outline: 3px solid var(--accent-ring); outline-offset: 2px; }
+    .drop input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+    .drop strong { font-size: 1.05rem; color: var(--accent-text); }
+    .drop span { font-size: 0.85rem; color: var(--muted); }
+
+    .row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-top: 0.9rem; }
+    .btn-link {
+      min-height: auto; padding: 0.25rem 0; border: 0; background: none;
+      color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px;
+    }
+    .btn-link:hover { color: var(--accent-hover); }
+    .btn-small { min-height: 2.5rem; padding: 0.4rem 0.9rem; font-size: 0.9rem; }
+
+    .privacy {
+      display: flex; gap: 0.6rem; margin-top: 1rem; padding: 0.75rem 0.9rem;
+      font-size: 0.85rem; color: #14532d; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: var(--radius-sm);
+    }
+    .error {
+      margin-top: 1rem; padding: 0.75rem 0.9rem; font-size: 0.9rem;
+      color: #7f1d1d; background: #fef2f2; border: 1px solid #fecaca; border-radius: var(--radius-sm);
+    }
+    .status { margin: 0.6rem 0 0; font-size: 0.85rem; color: var(--muted); }
+
+    .loaded-head { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-start; justify-content: space-between; }
+    .loaded-head strong { display: block; font-size: 1rem; word-break: break-word; }
+    .loaded-head span { font-size: 0.875rem; color: var(--muted); }
+    .detail { margin: 0.5rem 0 0; font-size: 0.8rem; color: var(--muted); }
+
+    .check { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.25rem; padding: 0.2rem 0.75rem 0.2rem 0.6rem;
+      font-size: 0.9rem; background: #f8fafc; border: 1px solid var(--border); border-radius: 999px; cursor: pointer; }
+    .check input { width: 1.05rem; height: 1.05rem; accent-color: var(--accent); }
+    .checks { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .remember { font-size: 0.875rem; color: var(--text-2); border-radius: var(--radius-sm); background: none; border: 0; padding-left: 0; }
+
+    details { margin-top: 1rem; border-top: 1px solid var(--border); padding-top: 0.75rem; }
+    summary { cursor: pointer; font-weight: 600; font-size: 0.95rem; color: var(--text-2); min-height: 2rem; }
+    summary:focus-visible { outline: 3px solid var(--accent-ring); outline-offset: 2px; border-radius: 6px; }
+    details .inner { padding-top: 0.75rem; }
+    details p, details li { font-size: 0.875rem; color: var(--text-2); }
+    details ul { padding-left: 1.2rem; margin: 0.4rem 0; }
+    input[type="text"] {
+      display: block; width: 100%; min-height: 2.75rem; padding: 0.5rem 0.85rem; font: inherit;
+      background: #f8fafc; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); outline: none;
+    }
+    input[type="text"]:focus { background: #fff; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); }
+    .sub-label { display: block; margin: 0.9rem 0 0.4rem; font-size: 0.85rem; font-weight: 600; color: var(--text-2); }
+    .sub-label:first-child { margin-top: 0; }
+
+    footer { margin: 2.5rem 0 0.5rem; font-size: 0.75rem; color: var(--faint); text-align: center; }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .card, .slot { box-shadow: none; }
+      #step-load, #btn-start-over, .field-search, footer { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Learning Walks</h1>
+      <p class="lead">Find colleagues who are free at the same time as you, so you can arrange a learning walk.</p>
+    </header>
+
+    <noscript><div class="notice">This page needs JavaScript turned on in your browser.</div></noscript>
+
+    <section class="card" id="step-load">
+      <h2><span class="step-num" aria-hidden="true">1</span>Load your school's timetable</h2>
+
+      <div id="loader">
+        <label class="drop" id="drop-zone">
+          <input type="file" id="file-input" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-describedby="privacy-note" />
+          <strong>Choose timetable workbook (.xlsx)</strong>
+          <span>or drag and drop it here</span>
+        </label>
+        <p class="status" id="load-status" role="status"></p>
+        <div class="row">
+          <button type="button" class="btn btn-link" id="btn-sample">Try it with sample data</button>
+        </div>
+      </div>
+
+      <div id="loaded" hidden>
+        <div class="loaded-head">
+          <div>
+            <strong id="loaded-name"></strong>
+            <span id="loaded-summary"></span>
+          </div>
+          <button type="button" class="btn btn-secondary btn-small" id="btn-change">Load a different file</button>
+        </div>
+        <p class="detail" id="loaded-detail" hidden></p>
+        <div class="notice" id="periods-warning" hidden style="margin-top:0.75rem">No periods are selected. Open Timetable settings below and tick the periods to include.</div>
+
+        <details id="settings">
+          <summary>Timetable settings</summary>
+          <div class="inner">
+            <span class="sub-label">Periods to include</span>
+            <div class="checks" id="period-options"></div>
+            <button type="button" class="btn btn-link" id="btn-more-periods" hidden></button>
+            <label class="sub-label" for="exclude-input">Leave out sheets whose name contains (comma separated)</label>
+            <input type="text" id="exclude-input" autocomplete="off" spellcheck="false" />
+            <p class="hint">Use this for vacancies, relief teacher slots and other placeholder sheets.</p>
+            <div class="row"><button type="button" class="btn btn-link" id="btn-defaults">Reset to defaults</button></div>
+          </div>
+        </details>
+      </div>
+
+      <div class="row" id="remember-row">
+        <label class="check remember"><input type="checkbox" id="remember" /> Remember this timetable on this device</label>
+        <button type="button" class="btn btn-link" id="btn-forget" hidden>Forget saved timetable</button>
+      </div>
+
+      <div class="error" id="load-error" role="alert" hidden></div>
+
+      <div class="privacy" id="privacy-note">
+        <span aria-hidden="true">&#128274;</span>
+        <span>Your timetable is read on this device only. Nothing is uploaded or sent anywhere, and this page works without internet.</span>
+      </div>
+
+      <details>
+        <summary>What the timetable needs to look like</summary>
+        <div class="inner">
+          <ul>
+            <li>An Excel workbook (<strong>.xlsx</strong>) with <strong>one sheet per staff member</strong>. The sheet name is shown as the staff name.</li>
+            <li>Weekday names (Mon, Tue, Wed, Thu, Fri, or in full) across a row near the top of each sheet.</li>
+            <li>Period names (for example S1, S2, HR or Period 1) down <strong>column A</strong>.</li>
+            <li>A period is <strong>free</strong> when its cell is empty. Anything in the cell, including PPA or Duty, means busy.</li>
+            <li>Sheets without weekday names are skipped. Choose which periods count, and which sheets to leave out, under Timetable settings after loading.</li>
+          </ul>
+          <p>Older .xls files: open in Excel and use File &gt; Save As &gt; Excel Workbook (.xlsx).</p>
+        </div>
+      </details>
+    </section>
+
+    <section class="card" id="step-name" hidden>
+      <h2><span class="step-num" aria-hidden="true">2</span>Choose your name</h2>
+      <div class="field field-search">
+        <label class="field-label" for="staff-search">Search staff</label>
+        <input type="search" id="staff-search" placeholder="Start typing a name…" autocomplete="off" spellcheck="false" />
+      </div>
+      <div class="field">
+        <label class="field-label" for="staff-select">Your name</label>
+        <select id="staff-select">
+          <option value="">Choose a staff member…</option>
+        </select>
+        <p class="hint" id="search-hint" hidden></p>
+      </div>
+    </section>
+
+    <section id="step-periods" hidden aria-live="polite">
+      <div class="section-head">
+        <div>
+          <h2 id="periods-title">Your free periods</h2>
+          <p>Select a period to see who else is free.</p>
+        </div>
+        <button type="button" id="btn-start-over" class="btn btn-secondary">Start over</button>
+      </div>
+      <div id="no-slots" class="notice" hidden></div>
+      <div id="period-grid"></div>
+    </section>
+
+    <footer>Learning Walks · Runs entirely offline. No data leaves this device.</footer>
+  </div>
+
+  <dialog id="peer-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-body">
+      <h2 id="dialog-title">Colleagues free for a learning walk</h2>
+      <div class="slot-banner">
+        <strong id="dialog-slot"></strong>
+        <span id="dialog-count"></span>
+      </div>
+      <ul id="dialog-peers" class="peers"></ul>
+      <p id="dialog-empty" class="empty-state" hidden>No other staff are free in this period.</p>
+      <div class="dialog-actions">
+        <button type="button" id="dialog-close" class="btn btn-primary">Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+// ---- Raw DEFLATE decoder (RFC 1951). Small, dependency-free. ----------------
+function inflateRaw(src, sizeHint) {
+  var out = new Uint8Array(sizeHint > 0 ? sizeHint : Math.max(1024, src.length * 4));
+  var op = 0, ip = 0, bitBuf = 0, bitCnt = 0;
+  function need(n) {
+    while (bitCnt < n) {
+      if (ip >= src.length) throw new Error('Compressed data is truncated.');
+      bitBuf |= src[ip++] << bitCnt; bitCnt += 8;
+    }
+  }
+  function bits(n) { need(n); var v = bitBuf & ((1 << n) - 1); bitBuf >>>= n; bitCnt -= n; return v; }
+  function ensure(n) {
+    if (op + n <= out.length) return;
+    var len = out.length * 2; while (len < op + n) len *= 2;
+    var o = new Uint8Array(len); o.set(out.subarray(0, op)); out = o;
+  }
+  function build(lengths, n) {
+    var count = new Uint16Array(16), offs = new Uint16Array(16), sym = new Uint16Array(n), i;
+    for (i = 0; i < n; i++) count[lengths[i]]++;
+    count[0] = 0;
+    for (i = 1; i < 16; i++) offs[i] = offs[i - 1] + count[i - 1];
+    for (i = 0; i < n; i++) if (lengths[i]) sym[offs[lengths[i]]++] = i;
+    return { count: count, sym: sym };
+  }
+  function decode(h) {
+    var code = 0, first = 0, index = 0;
+    for (var len = 1; len < 16; len++) {
+      code |= bits(1);
+      var c = h.count[len];
+      if (code - c < first) return h.sym[index + (code - first)];
+      index += c; first += c; first <<= 1; code <<= 1;
+    }
+    throw new Error('Invalid compressed data.');
+  }
+  var LBASE = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258];
+  var LEXT = [0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+  var DBASE = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577];
+  var DEXT = [0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+  var fixedL, fixedD;
+  function fixed() {
+    if (!fixedL) {
+      var l = new Uint8Array(288), i;
+      for (i = 0; i < 144; i++) l[i] = 8; for (; i < 256; i++) l[i] = 9;
+      for (; i < 280; i++) l[i] = 7; for (; i < 288; i++) l[i] = 8;
+      fixedL = build(l, 288);
+      var d = new Uint8Array(30); for (i = 0; i < 30; i++) d[i] = 5;
+      fixedD = build(d, 30);
+    }
+  }
+  var ORDER = [16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
+  var last;
+  do {
+    last = bits(1);
+    var type = bits(2);
+    if (type === 0) {
+      bitBuf = 0; bitCnt = 0;
+      if (ip + 4 > src.length) throw new Error('Compressed data is truncated.');
+      var len = src[ip] | (src[ip + 1] << 8); ip += 4;
+      if (ip + len > src.length) throw new Error('Compressed data is truncated.');
+      ensure(len); out.set(src.subarray(ip, ip + len), op); op += len; ip += len;
+      continue;
+    }
+    var lh, dh;
+    if (type === 1) { fixed(); lh = fixedL; dh = fixedD; }
+    else if (type === 2) {
+      var hlit = bits(5) + 257, hdist = bits(5) + 1, hclen = bits(4) + 4, i;
+      var cl = new Uint8Array(19);
+      for (i = 0; i < hclen; i++) cl[ORDER[i]] = bits(3);
+      var ch = build(cl, 19);
+      var lens = new Uint8Array(hlit + hdist);
+      for (i = 0; i < hlit + hdist;) {
+        var s = decode(ch);
+        if (s < 16) lens[i++] = s;
+        else {
+          var rep, val = 0;
+          if (s === 16) { if (!i) throw new Error('Invalid compressed data.'); val = lens[i - 1]; rep = 3 + bits(2); }
+          else if (s === 17) rep = 3 + bits(3);
+          else rep = 11 + bits(7);
+          if (i + rep > hlit + hdist) throw new Error('Invalid compressed data.');
+          while (rep--) lens[i++] = val;
+        }
+      }
+      lh = build(lens.subarray(0, hlit), hlit);
+      dh = build(lens.subarray(hlit), hdist);
+    } else throw new Error('Invalid compressed data.');
+    for (;;) {
+      var sym = decode(lh);
+      if (sym < 256) { ensure(1); out[op++] = sym; }
+      else if (sym === 256) break;
+      else {
+        sym -= 257;
+        if (sym >= 29) throw new Error('Invalid compressed data.');
+        var length = LBASE[sym] + bits(LEXT[sym]);
+        var ds = decode(dh);
+        if (ds >= 30) throw new Error('Invalid compressed data.');
+        var dist = DBASE[ds] + bits(DEXT[ds]);
+        if (dist > op) throw new Error('Invalid compressed data.');
+        ensure(length);
+        for (var k = 0; k < length; k++, op++) out[op] = out[op - dist];
+      }
+    }
+  } while (!last);
+  return out.subarray(0, op);
+}
+// ---- ZIP reader (central directory; stored + deflate) -------------------------
+function readZip(buf) {
+  var u8 = new Uint8Array(buf), dv = new DataView(buf);
+  var eocd = -1;
+  for (var i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new UserError('This file is not an .xlsx workbook. In Excel, use File > Save As > Excel Workbook (.xlsx).');
+  var count = dv.getUint16(eocd + 10, true), p = dv.getUint32(eocd + 16, true);
+  var entries = Object.create(null);
+  for (var n = 0; n < count; n++) {
+    if (p + 46 > u8.length || dv.getUint32(p, true) !== 0x02014b50) throw new UserError('The workbook file looks damaged.');
+    var flags = dv.getUint16(p + 8, true), method = dv.getUint16(p + 10, true);
+    var csize = dv.getUint32(p + 20, true), usize = dv.getUint32(p + 24, true);
+    var nlen = dv.getUint16(p + 28, true), xlen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true);
+    var off = dv.getUint32(p + 42, true);
+    var name = new TextDecoder('utf-8').decode(u8.subarray(p + 46, p + 46 + nlen));
+    entries[name] = { method: method, csize: csize, usize: usize, off: off, encrypted: flags & 1 };
+    p += 46 + nlen + xlen + clen;
+  }
+  return {
+    has: function (name) { return !!entries[name]; },
+    text: function (name) {
+      var e = entries[name];
+      if (!e) return null;
+      if (e.encrypted) throw new UserError('This workbook is password-protected. Remove the password in Excel and try again.');
+      var lh = e.off;
+      if (dv.getUint32(lh, true) !== 0x04034b50) throw new UserError('The workbook file looks damaged.');
+      var start = lh + 30 + dv.getUint16(lh + 26, true) + dv.getUint16(lh + 28, true);
+      var data = u8.subarray(start, start + e.csize), raw;
+      if (e.method === 0) raw = data;
+      else if (e.method === 8) raw = inflateRaw(data, e.usize);
+      else throw new UserError('This workbook uses an unsupported compression method.');
+      return new TextDecoder('utf-8').decode(raw);
+    }
+  };
+}
+
+// ---- XLSX reader: sheet names, cell values, merged ranges ---------------------
+function UserError(msg) { this.message = msg; }
+UserError.prototype = Object.create(Error.prototype);
+
+function parseXml(text, what) {
+  var doc = new DOMParser().parseFromString(text, 'application/xml');
+  if (doc.getElementsByTagName('parsererror').length) throw new UserError('Could not read ' + what + ' in the workbook.');
+  return doc;
+}
+function tags(node, name) { return node.getElementsByTagNameNS('*', name); }
+function attrNS(el, local) {
+  for (var i = 0; i < el.attributes.length; i++) {
+    var a = el.attributes[i];
+    if ((a.localName || a.name) === local) return a.value;
+  }
+  return null;
+}
+function colRow(ref) {
+  var m = /^([A-Z]+)(\d+)$/.exec(ref);
+  if (!m) return null;
+  var c = 0;
+  for (var i = 0; i < m[1].length; i++) c = c * 26 + (m[1].charCodeAt(i) - 64);
+  return { c: c, r: +m[2] };
+}
+function textOf(el) {
+  // Concatenate <t> text, skipping phonetic runs (<rPh>).
+  var ts = tags(el, 't'), s = '';
+  for (var i = 0; i < ts.length; i++) {
+    var p = ts[i].parentNode;
+    if (p && p.localName === 'rPh') continue;
+    s += ts[i].textContent;
+  }
+  return s;
+}
+
+function readXlsx(buf) {
+  var zip = readZip(buf);
+  if (!zip.has('xl/workbook.xml')) throw new UserError('This file is not an Excel workbook (.xlsx).');
+  var shared = [];
+  var ssText = zip.text('xl/sharedStrings.xml');
+  if (ssText) {
+    var sis = tags(parseXml(ssText, 'text'), 'si');
+    for (var i = 0; i < sis.length; i++) shared.push(textOf(sis[i]));
+  }
+  var rels = Object.create(null);
+  var relText = zip.text('xl/_rels/workbook.xml.rels');
+  if (relText) {
+    var rs = tags(parseXml(relText, 'sheet list'), 'Relationship');
+    for (var j = 0; j < rs.length; j++) {
+      var target = rs[j].getAttribute('Target') || '';
+      target = target.charAt(0) === '/' ? target.slice(1) : 'xl/' + target.replace(/^\.\//, '');
+      rels[rs[j].getAttribute('Id')] = target;
+    }
+  }
+  var wb = parseXml(zip.text('xl/workbook.xml'), 'sheet list');
+  var sheetEls = tags(wb, 'sheet'), sheets = [];
+  for (var k = 0; k < sheetEls.length; k++) {
+    var el = sheetEls[k];
+    var path = rels[attrNS(el, 'id')] || ('xl/worksheets/sheet' + (k + 1) + '.xml');
+    var xml = zip.text(path);
+    if (xml == null) continue; // chart sheets etc.
+    sheets.push({ name: el.getAttribute('name') || ('Sheet ' + (k + 1)), state: el.getAttribute('state') || 'visible', cells: readSheet(parseXml(xml, 'a sheet'), shared) });
+  }
+  return sheets;
+}
+
+function readSheet(doc, shared) {
+  var cells = Object.create(null); // "r,c" -> string value ('' never stored)
+  var maxR = 0, maxC = 0;
+  var cs = tags(doc, 'c');
+  var lastR = 0, lastC = 0;
+  for (var i = 0; i < cs.length; i++) {
+    var c = cs[i], ref = c.getAttribute('r'), pos = ref ? colRow(ref) : null;
+    if (!pos) {
+      // Cells without a reference follow on from the previous one in the row.
+      var rowEl = c.parentNode, rr = rowEl && rowEl.getAttribute('r');
+      pos = { r: rr ? +rr : lastR, c: (rr && +rr !== lastR) ? 1 : lastC + 1 };
+    }
+    lastR = pos.r; lastC = pos.c;
+    var t = c.getAttribute('t'), v = null;
+    if (t === 'inlineStr') { var is = tags(c, 'is')[0]; v = is ? textOf(is) : ''; }
+    else {
+      var vEl = tags(c, 'v')[0];
+      if (vEl) {
+        v = vEl.textContent;
+        if (t === 's') v = shared[+v] != null ? shared[+v] : '';
+        else if (t === 'b') v = v === '1' ? 'TRUE' : 'FALSE';
+      }
+    }
+    if (v == null) continue;
+    cells[pos.r + ',' + pos.c] = v;
+    if (pos.r > maxR) maxR = pos.r;
+    if (pos.c > maxC) maxC = pos.c;
+  }
+  // Merged ranges: every cell takes the top-left value, so a lesson merged
+  // across two periods is never read as a free period.
+  var ms = tags(doc, 'mergeCell');
+  for (var m = 0; m < ms.length; m++) {
+    var parts = (ms[m].getAttribute('ref') || '').split(':');
+    var a = colRow(parts[0]), b = colRow(parts[1] || parts[0]);
+    if (!a || !b) continue;
+    var val = cells[a.r + ',' + a.c];
+    if (val == null) continue;
+    for (var r = a.r; r <= b.r; r++) for (var cc = a.c; cc <= b.c; cc++) cells[r + ',' + cc] = val;
+    if (b.r > maxR) maxR = b.r;
+    if (b.c > maxC) maxC = b.c;
+  }
+  return { get: function (r, c) { var v = cells[r + ',' + c]; return v == null ? null : v; }, maxR: maxR, maxC: maxC };
+}
+// ---- Timetable analysis -----------------------------------------------------------
+var DAY_DEFS = [
+  { re: /^mon/i, key: 'Mon', long: 'Monday' },
+  { re: /^tue/i, key: 'Tue', long: 'Tuesday' },
+  { re: /^wed/i, key: 'Wed', long: 'Wednesday' },
+  { re: /^thu/i, key: 'Thu', long: 'Thursday' },
+  { re: /^fri/i, key: 'Fri', long: 'Friday' }
+];
+var DEFAULT_PERIODS = ['S1', 'S2', 'HR', 'S3', 'S4', 'S5'];
+var DEFAULT_EXCLUDE = 'Vacancy, CRT';
+var HEADER_SCAN_ROWS = 25;
+
+function cellText(v) { return v == null ? '' : String(v).trim(); }
+function isFree(v) { return v == null || String(v).trim() === ''; }
+function dayIndex(text) {
+  var s = cellText(text);
+  if (!s) return -1;
+  for (var i = 0; i < DAY_DEFS.length; i++) if (DAY_DEFS[i].re.test(s)) return i;
+  return -1;
+}
+
+/* Turns raw sheets into a compact, storable summary:
+   { labels: [{key, text, sheets}], days: [{key, label, rank}],
+     sheets: [{name, ok, grid: {labelKey: {dayKey: true-if-free}}}] } */
+function analyseWorkbook(rawSheets) {
+  var labels = [], labelIdx = Object.create(null);
+  var days = [], dayIdx = Object.create(null);
+  var sheets = [];
+
+  rawSheets.forEach(function (sh) {
+    if (sh.name.charAt(0) === '~') return;
+    var cells = sh.cells, best = 0, header = 0;
+    for (var r = 1; r <= Math.min(cells.maxR, HEADER_SCAN_ROWS); r++) {
+      var score = 0;
+      for (var c = 2; c <= cells.maxC; c++) if (dayIndex(cells.get(r, c)) !== -1) score++;
+      if (score > best) { best = score; header = r; }
+    }
+    if (!header) { sheets.push({ name: sh.name, ok: false }); return; }
+
+    // Columns -> day keys. A repeated weekday (e.g. week A / week B) gets its own key.
+    var cols = [], seen = Object.create(null);
+    for (var c2 = 2; c2 <= cells.maxC; c2++) {
+      var raw = cells.get(header, c2), di = dayIndex(raw);
+      if (di === -1) continue;
+      var base = DAY_DEFS[di].key, n = (seen[base] = (seen[base] || 0) + 1);
+      var key = n === 1 ? base : base + n;
+      cols.push({ c: c2, key: key });
+      if (!dayIdx[key]) {
+        dayIdx[key] = { key: key, label: n === 1 ? DAY_DEFS[di].long : cellText(raw), rank: n * 10 + di };
+        days.push(dayIdx[key]);
+      }
+    }
+
+    var grid = Object.create(null);
+    for (var r2 = header + 1; r2 <= cells.maxR; r2++) {
+      var text = cellText(cells.get(r2, 1));
+      if (!text || dayIndex(text) !== -1) continue;
+      var lk = text.toUpperCase();
+      if (!labelIdx[lk]) { labelIdx[lk] = { key: lk, text: text, sheets: 0 }; labels.push(labelIdx[lk]); }
+      if (!grid[lk]) { grid[lk] = {}; labelIdx[lk].sheets++; }
+      cols.forEach(function (col) {
+        if (isFree(cells.get(r2, col.c))) grid[lk][col.key] = true;
+      });
+    }
+    sheets.push({ name: sh.name, ok: true, grid: grid });
+  });
+
+  days.sort(function (a, b) { return a.rank - b.rank; });
+  return { labels: labels, days: days, sheets: sheets };
+}
+
+function defaultSettings(parsed) {
+  var keys = parsed.labels.map(function (l) { return l.key; });
+  var hasDefaults = DEFAULT_PERIODS.every(function (p) { return keys.indexOf(p) !== -1; });
+  var okSheets = parsed.sheets.filter(function (s) { return s.ok; }).length;
+  var periods = hasDefaults ? DEFAULT_PERIODS.slice() : parsed.labels
+    .filter(function (l) { return l.sheets >= okSheets / 2; })
+    .map(function (l) { return l.key; });
+  return { periods: periods, exclude: DEFAULT_EXCLUDE };
+}
+
+function excludeTerms(text) {
+  return String(text || '').split(',').map(function (s) { return s.trim().toLowerCase(); }).filter(Boolean);
+}
+
+/* Applies settings to the parsed workbook -> data the UI shows. */
+function buildModel(parsed, settings) {
+  var chosen = Object.create(null);
+  settings.periods.forEach(function (p) { chosen[p] = true; });
+  var periodOrder = parsed.labels.filter(function (l) { return chosen[l.key]; });
+  var terms = excludeTerms(settings.exclude);
+  var teachers = [], excluded = [], skipped = [];
+
+  parsed.sheets.forEach(function (s) {
+    if (!s.ok) { skipped.push(s.name); return; }
+    var lower = s.name.toLowerCase();
+    if (terms.some(function (t) { return lower.indexOf(t) !== -1; })) { excluded.push(s.name); return; }
+    var free = [];
+    parsed.days.forEach(function (d) {
+      periodOrder.forEach(function (p) {
+        if (s.grid[p.key] && s.grid[p.key][d.key]) free.push(d.key + '|' + p.key);
+      });
+    });
+    teachers.push({ name: s.name, free: free });
+  });
+
+  var slotOrder = [];
+  parsed.days.forEach(function (d) { periodOrder.forEach(function (p) { slotOrder.push(d.key + '|' + p.key); }); });
+  return { teachers: teachers, slotOrder: slotOrder, excluded: excluded, skipped: skipped, days: parsed.days, periods: periodOrder };
+}
+// ---- Sample data (fictional staff, for trying the tool) ---------------------------
+function sampleParsed() {
+  var first = ['Alex', 'Sam', 'Jordan', 'Casey', 'Riley', 'Morgan', 'Taylor', 'Jamie', 'Quinn', 'Drew', 'Robin', 'Charlie'];
+  var last = ['Example', 'Sample', 'Demo', 'Specimen'];
+  var seed = 7;
+  function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  var labels = ['S1', 'S2', 'HR', 'S3', 'S4', 'S5'].map(function (k) { return { key: k, text: k, sheets: 12 }; });
+  var days = DAY_DEFS.map(function (d, i) { return { key: d.key, label: d.long, rank: 10 + i }; });
+  var sheets = first.map(function (f, i) {
+    var grid = {};
+    labels.forEach(function (l) { grid[l.key] = {}; days.forEach(function (d) { if (rnd() < 0.28) grid[l.key][d.key] = true; }); });
+    return { name: last[i % last.length] + ' ' + f, ok: true, grid: grid };
+  });
+  sheets.push({ name: 'Maths Vacancy', ok: true, grid: {} });
+  return { labels: labels, days: days, sheets: sheets };
+}
+
+// ---- App ------------------------------------------------------------------------------
+(function () {
+  'use strict';
+  var STORE_KEY = 'learningWalks.saved.v1';
+  var PERIOD_LONG = { HR: 'Homeroom' };
+
+  function $(id) { return document.getElementById(id); }
+  function byName(a, b) { return a.localeCompare(b, undefined, { sensitivity: 'base' }); }
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+
+  var state = { parsed: null, settings: null, source: '', model: null, freeBySlot: null, names: [], teachers: null, dayLabel: null, periodText: null };
+
+  // ---- Storage (opt-in only) -------------------------------------------------
+  function storageOk() { try { return !!window.localStorage; } catch (e) { return false; } }
+  function loadSaved() {
+    if (!storageOk()) return null;
+    try { var s = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); return s && s.parsed ? s : null; } catch (e) { return null; }
+  }
+  function save() {
+    if (!storageOk() || !$('remember').checked || !state.parsed) return;
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify({ parsed: state.parsed, settings: state.settings, source: state.source, savedAt: new Date().toISOString() }));
+    } catch (e) { showError('This browser could not save the timetable. It will still work until you close the page.'); }
+    refreshSavedUi();
+  }
+  function forget() {
+    if (storageOk()) localStorage.removeItem(STORE_KEY);
+    $('remember').checked = false;
+    refreshSavedUi();
+  }
+  function refreshSavedUi() { $('btn-forget').hidden = !loadSaved(); }
+
+  // ---- Loading ------------------------------------------------------------------
+  function showError(msg) { var e = $('load-error'); e.textContent = msg; e.hidden = !msg; }
+
+  function handleFile(file) {
+    if (!file) return;
+    showError('');
+    if (!/\.xlsx$/i.test(file.name)) {
+      showError(/\.xls$/i.test(file.name)
+        ? 'This is an older .xls file. Open it in Excel and use File > Save As > Excel Workbook (.xlsx), then load that file.'
+        : 'Please choose an Excel workbook (.xlsx).');
+      return;
+    }
+    $('load-status').textContent = 'Reading ' + file.name + '…';
+    var reader = new FileReader();
+    reader.onerror = function () { $('load-status').textContent = ''; showError('Could not open that file. If it is open in Excel, close it and try again.'); };
+    reader.onload = function () {
+      try {
+        var parsed = analyseWorkbook(readXlsx(reader.result));
+        if (!parsed.sheets.some(function (s) { return s.ok; })) {
+          throw new UserError('No staff timetables were found. Each staff member needs their own sheet with weekday names (Mon, Tue…) across a top row and period names in column A. See "What the timetable needs to look like" below.');
+        }
+        useParsed(parsed, null, file.name);
+        save();
+      } catch (err) {
+        $('load-status').textContent = '';
+        showError(err instanceof UserError ? err.message : 'Could not read this workbook. It may be damaged or in an unexpected format.');
+        if (!(err instanceof UserError) && window.console) console.error(err);
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  function useParsed(parsed, settings, source) {
+    state.parsed = parsed;
+    state.settings = settings || defaultSettings(parsed);
+    state.source = source;
+    renderSettings();
+    applySettings();
+    $('loader').hidden = true;
+    $('loaded').hidden = false;
+    $('step-name').hidden = false;
+    $('staff-search').value = '';
+    fillSelect('');
+  }
+
+  function applySettings() {
+    var m = buildModel(state.parsed, state.settings);
+    state.model = m;
+    state.teachers = Object.create(null);
+    state.freeBySlot = Object.create(null);
+    m.teachers.forEach(function (t) {
+      state.teachers[t.name] = t;
+      t.free.forEach(function (s) { (state.freeBySlot[s] = state.freeBySlot[s] || []).push(t.name); });
+    });
+    Object.keys(state.freeBySlot).forEach(function (k) { state.freeBySlot[k].sort(byName); });
+    state.names = m.teachers.map(function (t) { return t.name; }).sort(byName);
+    state.dayLabel = Object.create(null);
+    m.days.forEach(function (d) { state.dayLabel[d.key] = d.label; });
+    state.periodText = Object.create(null);
+    m.periods.forEach(function (p) { state.periodText[p.key] = p.text; });
+
+    var bits = [plural(m.teachers.length, 'staff member', 'staff members')];
+    if (m.excluded.length) bits.push(plural(m.excluded.length, 'placeholder sheet', 'placeholder sheets') + ' left out');
+    if (m.skipped.length) bits.push(plural(m.skipped.length, 'sheet', 'sheets') + ' without a timetable skipped');
+    $('loaded-name').textContent = state.source;
+    $('loaded-summary').textContent = bits.join(' · ');
+    $('loaded-detail').textContent =
+      (m.excluded.length ? 'Left out: ' + m.excluded.join(', ') + '. ' : '') +
+      (m.skipped.length ? 'Skipped: ' + m.skipped.join(', ') + '.' : '');
+    $('loaded-detail').hidden = !(m.excluded.length || m.skipped.length);
+    $('periods-warning').hidden = m.periods.length > 0;
+
+    var current = $('staff-select').value;
+    fillSelect($('staff-search').value);
+    if (current && state.teachers[current]) { $('staff-select').value = current; showPeriods(current); }
+  }
+
+  function renderSettings() {
+    var box = $('period-options');
+    box.textContent = '';
+    var chosen = state.settings.periods;
+    var okSheets = state.parsed.sheets.filter(function (s) { return s.ok; }).length;
+    // Labels on most sheets are the real periods; rare ones are usually notes
+    // or legends under the grid, so they go behind a "show more" toggle.
+    var common = [], rare = [];
+    state.parsed.labels.forEach(function (l) {
+      (l.sheets >= okSheets / 2 || chosen.indexOf(l.key) !== -1 ? common : rare).push(l);
+    });
+    var moreBtn = $('btn-more-periods');
+    moreBtn.hidden = rare.length === 0;
+    moreBtn.textContent = 'Show ' + plural(rare.length, 'other row label', 'other row labels');
+    moreBtn.onclick = function () { rare.forEach(addBox); moreBtn.hidden = true; };
+    common.forEach(addBox);
+    function addBox(l) {
+      var lab = document.createElement('label');
+      lab.className = 'check';
+      var cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.value = l.key;
+      cb.checked = chosen.indexOf(l.key) !== -1;
+      cb.addEventListener('change', function () {
+        state.settings.periods = Array.prototype.filter.call(box.querySelectorAll('input'), function (i) { return i.checked; })
+          .map(function (i) { return i.value; });
+        applySettings(); save();
+      });
+      lab.appendChild(cb);
+      lab.appendChild(document.createTextNode(' ' + l.text));
+      box.appendChild(lab);
+    }
+    $('exclude-input').value = state.settings.exclude;
+  }
+
+  function reset() {
+    state.parsed = null;
+    $('loader').hidden = false;
+    $('loaded').hidden = true;
+    $('step-name').hidden = true;
+    showPeriods('');
+    $('file-input').value = '';
+    $('load-status').textContent = '';
+    showError('');
+  }
+
+  // ---- Choose name ---------------------------------------------------------------
+  function fillSelect(query) {
+    var sel = $('staff-select'), hint = $('search-hint');
+    var q = (query || '').trim().toLowerCase();
+    var current = sel.value;
+    var matches = q ? state.names.filter(function (n) { return n.toLowerCase().indexOf(q) !== -1; }) : state.names;
+    while (sel.options.length > 1) sel.remove(1);
+    matches.forEach(function (n) { var o = document.createElement('option'); o.value = n; o.textContent = n; sel.appendChild(o); });
+    hint.hidden = !q;
+    hint.textContent = matches.length ? plural(matches.length, 'match', 'matches') : 'No names match "' + query.trim() + '".';
+    if (matches.indexOf(current) !== -1) sel.value = current;
+    else if (q && matches.length === 1) { sel.value = matches[0]; showPeriods(matches[0]); }
+    else { sel.value = ''; showPeriods(''); }
+  }
+
+  // ---- Free periods -----------------------------------------------------------------
+  function split(slot) { var p = slot.split('|'); return { day: p[0], period: p[1] }; }
+  function periodName(key) { var t = state.periodText[key] || key; return t + (PERIOD_LONG[key] ? ' · ' + PERIOD_LONG[key] : ''); }
+  function slotLabel(slot) { var s = split(slot); return (state.dayLabel[s.day] || s.day) + ', ' + (state.periodText[s.period] || s.period); }
+  function peersFor(slot, me) { return (state.freeBySlot[slot] || []).filter(function (n) { return n !== me; }); }
+
+  function showPeriods(name) {
+    closeDialog();
+    var me = name && state.teachers ? state.teachers[name] : null;
+    var step = $('step-periods'), grid = $('period-grid'), none = $('no-slots');
+    grid.textContent = '';
+    if (!me) { step.hidden = true; return; }
+    step.hidden = false;
+    $('periods-title').textContent = 'Free periods for ' + name;
+    var mine = Object.create(null);
+    me.free.forEach(function (s) { mine[s] = true; });
+    var slots = state.model.slotOrder.filter(function (s) { return mine[s]; });
+    none.hidden = slots.length > 0;
+    if (!slots.length) {
+      none.textContent = state.model.periods.length
+        ? 'No free (empty) periods were found on your timetable for the periods chosen in Timetable settings.'
+        : 'No periods are selected. Open Timetable settings and tick the periods to include.';
+      return;
+    }
+    state.model.days.forEach(function (d) {
+      var daySlots = slots.filter(function (s) { return split(s).day === d.key; });
+      if (!daySlots.length) return;
+      var group = document.createElement('div'); group.className = 'day';
+      var h = document.createElement('h3'); h.textContent = d.label; group.appendChild(h);
+      var g = document.createElement('div'); g.className = 'slots';
+      daySlots.forEach(function (slot) {
+        var count = peersFor(slot, name).length;
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'slot' + (count ? '' : ' none');
+        btn.setAttribute('aria-label', slotLabel(slot) + ', ' + plural(count, 'colleague', 'colleagues') + ' free');
+        var a = document.createElement('span'); a.className = 'slot-name'; a.textContent = periodName(split(slot).period);
+        var b = document.createElement('span'); b.className = 'slot-count';
+        b.textContent = count ? plural(count, 'colleague', 'colleagues') + ' free' : 'Nobody else free';
+        btn.appendChild(a); btn.appendChild(b);
+        btn.addEventListener('click', function () { openDialog(slot, name, btn); });
+        g.appendChild(btn);
+      });
+      group.appendChild(g);
+      grid.appendChild(group);
+    });
+  }
+
+  // ---- Colleagues dialog --------------------------------------------------------------
+  var dialog = $('peer-dialog'), lastTrigger = null;
+  function openDialog(slot, me, trigger) {
+    var peers = peersFor(slot, me), period = split(slot).period;
+    lastTrigger = trigger;
+    $('dialog-slot').textContent = slotLabel(slot);
+    $('dialog-count').textContent = (PERIOD_LONG[period] ? PERIOD_LONG[period] + ' · ' : '') + plural(peers.length, 'colleague', 'colleagues') + ' free';
+    var ul = $('dialog-peers'); ul.textContent = '';
+    peers.forEach(function (n) { var li = document.createElement('li'); li.textContent = n; ul.appendChild(li); });
+    $('dialog-empty').hidden = peers.length > 0;
+    if (typeof dialog.showModal === 'function') dialog.showModal(); else dialog.setAttribute('open', '');
+    $('dialog-close').focus();
+  }
+  function closeDialog() {
+    if (!dialog.open) return;
+    if (typeof dialog.close === 'function') dialog.close(); else dialog.removeAttribute('open');
+  }
+  dialog.addEventListener('close', function () { if (lastTrigger && document.body.contains(lastTrigger)) lastTrigger.focus(); lastTrigger = null; });
+  dialog.addEventListener('click', function (e) { if (e.target === dialog) closeDialog(); });
+  $('dialog-close').addEventListener('click', closeDialog);
+
+  // ---- Wiring ---------------------------------------------------------------------------
+  var drop = $('drop-zone'), input = $('file-input');
+  input.addEventListener('change', function () { handleFile(input.files && input.files[0]); });
+  ['dragenter', 'dragover'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); }); });
+  ['dragleave', 'drop'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); }); });
+  drop.addEventListener('drop', function (e) { handleFile(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]); });
+  // Stop a file dropped elsewhere from navigating away from the page.
+  window.addEventListener('dragover', function (e) { e.preventDefault(); });
+  window.addEventListener('drop', function (e) { e.preventDefault(); });
+
+  $('btn-sample').addEventListener('click', function () { showError(''); useParsed(sampleParsed(), null, 'Sample timetable (fictional staff)'); });
+  $('btn-change').addEventListener('click', reset);
+  $('btn-forget').addEventListener('click', function () { forget(); });
+  $('remember').addEventListener('change', function () { if ($('remember').checked) save(); else forget(); });
+  $('exclude-input').addEventListener('input', function () { state.settings.exclude = $('exclude-input').value; applySettings(); save(); });
+  $('btn-defaults').addEventListener('click', function () { state.settings = defaultSettings(state.parsed); renderSettings(); applySettings(); save(); });
+  $('staff-select').addEventListener('change', function () { showPeriods($('staff-select').value); });
+  $('staff-search').addEventListener('input', function () { fillSelect($('staff-search').value); });
+  $('btn-start-over').addEventListener('click', function () { $('staff-search').value = ''; fillSelect(''); showPeriods(''); $('staff-search').focus(); });
+
+  if (!storageOk()) $('remember-row').hidden = true;
+  var saved = loadSaved();
+  if (saved) {
+    $('remember').checked = true;
+    useParsed(saved.parsed, saved.settings, saved.source);
+  }
+  refreshSavedUi();
+})();
+  </script>
+</body>
+</html>

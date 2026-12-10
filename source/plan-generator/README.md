@@ -217,6 +217,46 @@ click that box would see earlier students' names offered as suggestions. The for
 tells the browser not to keep autofill history for anything typed into it. Nothing
 else changes, and the app's own autosaved draft works as before.
 
+### Restructure the IEP, BSP and Adjustments documents around recognised exemplars
+The exported documents now follow the structure of published Australian exemplars
+instead of the order of the form:
+
+- **IEP** follows the Victorian Department of Education IEP template: about the
+  student, family voice, current learning, goals (current level, long-term goal,
+  short-term SMART goal, success criteria, timeframe), strategies and supports, and a
+  monitoring and review section with the Department's status key (achieved, still
+  working on it, no longer relevant) and a next-review line.
+- **BSP** follows the Victorian BSP template, the PAL behaviour support guidance and
+  the NSW prevent / teach / respond model: about the student, family voice,
+  understanding the behaviour (behaviours, triggers, likely function), proactive
+  supports, and one table per goal pairing the behaviour with the replacement
+  behaviour to teach. The BSP goal fields "behaviours and triggers", "student voice"
+  and "target replacement behaviour" now reach the document; before they were
+  dropped.
+- **Classroom Adjustments** is a short teacher handout with an area-of-need table.
+- All three open with a "one-page profile" panel (what people like and admire about
+  the student, and how best to support them), show the purpose of the plan and any
+  related plans in the details table, and number their sections.
+- The signature section is removed. Unused export helpers were deleted.
+
+### Give the exported documents a professional finish
+The IEP, BSP and Classroom Adjustments documents now share one consistent design:
+a clear title block (with the school's letterhead when one is set), a tidy student
+details table, navy section headings with a fine rule, bulleted lists, navy-headed
+tables, a signature table with name, signature and date for each person, and a
+confidentiality note. The student name, document type and "Page X of Y" now sit in
+Word's real header and footer instead of at the top of the first page. Styles are
+written inline so the documents look the same in Word, LibreOffice, Pages and Google
+Docs. Also fixed: the details box labelled a student's age as "Date of Birth", and
+"Individualized" is now spelled the Australian way.
+
+### Start with a blank letterhead instead of one school's
+The planner is now shared with schools across Victoria, but every document
+carried one school's name and logo until a teacher changed it. Documents now have
+no school name or logo until a school sets its own, and the Letterhead button reads
+**Set your letterhead** until then. The page header now says "Generate4U IEP & BSP
+Planner". Anyone who already saved a letterhead on their computer keeps it.
+
 ### Put the install warnings guidance where teachers actually land
 The instructions for getting past the Mac and Windows security warnings only
 existed in this README — but the download buttons, and the app's own update
