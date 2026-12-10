@@ -8,7 +8,7 @@
     Offline-only: this page handles student information and must never contact a server.
     The policy below blocks every network request; all scripts, styles and fonts load from this folder.
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EoZs2zk/IxFvUFvDmpGgO8pbS2RM6AwWhYr8oSiTOR0=' 'sha256-PokNZ11bJs8lpdmUgaMONhXO/VeMdD68HO8UD4do3SE=' 'sha256-pn/pM7ezZfa02XZjfK8GbgqGnbRxQ7f34EI14FT1JL4=' 'sha256-cTyfBYnlMm/eysCNxOZXroG7v4+E9NVZcsPZGHBu78o=' 'sha256-Y1OB77sr/smisOKdhy5aa+cHOZqGCK8a8juSAB7dRVE=' 'sha256-Duv7yNUWRZBKRoPLeYg4g6p2eawzKh17Bun2mpXv8Dk='; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EoZs2zk/IxFvUFvDmpGgO8pbS2RM6AwWhYr8oSiTOR0=' 'sha256-PokNZ11bJs8lpdmUgaMONhXO/VeMdD68HO8UD4do3SE=' 'sha256-pn/pM7ezZfa02XZjfK8GbgqGnbRxQ7f34EI14FT1JL4=' 'sha256-cTyfBYnlMm/eysCNxOZXroG7v4+E9NVZcsPZGHBu78o=' 'sha256-vMp5RfqeXvlj9BUqpmljcAt81OWjmLprdZoE6FyiRn8=' 'sha256-abV5uvrAdjPcWQku4ap/oJ+6jPQaasD0IAe2r2eJ2UM='; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
   <meta name="referrer" content="no-referrer">
   <style>
 /* Local copies of DM Sans and Fraunces (SIL Open Font License, see vendor/licenses).
@@ -6417,6 +6417,7 @@ body {
   .analysis-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .analysis-insight-grid { grid-template-columns: minmax(0, 1fr); }
 }
+.analysis-table tr.is-highlight th, .analysis-table tr.is-highlight td { background: rgba(196, 92, 38, 0.08); font-weight: 700; }
 
 </style>
   <script>
@@ -8169,6 +8170,63 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   // ---------------------------------------------------------------------------
   // Aggregation (pure)
   // ---------------------------------------------------------------------------
+
+  /** Per-group totals (group = year level or homeroom) with first-to-last-term change. */
+  function computeGroups(comparison, getTerm, mode) {
+    const groupOf = (item) => item.group || item.year || "Unknown";
+    const map = new Map();
+    const termInfo = new Map();
+    function bucket(label) {
+      const key = label || "Unknown";
+      if (!map.has(key)) map.set(key, { label: key, counts: emptyKindCounts(), byTerm: new Map(), students: 0, attendance: [] });
+      return map.get(key);
+    }
+    (comparison.students || []).forEach((s) => {
+      const g = bucket(groupOf(s));
+      g.students += 1;
+      if (s.attendance != null && Number.isFinite(s.attendance)) g.attendance.push(s.attendance);
+    });
+    (comparison.events || []).forEach((e) => {
+      if (!e || !(e.date instanceof Date) || isNaN(e.date.getTime()) || !KINDS[e.kind]) return;
+      const g = bucket(groupOf(e));
+      g.counts[e.kind] += 1;
+      const term = getTerm ? getTerm(e.date) : null;
+      if (term) {
+        termInfo.set(term.key, term);
+        if (!g.byTerm.has(term.key)) g.byTerm.set(term.key, emptyKindCounts());
+        g.byTerm.get(term.key)[e.kind] += 1;
+      }
+    });
+    const termOrder = Array.from(termInfo.values()).sort((a, b) => (a.order || 0) - (b.order || 0) || String(a.key).localeCompare(String(b.key)));
+    const sorter = mode === "homeroom"
+      ? (a, b) => String(a.label).localeCompare(String(b.label), "en-AU", { numeric: true, sensitivity: "base" })
+      : (a, b) => yearSortValue(a.label) - yearSortValue(b.label);
+    const groups = Array.from(map.values())
+      .filter((g) => g.label !== "Unknown" || negTotal(g.counts) + g.counts.positive > 0)
+      .sort(sorter);
+    groups.forEach((g) => {
+      g.neg = negTotal(g.counts);
+      g.pos = g.counts.positive;
+      g.negPerStudent = g.students ? g.neg / g.students : null;
+      g.posPerStudent = g.students ? g.pos / g.students : null;
+      g.attendanceAvg = g.attendance.length ? g.attendance.reduce((a, b) => a + b, 0) / g.attendance.length : null;
+      // Change from the first to the last term that has data for this group.
+      const termKeys = termOrder.map((t) => t.key).filter((k) => g.byTerm.has(k));
+      if (termKeys.length >= 2) {
+        const first = g.byTerm.get(termKeys[0]);
+        const last = g.byTerm.get(termKeys[termKeys.length - 1]);
+        g.firstTermLabel = termInfo.get(termKeys[0]).label;
+        g.lastTermLabel = termInfo.get(termKeys[termKeys.length - 1]).label;
+        g.negFirst = negTotal(first);
+        g.negLast = negTotal(last);
+        g.negChange = pctChange(g.negFirst, g.negLast);
+        g.posFirst = first.positive;
+        g.posLast = last.positive;
+        g.posChange = pctChange(g.posFirst, g.posLast);
+      }
+    });
+    return groups;
+  }
   function aggregate(model) {
     const events = (model.events || []).filter((e) => e && e.date instanceof Date && !isNaN(e.date.getTime()) && KINDS[e.kind]);
     events.sort((a, b) => a.date - b.date);
@@ -8199,19 +8257,6 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     const heat = WEEKDAYS.map(() => sessions.map(() => 0));
     let timedNeg = 0;
     let negTotalAll = 0;
-    const yearMap = new Map();
-
-    function yearBucket(label) {
-      const key = label || "Unknown";
-      if (!yearMap.has(key)) yearMap.set(key, { label: key, counts: emptyKindCounts(), byTerm: new Map(), students: 0, attendance: [] });
-      return yearMap.get(key);
-    }
-
-    (model.students || []).forEach((s) => {
-      const y = yearBucket(s.year);
-      y.students += 1;
-      if (s.attendance != null && Number.isFinite(s.attendance)) y.attendance.push(s.attendance);
-    });
 
     events.forEach((e) => {
       const d = e.date;
@@ -8226,13 +8271,6 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
       const wd = d.getDay() - 1;
       if (wd >= 0 && wd < 5) weekday[wd][e.kind] += 1;
-
-      const y = yearBucket(e.year);
-      y.counts[e.kind] += 1;
-      if (term) {
-        if (!y.byTerm.has(term.key)) y.byTerm.set(term.key, emptyKindCounts());
-        y.byTerm.get(term.key)[e.kind] += 1;
-      }
 
       if (isNeg(e.kind)) {
         negTotalAll += 1;
@@ -8262,30 +8300,12 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     out.heat = heat;
     out.heatCoverage = negTotalAll ? timedNeg / negTotalAll : 0;
     out.sessions = sessions;
-    out.years = Array.from(yearMap.values())
-      .filter((y) => y.label !== "Unknown" || negTotal(y.counts) + y.counts.positive > 0)
-      .sort((a, b) => yearSortValue(a.label) - yearSortValue(b.label));
-    out.years.forEach((y) => {
-      y.neg = negTotal(y.counts);
-      y.pos = y.counts.positive;
-      y.negPerStudent = y.students ? y.neg / y.students : null;
-      y.posPerStudent = y.students ? y.pos / y.students : null;
-      y.attendanceAvg = y.attendance.length ? y.attendance.reduce((a, b) => a + b, 0) / y.attendance.length : null;
-      // Change from the first to the last term that has data for this year level.
-      const termKeys = out.terms.map((t) => t.key).filter((k) => y.byTerm.has(k));
-      if (termKeys.length >= 2) {
-        const a = y.byTerm.get(termKeys[0]);
-        const b = y.byTerm.get(termKeys[termKeys.length - 1]);
-        y.firstTermLabel = out.terms.find((t) => t.key === termKeys[0]).label;
-        y.lastTermLabel = out.terms.find((t) => t.key === termKeys[termKeys.length - 1]).label;
-        y.negFirst = negTotal(a);
-        y.negLast = negTotal(b);
-        y.negChange = pctChange(y.negFirst, y.negLast);
-        y.posFirst = a.positive;
-        y.posLast = b.positive;
-        y.posChange = pctChange(y.posFirst, y.posLast);
-      }
-    });
+    // Group comparison: year levels (whole school) or the homerooms of one year level.
+    const comparison = model.comparison || { mode: "year", events, students: model.students || [] };
+    out.groupMode = comparison.mode === "homeroom" ? "homeroom" : "year";
+    out.groupHighlight = comparison.highlight || null;
+    out.groupYearLabel = comparison.yearLabel || "";
+    out.years = computeGroups(comparison, model.getTerm, out.groupMode);
     out.neg = negTotal(out.totals);
     out.pos = out.totals.positive;
     out.schoolWeeks = out.weeks.length;
@@ -8469,6 +8489,12 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     return Object.assign(opts, extra || {});
   }
 
+  /** Full colour for every group, or only the highlighted one (others faded) when a class is picked. */
+  function groupColors(groups, highlight, color) {
+    if (!highlight || !groups.some((g) => g.label === highlight)) return color;
+    return groups.map((g) => (g.label === highlight ? color : color + "40"));
+  }
+
   function addChart(container, id, config) {
     const canvas = container.querySelector("#" + id);
     if (!canvas || typeof Chart === "undefined") return;
@@ -8540,13 +8566,18 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
     // Year levels
     const years = agg.years.filter((y) => y.label !== "Unknown" || y.neg + y.pos > 0);
+    const homeroomMode = agg.groupMode === "homeroom";
+    const groupWord = homeroomMode ? "Homeroom" : "Year level";
     if (years.length) {
-      html += card("analysis-years", "Year levels compared", "Per student, so year levels of different sizes compare fairly.",
-        canvasHtml("analysis-years-canvas", "Grouped bar chart of negative incidents and positive entries per student by year level")
-        + '<div class="analysis-table-wrap"><table class="analysis-table analysis-table--years"><caption class="visually-hidden">Year level comparison</caption><thead><tr>'
-        + '<th scope="col">Year level</th><th class="num" scope="col">Students</th><th class="num" scope="col">Negative per student</th><th class="num" scope="col">Positive per student</th><th class="num" scope="col">Attendance</th><th scope="col">Negative incidents, first to last term</th>'
+      html += card("analysis-years",
+        homeroomMode ? "Homerooms compared: " + agg.groupYearLabel : "Year levels compared",
+        (homeroomMode ? "Every homeroom in " + agg.groupYearLabel + ", per student so different class sizes compare fairly." : "Per student, so year levels of different sizes compare fairly.")
+          + (agg.groupHighlight ? " " + agg.groupHighlight + " is highlighted." : ""),
+        canvasHtml("analysis-years-canvas", "Grouped bar chart of negative incidents and positive entries per student by " + groupWord.toLowerCase())
+        + '<div class="analysis-table-wrap"><table class="analysis-table analysis-table--years"><caption class="visually-hidden">' + groupWord + ' comparison</caption><thead><tr>'
+        + '<th scope="col">' + groupWord + '</th><th class="num" scope="col">Students</th><th class="num" scope="col">Negative per student</th><th class="num" scope="col">Positive per student</th><th class="num" scope="col">Attendance</th><th scope="col">Negative incidents, first to last term</th>'
         + "</tr></thead><tbody>"
-        + years.map((y) => "<tr><th scope=\"row\">" + esc(y.label) + '</th><td class="num">' + (y.students || "–") + '</td><td class="num">' + (y.negPerStudent == null ? fmtInt(y.neg) : fmt1(y.negPerStudent)) + '</td><td class="num">'
+        + years.map((y) => "<tr" + (agg.groupHighlight === y.label ? ' class="is-highlight"' : "") + "><th scope=\"row\">" + esc(y.label) + '</th><td class="num">' + (y.students || "–") + '</td><td class="num">' + (y.negPerStudent == null ? fmtInt(y.neg) : fmt1(y.negPerStudent)) + '</td><td class="num">'
           + (y.posPerStudent == null ? fmtInt(y.pos) : fmt1(y.posPerStudent)) + '</td><td class="num">' + (y.attendanceAvg == null ? "–" : fmt1(y.attendanceAvg) + "%") + "</td><td>"
           + (y.negChange == null ? '<span class="analysis-change analysis-change--flat">not enough terms</span>' : esc(fmtInt(y.negFirst) + " → " + fmtInt(y.negLast)) + " " + changeBadge(y.negChange, true)) + "</td></tr>").join("")
         + "</tbody></table></div>", "analysis-card--wide");
@@ -8619,16 +8650,23 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         data: {
           labels: years.map((y) => y.label),
           datasets: [
-            { label: "Negative incidents per student", data: years.map((y) => (y.negPerStudent == null ? y.neg : Math.round(y.negPerStudent * 10) / 10)), backgroundColor: NEGATIVE_COLOR, pointStyle: "circle", borderRadius: 4, borderSkipped: "start", borderColor: "#ffffff", borderWidth: { left: 1, right: 1 } },
-            { label: "Positive entries per student", data: years.map((y) => (y.posPerStudent == null ? y.pos : Math.round(y.posPerStudent * 10) / 10)), backgroundColor: POSITIVE_COLOR, pointStyle: "rectRot", borderRadius: 4, borderSkipped: "start", borderColor: "#ffffff", borderWidth: { left: 1, right: 1 } },
+            { label: "Negative incidents per student", data: years.map((y) => (y.negPerStudent == null ? y.neg : Math.round(y.negPerStudent * 10) / 10)), backgroundColor: groupColors(years, agg.groupHighlight, NEGATIVE_COLOR), pointStyle: "circle", borderRadius: 4, borderSkipped: "start", borderColor: "#ffffff", borderWidth: { left: 1, right: 1 } },
+            { label: "Positive entries per student", data: years.map((y) => (y.posPerStudent == null ? y.pos : Math.round(y.posPerStudent * 10) / 10)), backgroundColor: groupColors(years, agg.groupHighlight, POSITIVE_COLOR), pointStyle: "rectRot", borderRadius: 4, borderSkipped: "start", borderColor: "#ffffff", borderWidth: { left: 1, right: 1 } },
           ],
         },
-        options: baseOptions({
-          scales: {
-            x: { grid: { display: false }, ticks: { color: "#5c5c5c" }, border: { color: "#d8d3ca" } },
-            y: { beginAtZero: true, ticks: { color: "#5c5c5c" }, grid: { color: "rgba(0,0,0,0.06)" }, border: { display: false } },
-          },
-        }),
+        options: (function () {
+          const opts = baseOptions({
+            scales: {
+              x: { grid: { display: false }, ticks: { color: "#5c5c5c" }, border: { color: "#d8d3ca" } },
+              y: { beginAtZero: true, ticks: { color: "#5c5c5c" }, grid: { color: "rgba(0,0,0,0.06)" }, border: { display: false } },
+            },
+          });
+          // Legend keeps full colours even when other groups are faded around a highlighted one.
+          const solid = [NEGATIVE_COLOR, POSITIVE_COLOR];
+          const defaultLabels = Chart.defaults.plugins.legend.labels.generateLabels;
+          opts.plugins.legend.labels.generateLabels = (chart) => defaultLabels(chart).map((item, i) => Object.assign(item, { fillStyle: solid[i], strokeStyle: solid[i] }));
+          return opts;
+        })(),
       });
     }
   }
@@ -10592,18 +10630,21 @@ function getActiveData() {
     return /\d{1,2}:\d{2}/.test(String(value || ""));
   }
 
-  function buildAnalysisModel() {
-    const scope = schoolState.currentScope;
-    const students = getScopedStudentsAllTime();
+  /**
+   * Dated events for Compare & Growth from a set of students (behaviour entries, plus the
+   * dedicated wandering CSV when loaded). Each event carries its year level and homeroom.
+   */
+  function collectAnalysisEvents(students, wanderingScope) {
     const keys = getBehaviourFieldKeys();
     const wanderingRows = getDedicatedWanderingCsvRows();
     const useWanderingCsv = Array.isArray(wanderingRows) && wanderingRows.length > 0;
-    const yearByStudentKey = new Map();
+    const infoByName = new Map();
     const events = [];
 
     students.forEach((student) => {
       const yearLabel = formatYearLevelLabel(student.yearLevel || student.year);
-      yearByStudentKey.set(normalizeNameForMerge(student.name || ""), yearLabel);
+      const homeroom = getStudentClassLabel(student) || "No homeroom";
+      infoByName.set(normalizeNameForMerge(student.name || ""), { yearLabel, homeroom });
       (student.behaviourEntries || []).forEach((entry) => {
         let kind = null;
         if (isPositiveBehaviourEntry(entry, keys.primaryCategoryKey, keys.detailColumnKey)) kind = "positive";
@@ -10617,30 +10658,58 @@ function getActiveData() {
         const date = getIncidentDateFromEntry(entry, "behaviour");
         if (!date) return;
         const rawTime = keys.occuredTimestampKey ? entry[keys.occuredTimestampKey] : "";
-        events.push({ date, kind, year: yearLabel, hasTime: hasClockTime(rawTime) });
+        events.push({ date, kind, year: yearLabel, homeroom, hasTime: hasClockTime(rawTime) });
       });
     });
 
     if (useWanderingCsv) {
-      const scopedRows = scope.level === "school"
-        ? wanderingRows
-        : filterWanderingCsvRowsForStudents(wanderingRows, students);
-      scopedRows.forEach((row) => {
+      const rows = wanderingScope === "all" ? wanderingRows : filterWanderingCsvRowsForStudents(wanderingRows, students);
+      rows.forEach((row) => {
         const stamp = readWanderingCsvRowTimestamp(row);
         const date = parseTimestampToDate(stamp)
           || (row.__parsedIncidentDate instanceof Date ? row.__parsedIncidentDate : null);
         if (!date) return;
         const identity = extractCompassWanderingRowIdentity(row);
-        const yearLabel = identity.yearLevel
-          ? formatYearLevelLabel(identity.yearLevel)
-          : (yearByStudentKey.get(normalizeNameForMerge(identity.name || "")) || "Unknown");
-        events.push({ date, kind: "wandering", year: yearLabel, hasTime: hasClockTime(stamp) });
+        const known = infoByName.get(normalizeNameForMerge(identity.name || "")) || {};
+        const yearLabel = identity.yearLevel ? formatYearLevelLabel(identity.yearLevel) : (known.yearLabel || "Unknown");
+        const homeroom = String(identity.formGroup || known.homeroom || "No homeroom").trim();
+        events.push({ date, kind: "wandering", year: yearLabel, homeroom, hasTime: hasClockTime(stamp) });
       });
     }
+    return events;
+  }
+
+  function buildAnalysisModel() {
+    const scope = schoolState.currentScope;
+    const students = getScopedStudentsAllTime();
+    const events = collectAnalysisEvents(students, scope.level === "school" ? "all" : "scoped");
 
     let scopeLabel = "Whole School";
     if (scope.level === "class" && scope.class) scopeLabel = String(scope.class);
     else if (scope.level === "year" && scope.year) scopeLabel = formatYearLevelLabel(scope.year);
+
+    // Year level or class picked: compare the homerooms of that year level.
+    let comparison = null;
+    if (scope.level === "year" || scope.level === "class") {
+      let year = scope.year;
+      if (!year && students.length) year = students[0].yearLevel || students[0].year || null;
+      if (year) {
+        const yearKey = String(year);
+        const yearStudents = (schoolState.allStudents || [])
+          .filter((s) => String(s.yearLevel || s.year || "") === yearKey);
+        const yearEvents = scope.level === "year" ? events : collectAnalysisEvents(yearStudents, "scoped");
+        comparison = {
+          mode: "homeroom",
+          yearLabel: formatYearLevelLabel(year),
+          highlight: scope.level === "class" && scope.class ? String(scope.class) : null,
+          events: yearEvents.map((e) => ({ date: e.date, kind: e.kind, group: e.homeroom })),
+          students: yearStudents.map((s) => ({
+            group: getStudentClassLabel(s) || "No homeroom",
+            attendance: getStudentAttendanceRate(s),
+          })),
+        };
+      }
+    }
 
     return {
       scopeLabel,
@@ -10649,6 +10718,7 @@ function getActiveData() {
         year: formatYearLevelLabel(s.yearLevel || s.year),
         attendance: getStudentAttendanceRate(s),
       })),
+      comparison,
       getTerm: getAnalysisTermForDate,
       sessions: HEATMAP_PERIODS,
     };
@@ -10689,17 +10759,36 @@ function getActiveData() {
 
   function updateMacroChart(students) {
     if (!macroChartCanvas || typeof Chart === "undefined") return;
-    const byYear = {};
-    students.forEach((s) => {
-      const key = String(s.yearLevel || "Unknown");
-      byYear[key] = (byYear[key] || 0) + 1;
-    });
-    const labels = Object.keys(byYear).sort((a, b) => {
-      if (a === "Unknown") return 1;
-      if (b === "Unknown") return -1;
-      return Number(a) - Number(b);
-    });
-    const values = labels.map((label) => byYear[label]);
+    const homerooms = getHomeroomComparisonGroups(students);
+    const panel = macroChartCanvas.closest(".macro-panel, .macro-chart-card, article, section");
+    const desc = panel ? panel.querySelector(".macro-panel-desc") : null;
+    let labels;
+    let values;
+    let colors = "#c45c26";
+    if (homerooms && homerooms.labels.length) {
+      // Year level or class picked: students in each homeroom of that year level.
+      labels = homerooms.labels;
+      values = homerooms.groups.map((group) => group.length);
+      if (homerooms.highlight) {
+        colors = labels.map((label) => (label === homerooms.highlight ? "#c45c26" : "rgba(148, 163, 184, 0.45)"));
+      }
+      if (desc) desc.textContent = "Students in each " + homerooms.yearLabel + " homeroom.";
+      macroChartCanvas.setAttribute("aria-label", "Students by homeroom");
+    } else {
+      const byYear = {};
+      students.forEach((s) => {
+        const key = String(s.yearLevel || "Unknown");
+        byYear[key] = (byYear[key] || 0) + 1;
+      });
+      labels = Object.keys(byYear).sort((a, b) => {
+        if (a === "Unknown") return 1;
+        if (b === "Unknown") return -1;
+        return Number(a) - Number(b);
+      });
+      values = labels.map((label) => byYear[label]);
+      if (desc) desc.textContent = "Students by year level within the active scope.";
+      macroChartCanvas.setAttribute("aria-label", "Students by year level");
+    }
 
     macroChartInstance = createChart(macroChartCanvas, {
       type: "bar",
@@ -10708,7 +10797,7 @@ function getActiveData() {
         datasets: [{
           label: "Students",
           data: values,
-          backgroundColor: "#c45c26",
+          backgroundColor: colors,
           borderRadius: 6,
         }],
       },
@@ -22261,6 +22350,65 @@ function getActiveData() {
     return year ? formatYearLevelLabel(year) : null;
   }
 
+  function getStudentClassLabel(student) {
+    return String((student && (student.classGroup || student.class || student.formGroup)) || "").trim();
+  }
+
+  function compareHomeroomLabels(a, b) {
+    return String(a).localeCompare(String(b), "en-AU", { numeric: true, sensitivity: "base" });
+  }
+
+  /**
+   * Year or class snapshot: every homeroom in that year level (Term/Week filter applied),
+   * so the Overview charts compare homerooms instead of year levels.
+   * Returns null at whole-school scope or when the year can't be worked out.
+   */
+  function getHomeroomComparisonGroups(scopedStudents) {
+    const scope = schoolState.currentScope;
+    if (scope.level !== "year" && scope.level !== "class") return null;
+    let year = scope.year;
+    if (!year && scopedStudents && scopedStudents.length) {
+      year = scopedStudents[0].yearLevel || scopedStudents[0].year || null;
+    }
+    if (!year) return null;
+    const yearKey = String(year);
+    const groups = new Map();
+    getWholeSchoolActiveData().forEach((student) => {
+      if (String(student.yearLevel || student.year || "") !== yearKey) return;
+      const label = getStudentClassLabel(student) || "No homeroom";
+      if (!groups.has(label)) groups.set(label, []);
+      groups.get(label).push(student);
+    });
+    const labels = Array.from(groups.keys()).sort(compareHomeroomLabels);
+    return {
+      yearLabel: formatYearLevelLabel(year),
+      labels,
+      groups: labels.map((label) => groups.get(label)),
+      highlight: scope.level === "class" && scope.class ? String(scope.class) : null,
+    };
+  }
+
+  const MACRO_INSIGHT_TEXT = {
+    year: {
+      heading: "Year-Level Insights",
+      titles: ["Wandering by Year Level", "Disruptive Incidents by Year Level", "Positive Recognition by Year Level"],
+    },
+  };
+
+  function setMacroInsightTitles(homeroomMode, yearLabel) {
+    if (!macroYearInsightsSection) return;
+    const heading = macroYearInsightsSection.querySelector("#macro-year-insights-heading");
+    const titles = macroYearInsightsSection.querySelectorAll(".macro-chart-card-title");
+    if (homeroomMode) {
+      if (heading) heading.textContent = "Homeroom Insights: " + yearLabel;
+      ["Wandering by Homeroom", "Disruptive Incidents by Homeroom", "Positive Recognition by Homeroom"]
+        .forEach((text, i) => { if (titles[i]) titles[i].textContent = text; });
+    } else {
+      if (heading) heading.textContent = MACRO_INSIGHT_TEXT.year.heading;
+      MACRO_INSIGHT_TEXT.year.titles.forEach((text, i) => { if (titles[i]) titles[i].textContent = text; });
+    }
+  }
+
   function renderSchoolMacroAnalytics(students, options) {
     const opts = options || {};
     const forceRefresh = !!opts.force;
@@ -22289,6 +22437,18 @@ function getActiveData() {
       renderMacroYearLevelBarChart(chartWanderingByYearCanvas, ["—"], [0], "wandering");
       renderMacroYearLevelBarChart(chartDisruptiveByYearCanvas, ["—"], [0], "disruptive");
       renderMacroYearLevelBarChart(chartPositiveByYearCanvas, ["—"], [0], "positive");
+      syncAttendanceTimelineNotices();
+      return;
+    }
+
+    // Year level or class picked: compare the homerooms of that year level.
+    const homerooms = getHomeroomComparisonGroups(students);
+    setMacroInsightTitles(!!homerooms, homerooms ? homerooms.yearLabel : "");
+    if (homerooms && homerooms.labels.length) {
+      const perRoom = homerooms.groups.map((group) => getSnapshotTotals(group));
+      renderMacroYearLevelBarChart(chartWanderingByYearCanvas, homerooms.labels, perRoom.map((t) => t.totalWandering), "wandering", homerooms.highlight);
+      renderMacroYearLevelBarChart(chartDisruptiveByYearCanvas, homerooms.labels, perRoom.map((t) => t.totalDisruptive), "disruptive", homerooms.highlight);
+      renderMacroYearLevelBarChart(chartPositiveByYearCanvas, homerooms.labels, perRoom.map((t) => t.totalPositivePoints), "positive", homerooms.highlight);
       syncAttendanceTimelineNotices();
       return;
     }
