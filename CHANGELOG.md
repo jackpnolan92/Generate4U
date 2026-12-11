@@ -25,6 +25,11 @@ Generated from `apps.json` by `tools/build.py`. Edit `apps.json`, not this file.
 
 ## Student Profiles
 
+### 1.9.1 (2026-12)
+- The Early Warning System moves out of the Overview; its behaviour and safety queue is now a “Behaviour & safety queue” tab in the Action Centre.
+- Tidier Overview: even parent communication cards and a full-width Attendance panel.
+- “Recorded by:” is removed from staff names, and an “Unknown” year bar is replaced by a note.
+
 ### 1.9.0 (2026-12)
 - New “Your data files” panel: one card per file with a tick when loaded, how-to-export steps and drag and drop, plus a welcome checklist for new users.
 - The Overview now shows attendance rate by year level or homeroom, with summary tiles.

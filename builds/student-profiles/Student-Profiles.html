@@ -8,7 +8,7 @@
     Offline-only: this page handles student information and must never contact a server.
     The policy below blocks every network request; all scripts, styles and fonts load from this folder.
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EoZs2zk/IxFvUFvDmpGgO8pbS2RM6AwWhYr8oSiTOR0=' 'sha256-PokNZ11bJs8lpdmUgaMONhXO/VeMdD68HO8UD4do3SE=' 'sha256-pn/pM7ezZfa02XZjfK8GbgqGnbRxQ7f34EI14FT1JL4=' 'sha256-7gq8c4TDerDU9Y6ZbKJq2lb03zRRZqTGdnyVoxbg4fs=' 'sha256-vMp5RfqeXvlj9BUqpmljcAt81OWjmLprdZoE6FyiRn8=' 'sha256-o4JX/dvD6o4jbEgHg90sBjEDLyOmGIl0Xq5V6pMCjLE=' 'sha256-cYc40oE0sZ1Cfb57Ls48GwDJlnP1lIdNBm6+5a6KeJo='; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EoZs2zk/IxFvUFvDmpGgO8pbS2RM6AwWhYr8oSiTOR0=' 'sha256-PokNZ11bJs8lpdmUgaMONhXO/VeMdD68HO8UD4do3SE=' 'sha256-pn/pM7ezZfa02XZjfK8GbgqGnbRxQ7f34EI14FT1JL4=' 'sha256-7gq8c4TDerDU9Y6ZbKJq2lb03zRRZqTGdnyVoxbg4fs=' 'sha256-vMp5RfqeXvlj9BUqpmljcAt81OWjmLprdZoE6FyiRn8=' 'sha256-6wvw+nuCu1bFBXuEgYlpTQ8iV7WAtuhbk52c2Ppk6g8=' 'sha256-Io9YrbjimQotk9ZiR9oaqd+DnS2hhUIuRcW6hxN+7l0='; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
   <meta name="referrer" content="no-referrer">
   <style>
 /* Local copies of DM Sans and Fraunces (SIL Open Font License, see vendor/licenses).
@@ -6422,7 +6422,8 @@ body {
 /* Parent communication (Overview, Compare & Growth, profile) */
 .macro-comms { margin-bottom: 1.5rem; display: grid; gap: 1rem; }
 .macro-comms .macro-section-title { margin-bottom: 0; }
-.comms-grid { align-items: start; }
+.comms-grid { align-items: stretch; }
+.analysis-card-note { margin: 0.5rem 0 0; font-size: 0.8rem; color: var(--text-muted, #5b6670); }
 .comms-of { font-family: var(--font-sans); font-size: 0.95rem; font-weight: 600; color: var(--text-muted); }
 .analysis-comms { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 0.75rem; padding-top: 1.25rem; border-top: 1px solid var(--border); }
 .analysis-comms > .analysis-section-title, .analysis-comms > .analysis-insight-grid, .analysis-comms > .analysis-card--wide, .analysis-comms > .analysis-empty-note { grid-column: 1 / -1; }
@@ -6572,6 +6573,10 @@ body {
 .ews-tier-chip { display: inline-block; padding: 0.1rem 0.45rem; border-radius: 999px; font-size: 0.72rem; font-weight: 600; background: #eef1f4; color: #33404b; }
 .ews-tier-chip--2 { background: #fff2df; color: #7a4b00; }
 .ews-tier-chip--3 { background: #fde4e4; color: #9b1c1c; }
+
+@media (min-width: 901px) {
+  #macro-attendance-trends.macro-analytics-panel--full .attendance-summary .attendance-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 
 </style>
   <script>
@@ -6987,7 +6992,17 @@ body {
             </div>
           </article>
 
-          <article class="macro-analytics-panel macro-analytics-panel--attendance" id="macro-attendance-trends">
+          <article class="macro-analytics-panel macro-analytics-panel--wandering" id="macro-wandering-timeline">
+            <header class="macro-panel-header">
+              <h3 class="macro-panel-title">Wandering Timeline &amp; Peak Session Spike Analysis</h3>
+              <p class="macro-panel-desc">Wandering incidents over time with peak session identification.</p>
+            </header>
+            <div class="macro-chart-wrap macro-chart-wrap--analytics">
+              <canvas id="macro-wandering-timeline-canvas" aria-label="Wandering timeline and peak session spike chart"></canvas>
+            </div>
+          </article>
+
+          <article class="macro-analytics-panel macro-analytics-panel--attendance macro-analytics-panel--full" id="macro-attendance-trends">
             <header class="macro-panel-header">
               <h3 class="macro-panel-title">Attendance</h3>
               <p class="macro-panel-desc" id="macro-attendance-desc">Attendance rate by year level, from the attendance file.</p>
@@ -7003,30 +7018,6 @@ body {
             <div id="macro-attendance-extra"></div>
           </article>
 
-          <article class="macro-analytics-panel macro-analytics-panel--wandering" id="macro-wandering-timeline">
-            <header class="macro-panel-header">
-              <h3 class="macro-panel-title">Wandering Timeline &amp; Peak Session Spike Analysis</h3>
-              <p class="macro-panel-desc">Wandering incidents over time with peak session identification.</p>
-            </header>
-            <div class="macro-chart-wrap macro-chart-wrap--analytics">
-              <canvas id="macro-wandering-timeline-canvas" aria-label="Wandering timeline and peak session spike chart"></canvas>
-            </div>
-          </article>
-
-          <article class="macro-analytics-panel macro-analytics-panel--ews macro-analytics-panel--full" id="ews-dashboard-panel">
-            <header class="macro-panel-header">
-              <h3 class="macro-panel-title">Early Warning System (EWS)</h3>
-              <p class="macro-panel-desc">Behavioural and safety priority queue for coordinator intervention.</p>
-            </header>
-            <div class="ews-dual-grid ews-dual-grid--single">
-              <div id="ews-behaviour-wrapper" class="ews-table-block">
-                <h4 class="ews-block-title">Behavioral &amp; Safety Early Warning System</h4>
-                <div class="ews-matrix-wrap" id="ews-behaviour-table-host" role="region" aria-label="Behavioral and safety early warning table">
-                  <p class="ews-matrix-placeholder">Behavioural EWS will populate when scoped data is loaded.</p>
-                </div>
-              </div>
-            </div>
-          </article>
         </div>
       </section>
 
@@ -7135,11 +7126,18 @@ body {
         </div>
         <div class="action-centre-sections" role="tablist" aria-label="Action Centre sections">
           <button type="button" class="action-centre-section-btn" role="tab" id="ac-tab-behaviour" data-ac-section="behaviour" aria-selected="true" aria-controls="action-centre-workspace">Behaviour &amp; support</button>
+          <button type="button" class="action-centre-section-btn" role="tab" id="ac-tab-queue" data-ac-section="queue" aria-selected="false" aria-controls="action-centre-queue">Behaviour &amp; safety queue<span class="action-centre-section-count" id="ac-queue-count"></span></button>
           <button type="button" class="action-centre-section-btn" role="tab" id="ac-tab-attendance" data-ac-section="attendance" aria-selected="false" aria-controls="action-centre-attendance">Attendance<span class="action-centre-section-count" id="ac-attendance-count"></span></button>
         </div>
         <div class="action-centre-workspace" id="action-centre-workspace" role="tabpanel" aria-labelledby="ac-tab-behaviour">
           <div class="table-responsive action-centre-table-wrap" id="action-centre-host" role="region" aria-label="Leadership action centre consolidated tracker">
             <p class="ews-matrix-placeholder">Load behaviour data to populate the action centre ledger.</p>
+          </div>
+        </div>
+        <div class="action-centre-workspace hidden" id="action-centre-queue" role="tabpanel" aria-labelledby="ac-tab-queue">
+          <p class="section-desc action-centre-queue-desc">Behavioural and safety priority queue for coordinator intervention (moved here from the Overview). Ranked by unsafe entries ×3, disruption ×1.5 and wandering ×1. Click a name to open the profile.</p>
+          <div class="table-responsive" id="ews-behaviour-table-host" role="region" aria-label="Behaviour and safety priority queue">
+            <p class="ews-matrix-placeholder">Load behaviour data to see the priority queue.</p>
           </div>
         </div>
         <div class="action-centre-workspace hidden" id="action-centre-attendance" role="tabpanel" aria-labelledby="ac-tab-attendance">
@@ -9122,7 +9120,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         year: cell(row, cols.year),
         category: cell(row, cols.category) || "Parent communication",
         date,
-        publisher: cell(row, cols.publisher) || "Unknown staff",
+        // Compass prefixes the publisher with "Recorded by:"; keep just the name.
+        publisher: (cell(row, cols.publisher) || "").replace(/^\s*recorded\s+by\s*:\s*/i, "").trim() || "Unknown staff",
         overview: cell(row, cols.overview),
         details: cell(row, cols.details),
         ack: cell(row, cols.ack),
@@ -9239,8 +9238,12 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       g.comms += 1;
       g.items.push(it);
     });
+    // Students with no year level (usually in the communication file but not in the behaviour or
+    // attendance files) are left out of the chart and mentioned in a note instead.
+    const unknown = map.get("Unknown");
+    const unmatched = unknown ? unknown.contacted.size : 0;
     const groups = Array.from(map.values())
-      .filter((g) => g.label !== "Unknown" || g.comms > 0)
+      .filter((g) => g.label !== "Unknown")
       .sort((a, b) => (homeroomMode ? compareLabels(a.label, b.label) : yearSort(a.label, b.label)));
     groups.forEach((g) => {
       // A contacted student missing from the main files still counts as one student in the group.
@@ -9252,6 +9255,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       yearLabel: yearFilter,
       highlight: scope && scope.level === "class" && scope.class ? String(scope.class) : null,
       groups,
+      unmatched,
     };
   }
 
@@ -9378,6 +9382,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     html += '<div class="analysis-insight-grid comms-grid">'
       + card("comms-groups", groupTitle, "Share of students in each " + word + " with at least one parent communication",
         canvasHtml("comms-groups-canvas", groupTitle, 240)
+        + (grouping.unmatched && grouping.mode !== "homeroom" ? '<p class="analysis-card-note">Not shown: ' + fmtInt(grouping.unmatched) + " contacted student" + (grouping.unmatched === 1 ? "" : "s")
+          + " with no year level. They are in the communication file but not in the behaviour or attendance files.</p>" : "")
         + tableHtml(groupTitle, [word === "homeroom" ? "Homeroom" : "Year level", "Students", "Contacted", "% contacted", "Communications"],
           grouping.groups.map((g) => [g.label, fmtInt(g.rosterCount), fmtInt(g.contacted.size), fmtPct(g.pct), fmtInt(g.comms)]), grouping.highlight))
       + card("comms-staff", "Staff making parent contact", staff.length > TOP_STAFF ? "Top " + TOP_STAFF + " of " + staff.length + " staff by communications" : "Communications logged by each staff member",
@@ -18661,7 +18667,8 @@ function getActiveData() {
       { label: "Wandering Logs", numeric: true, render: (r) => String(r.wanderingCount) },
       { label: "Positive Points", numeric: true, render: (r) => String(r.positivePoints) },
       { label: "Risk Status", render: (r) => renderEwsRiskBadge(r.risk) },
-    ]);
+    ], { clickableNames: true });
+    attachTierNameListeners(ewsBehaviourHost);
   }
 
   // ---------------------------------------------------------------------------
@@ -23635,6 +23642,12 @@ function getActiveData() {
   function renderActionCentreView(students) {
     if (!actionCentreHost || currentView !== "action-centre") return;
     renderActionCentreAttendance(students);
+    renderBehaviourEWS(students || []);
+    const queueCount = document.getElementById("ac-queue-count");
+    if (queueCount && ewsBehaviourHost) {
+      const n = ewsBehaviourHost.querySelectorAll("tbody tr").length;
+      queueCount.textContent = n ? " (" + n + ")" : "";
+    }
 
     if (!students || !students.length || !schema) {
       actionCentreHost.innerHTML = "<p class=\"ews-matrix-placeholder\">No student data in scope. Upload a behaviour CSV to populate the action centre status matrix.</p>";
@@ -23763,6 +23776,7 @@ function getActiveData() {
     const buttons = Array.from(document.querySelectorAll("[data-ac-section]"));
     const panels = {
       behaviour: document.getElementById("action-centre-workspace"),
+      queue: document.getElementById("action-centre-queue"),
       attendance: document.getElementById("action-centre-attendance"),
     };
     buttons.forEach((btn) => {
@@ -23980,7 +23994,6 @@ function getActiveData() {
   function renderForensicDashboard(students) {
     renderMacroAttendanceDowChart(students);
     renderMacroWanderingTimelineChart(students);
-    renderBehaviourEWS(students);
     syncAttendanceTimelineNotices();
   }
 

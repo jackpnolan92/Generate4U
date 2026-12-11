@@ -68,7 +68,7 @@
       "id": "student-profiles",
       "name": "Student Profiles",
       "short_name": "Profiles",
-      "version": "1.9.0",
+      "version": "1.9.1",
       "description": "Behaviour, attendance and wellbeing dashboard built from Compass CSV exports (behaviour, attendance, wandering and parent communication): whole school, year level, form group and individual student views.",
       "audience": "Wellbeing and leadership staff",
       "data_note": "Compass exports are read on the device only. Manual tracking counts are saved in this browser only and can be cleared at any time.",
@@ -80,6 +80,15 @@
       "background_color": "#f5f2ec",
       "icon_text": "SP",
       "changelog": [
+        {
+          "version": "1.9.1",
+          "date": "2026-12",
+          "notes": [
+            "The Early Warning System moves out of the Overview; its behaviour and safety queue is now a “Behaviour & safety queue” tab in the Action Centre.",
+            "Tidier Overview: even parent communication cards and a full-width Attendance panel.",
+            "“Recorded by:” is removed from staff names, and an “Unknown” year bar is replaced by a note."
+          ]
+        },
         {
           "version": "1.9.0",
           "date": "2026-12",
