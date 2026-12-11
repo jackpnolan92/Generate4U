@@ -8,7 +8,7 @@
     Offline-only: this page handles student information and must never contact a server.
     The policy below blocks every network request; all scripts, styles and fonts load from this folder.
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EoZs2zk/IxFvUFvDmpGgO8pbS2RM6AwWhYr8oSiTOR0=' 'sha256-PokNZ11bJs8lpdmUgaMONhXO/VeMdD68HO8UD4do3SE=' 'sha256-pn/pM7ezZfa02XZjfK8GbgqGnbRxQ7f34EI14FT1JL4=' 'sha256-7gq8c4TDerDU9Y6ZbKJq2lb03zRRZqTGdnyVoxbg4fs=' 'sha256-vMp5RfqeXvlj9BUqpmljcAt81OWjmLprdZoE6FyiRn8=' 'sha256-6wvw+nuCu1bFBXuEgYlpTQ8iV7WAtuhbk52c2Ppk6g8=' 'sha256-Io9YrbjimQotk9ZiR9oaqd+DnS2hhUIuRcW6hxN+7l0='; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EoZs2zk/IxFvUFvDmpGgO8pbS2RM6AwWhYr8oSiTOR0=' 'sha256-PokNZ11bJs8lpdmUgaMONhXO/VeMdD68HO8UD4do3SE=' 'sha256-pn/pM7ezZfa02XZjfK8GbgqGnbRxQ7f34EI14FT1JL4=' 'sha256-7gq8c4TDerDU9Y6ZbKJq2lb03zRRZqTGdnyVoxbg4fs=' 'sha256-vMp5RfqeXvlj9BUqpmljcAt81OWjmLprdZoE6FyiRn8=' 'sha256-6wvw+nuCu1bFBXuEgYlpTQ8iV7WAtuhbk52c2Ppk6g8=' 'sha256-vb23q35lqO20drnrNxwdahXwzFJO11FweE8lRETEUV4='; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
   <meta name="referrer" content="no-referrer">
   <style>
 /* Local copies of DM Sans and Fraunces (SIL Open Font License, see vendor/licenses).
@@ -6578,6 +6578,79 @@ body {
   #macro-attendance-trends.macro-analytics-panel--full .attendance-summary .attendance-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
+/* ------------------------------------------------------------------ */
+/* Student profile (v2.0)                                              */
+/* ------------------------------------------------------------------ */
+.profile-header { flex-wrap: wrap; }
+.profile-meta { flex: 1 1 16rem; }
+.profile-header-tiers { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-left: auto; }
+.profile-tier-chip { display: flex; flex-direction: column; gap: 0.3rem; padding: 0.55rem 0.8rem; border-radius: 10px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); min-width: 8.5rem; }
+.profile-tier-chip-label { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.8; }
+.profile-tier-chip .status-badge { display: inline-flex; align-self: flex-start; padding: 0.25rem 0.6rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: #fff; color: var(--navy); border: 1px solid transparent; white-space: nowrap; }
+
+.profile-snapshot { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.75rem; padding: 1.25rem 1.5rem 0.5rem; }
+.profile-snapshot:empty { display: none; }
+.profile-snapshot--attendance { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0 0 0.9rem; }
+@media (max-width: 1280px) { .profile-snapshot { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .profile-snapshot, .profile-snapshot--attendance { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.profile-stat { border: 1px solid var(--border); border-left: 4px solid var(--border); border-radius: var(--radius); background: var(--bg); padding: 0.75rem 0.9rem; min-width: 0; }
+.profile-stat--good { border-left-color: #008a17; }
+.profile-stat--concern { border-left-color: #e8a33d; }
+.profile-stat-label { margin: 0; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted); }
+.profile-stat-value { margin: 0.2rem 0 0.15rem; font-family: var(--font-display); font-size: 1.55rem; font-weight: 700; color: var(--navy); line-height: 1.15; }
+.profile-stat-note { margin: 0; font-size: 0.76rem; color: var(--text-muted); line-height: 1.35; }
+
+.profile-nav { display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0.75rem 1.5rem 1rem; }
+.profile-nav.hidden, .profile-nav:empty { display: none; }
+.profile-nav-btn { appearance: none; border: 1px solid var(--border); background: var(--surface); color: var(--navy); font: inherit; font-size: 0.82rem; font-weight: 600; padding: 0.35rem 0.8rem; border-radius: 999px; cursor: pointer; }
+.profile-nav-btn:hover, .profile-nav-btn.is-active { background: var(--navy); color: #fff; border-color: var(--navy); }
+.profile-nav-btn:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+
+#profile-card .student-intervention-matrix { padding: 1rem 1.5rem 1.25rem; background: none; border-top: 1px solid var(--border); border-bottom: 0; }
+#profile-card .student-intervention-matrix > h3 { margin: 0 0 0.75rem; font-size: 1rem; }
+#profile-card .intervention-grid { gap: 0.6rem; }
+#profile-card .intervention-card { min-height: 0; padding: 0.65rem 0.7rem; gap: 0.45rem; box-shadow: none; border-color: var(--border); }
+#profile-card .intervention-card h5 { font-size: 0.68rem; }
+
+#profile-card .profile-section { scroll-margin-top: 90px; }
+#profile-card .profile-section .section-title { font-size: 1.05rem; }
+#profile-card .profile-section .section-desc { margin-top: 0; }
+.profile-two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--border); scroll-margin-top: 90px; }
+.profile-two-col > .profile-section { border-top: 0; min-width: 0; }
+.profile-two-col > .profile-section + .profile-section { border-left: 1px solid var(--border); }
+@media (max-width: 900px) { .profile-two-col { grid-template-columns: 1fr; } .profile-two-col > .profile-section + .profile-section { border-left: 0; border-top: 1px solid var(--border); } }
+
+.profile-chart-wrap { position: relative; width: 100%; }
+.profile-chart-wrap--compare { height: 260px; }
+.profile-chart-wrap--trend { height: 280px; }
+#charts-container.charts-row { display: block; }
+.profile-other-records { margin: 0.5rem 0 0; font-size: 0.8rem; color: var(--text-muted); }
+
+.profile-count-pill { display: inline-block; margin-left: 0.35rem; padding: 0.05rem 0.55rem; border-radius: 999px; font-family: var(--font-body, inherit); font-size: 0.8rem; font-weight: 700; color: #fff; background: var(--pill, var(--navy)); vertical-align: middle; }
+.profile-subhead { margin: 0.25rem 0 0.5rem; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted); }
+.profile-bars { list-style: none; margin: 0 0 0.75rem; padding: 0; display: grid; gap: 0.4rem; }
+.profile-bar { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) 2rem; align-items: center; gap: 0.6rem; font-size: 0.84rem; }
+.profile-bar-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.profile-bar-track { height: 10px; border-radius: 999px; background: rgba(30, 45, 58, 0.07); overflow: hidden; }
+.profile-bar-fill { display: block; height: 100%; border-radius: 999px; }
+.profile-bar-n { text-align: right; font-weight: 700; color: var(--navy); font-variant-numeric: tabular-nums; }
+.profile-recent { font-size: 0.85rem; }
+.profile-recent summary { cursor: pointer; font-weight: 600; color: var(--text-muted); }
+.profile-recent-list { list-style: none; margin: 0.5rem 0 0; padding: 0; }
+.profile-recent-list li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); column-gap: 0.75rem; padding: 0.45rem 0; border-bottom: 1px solid var(--border); }
+.profile-recent-date { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.profile-recent-who { grid-column: 2; font-size: 0.76rem; color: var(--text-muted); }
+.profile-recent-more { margin: 0.4rem 0 0; font-size: 0.76rem; color: var(--text-muted); }
+
+.profile-split { display: flex; height: 16px; border-radius: 999px; overflow: hidden; gap: 2px; background: var(--surface); }
+.profile-split-seg { display: block; height: 100%; min-width: 3px; }
+.profile-split-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; margin: 0.55rem 0 0.25rem; padding: 0; font-size: 0.82rem; color: var(--text-muted); }
+.profile-split-legend strong { color: var(--navy); }
+.profile-split-key { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 0.4rem; vertical-align: middle; }
+#student-wandering-deep-dive.hidden { display: none; }
+#profile-card .wandering-metric-badge { border: 1px solid var(--border); border-left: 4px solid #6a4ce2; border-radius: var(--radius); background: var(--bg); box-shadow: none; }
+#profile-card .wandering-metric-badge-label { font-size: 0.68rem; color: var(--text-muted); }
+
 </style>
   <script>
 /*!
@@ -7220,10 +7293,24 @@ body {
             <h2 id="profile-name"></h2>
             <p class="profile-subtitle" id="profile-subtitle"></p>
           </div>
+          <div class="profile-header-tiers" aria-label="Support tiers">
+            <div class="profile-tier-chip" title="Whole-school ranking on negative incidents for the selected period: top ~5% Tier 3, next ~15% Tier 2, everyone else Tier 1.">
+              <span class="profile-tier-chip-label">Behaviour</span>
+              <span class="status-badge" id="stud-behaviour-tier">No data</span>
+            </div>
+            <div class="profile-tier-chip" title="Whole-school ranking on attendance: lowest ~5% Tier 3, next ~15% Tier 2, everyone else Tier 1.">
+              <span class="profile-tier-chip-label">Attendance</span>
+              <span class="status-badge" id="stud-attendance-tier">No attendance data</span>
+            </div>
+          </div>
         </div>
 
+        <div class="profile-snapshot" id="profile-snapshot" aria-label="Key numbers for this student"></div>
+
+        <nav class="profile-nav" id="profile-nav" aria-label="Profile sections"></nav>
+
         <div class="student-intervention-matrix">
-          <h3>Support, Compliance &amp; Intervention Matrix</h3>
+          <h3>Support plans</h3>
           <div class="intervention-grid">
             <div class="intervention-card" data-type="iep">
               <h5>Individual Education Plan (IEP)</h5>
@@ -7249,20 +7336,13 @@ body {
               <h5>Parent Communication Logs</h5>
               <span class="status-badge" id="stud-comms-count">0 Contacts</span>
             </div>
-            <div class="intervention-card" data-type="behaviour-tier" title="Whole-school ranking on negative incidents for the selected period: top ~5% Tier 3, next ~15% Tier 2, everyone else Tier 1.">
-              <h5>Behaviour Support Tier</h5>
-              <span class="status-badge" id="stud-behaviour-tier">No data</span>
-            </div>
-            <div class="intervention-card" data-type="attendance-tier" title="Whole-school ranking on attendance: lowest ~5% Tier 3 (below 80%), next ~15% Tier 2 (below 90%), everyone else Tier 1.">
-              <h5>Attendance Support Tier</h5>
-              <span class="status-badge" id="stud-attendance-tier">No attendance data</span>
-            </div>
           </div>
         </div>
 
-        <div class="profile-section" id="behaviour-summary-section">
-          <h3 class="section-title">Summary from your student data</h3>
-          <div class="profile-metric-badge profile-metric-badge--pbis" id="pbis-ratio-gauge" role="status" aria-live="polite" aria-label="Positive-to-negative reinforcement ratio — PBIS four to one rule gauge">
+        <div class="profile-section" id="behaviour-summary-section" data-nav-label="Compared">
+          <h3 class="section-title" id="profile-compare-title">Compared with year level</h3>
+          <p class="section-desc" id="profile-compare-desc">This student's entries next to the average student in the same year level, for the period selected.</p>
+          <div class="profile-metric-badge profile-metric-badge--pbis hidden" id="pbis-ratio-gauge" role="status" aria-live="polite" aria-label="Positive-to-negative reinforcement ratio — PBIS four to one rule gauge">
             <span class="profile-metric-badge-label">PBIS 4:1 Rule Gauge</span>
             <span class="profile-metric-badge-value" id="pbis-ratio-gauge-value">--</span>
             <span class="profile-metric-badge-hint" id="pbis-ratio-gauge-hint">Positive-to-negative reinforcement ratio</span>
@@ -7271,12 +7351,19 @@ body {
           <div class="charts-row" id="charts-container"></div>
         </div>
 
-        <div class="profile-section" id="heatmap-section">
+        <div class="profile-section hidden" id="profile-trend-section" data-nav-label="Over time">
+          <h3 class="section-title">Over time</h3>
+          <p class="section-desc" id="profile-trend-desc">Entries by month for the period selected. Hover a point for the numbers.</p>
+          <div id="profile-trend-host"></div>
+        </div>
+
+        <div class="profile-section" id="heatmap-section" data-nav-label="When">
           <h3 class="section-title">When incidents occur</h3>
-          <p class="section-desc">Session-by-session breakdown of disruptive/unsafe, positive, and wandering entries. Hover a cell for dates, class, teacher, and notes.</p>
+          <p class="section-desc">Entries by day and session. Hover a cell for dates, class, teacher and notes.</p>
           <div class="heatmap-wrap" id="student-incident-heatmap"></div>
         </div>
 
+        <div class="profile-two-col" id="behaviour-themes-row" data-nav-label="Behaviour">
         <div class="profile-section" id="disruptive-section">
           <h3 class="section-title">Disruptive</h3>
           <div id="disruptive-container"></div>
@@ -7286,32 +7373,33 @@ body {
           <h3 class="section-title">Unsafe</h3>
           <div id="unsafe-container"></div>
         </div>
+        </div>
 
-        <div class="profile-section hidden" id="wandering-section" aria-label="Wandering behaviour for this student">
+        <div class="profile-section hidden" id="wandering-section" data-nav-label="Wandering" aria-label="Wandering behaviour for this student">
           <h3 class="section-title">Wandering</h3>
-          <p class="section-desc">Deep-dive tracking for out-of-class and wandering incidents.</p>
+          <p class="section-desc">Out-of-class and wandering incidents for the period selected.</p>
           <div id="wandering-container"></div>
           <div class="profile-deep-dive profile-deep-dive--wandering" id="student-wandering-deep-dive">
-            <h4 class="subsection-title">Session timeline &amp; peak spikes</h4>
+            <h4 class="subsection-title">Wandering by session</h4>
             <div class="profile-chart-wrap">
               <canvas id="student-wandering-timeline-chart" aria-label="Student wandering timeline and peak session analysis"></canvas>
             </div>
           </div>
         </div>
 
-        <div class="profile-section hidden" id="parent-comms-section" aria-label="Parent communication for this student">
+        <div class="profile-section hidden" id="parent-comms-section" data-nav-label="Parent contact" aria-label="Parent communication for this student">
           <h3 class="section-title">Parent communication</h3>
           <p class="section-desc">Contact with this student's family from the parent communication file.</p>
           <div id="parent-comms-container"></div>
         </div>
 
-        <div class="profile-section hidden" id="student-pbis-section" aria-label="PBIS strategies for this student">
+        <div class="profile-section hidden" id="student-pbis-section" data-nav-label="Strategies" aria-label="PBIS strategies for this student">
           <h3 class="section-title">PBIS strategies (Top 3 disruptive behaviours)</h3>
           <p class="section-desc">5 Tier 1 strategies are suggested for each behaviour based on the PBIS World Book.</p>
           <div id="student-pbis-container" class="pbis-strategies-by-behaviour"></div>
         </div>
 
-        <div class="profile-section profile-section-attendance hidden" id="attendance-section" aria-label="Attendance for this student">
+        <div class="profile-section profile-section-attendance hidden" id="attendance-section" data-nav-label="Attendance" aria-label="Attendance for this student">
           <h3 class="section-title">Attendance</h3>
           <div id="attendance-timeline-notice" class="hidden alert-info">
             <span class="alert-icon" aria-hidden="true">ℹ️</span>
@@ -15104,6 +15192,363 @@ function getActiveData() {
     };
   }
 
+  // ---------------------------------------------------------------------------
+  // Student profile (v2.0): snapshot tiles, year-level comparison, entries over time,
+  // behaviour themes, tidy wandering and attendance panels, section navigation.
+  // ---------------------------------------------------------------------------
+  const PROFILE_KIND_COLORS = { disruptive: "#f47230", unsafe: "#ec4647", wandering: "#6a4ce2", positive: "#008a17" };
+  const PROFILE_KIND_LABELS = { disruptive: "Disruptive", unsafe: "Unsafe", wandering: "Wandering", positive: "Positive" };
+  const PROFILE_STUDENT_COLOR = "#1e2d3a";
+  const PROFILE_AVERAGE_COLOR = "#b3bcc5";
+  let profileTrendChartInstance = null;
+
+  function profileFmt(v, digits) {
+    if (v == null || !isFinite(v)) return "–";
+    const d = digits == null ? 1 : digits;
+    const r = Math.round(v * Math.pow(10, d)) / Math.pow(10, d);
+    return r.toLocaleString(undefined, { maximumFractionDigits: d });
+  }
+
+  function profileTableHtml(caption, headers, rows) {
+    return '<details class="analysis-table-toggle"><summary>Show the numbers</summary><div class="analysis-table-wrap"><table class="analysis-table">'
+      + '<caption class="visually-hidden">' + escapeHtml(caption) + "</caption><thead><tr>"
+      + headers.map((h, i) => '<th scope="col"' + (i ? ' class="num"' : "") + ">" + escapeHtml(h) + "</th>").join("")
+      + "</tr></thead><tbody>"
+      + rows.map((r) => "<tr>" + r.map((c, i) => (i ? '<td class="num">' + escapeHtml(String(c)) + "</td>" : '<th scope="row">' + escapeHtml(String(c)) + "</th>")).join("") + "</tr>").join("")
+      + "</tbody></table></div></details>";
+  }
+
+  /** Students in the same year level (whole school, current Term/Week), for averages. */
+  function getProfilePeers(student) {
+    const year = String((student && (student.yearLevel || student.year)) || "").trim();
+    const all = getWholeSchoolActiveData() || [];
+    const same = year ? all.filter((s) => String(s.yearLevel || s.year || "").trim() === year) : [];
+    if (same.length) return { peers: same, label: formatYearLevelLabel(year) + " average", short: formatYearLevelLabel(year) };
+    return { peers: all, label: "School average", short: "the school" };
+  }
+
+  function getProfilePeerStats(student) {
+    const peerInfo = getProfilePeers(student);
+    const avg = getBehaviorIncidentSchoolAvg(peerInfo.peers);
+    let rateSum = 0;
+    let rateN = 0;
+    peerInfo.peers.forEach((s) => {
+      const r = getStudentAttendanceRate(s);
+      if (r != null) { rateSum += r; rateN += 1; }
+    });
+    return { ...peerInfo, avg, attendance: rateN ? rateSum / rateN : null };
+  }
+
+  function renderProfileSnapshot(student) {
+    const host = document.getElementById("profile-snapshot");
+    if (!host) return;
+    if (!student) { host.innerHTML = ""; return; }
+    const agg = readStudentIncidentAggregates(student);
+    const peer = getProfilePeerStats(student);
+    const negatives = agg.disruptions + agg.unsafe;
+    const peerNegatives = Number(peer.avg.disruptions || 0) + Number(peer.avg.unsafe || 0);
+    const rate = getStudentAttendanceRate(student);
+    const pc = window.ParentComms && typeof window.ParentComms.hasData === "function" && window.ParentComms.hasData() ? window.ParentComms : null;
+    const comms = pc ? pc.countForStudent(student, !!getTimeFrameLabel()) : null;
+    const ratio = negatives > 0 ? agg.positives / negatives : null;
+    const vsAvg = (value, average, higherIsBetter, unit) => {
+      if (average == null || !isFinite(average)) return { note: "", tone: "" };
+      const u = unit || "";
+      const text = peer.short === "the school" ? "School avg " : peer.short + " avg ";
+      const note = text + profileFmt(average) + u;
+      if (value == null) return { note, tone: "" };
+      const diff = value - average;
+      const big = Math.abs(diff) >= Math.max(1, Math.abs(average) * 0.25);
+      if (!big) return { note, tone: "" };
+      const better = higherIsBetter ? diff > 0 : diff < 0;
+      return { note: note + (diff > 0 ? " · above" : " · below"), tone: better ? "good" : "concern" };
+    };
+    const tile = (label, value, note, tone, title) => '<div class="profile-stat' + (tone ? " profile-stat--" + tone : "") + '"' + (title ? ' title="' + escapeHtml(title).replace(/"/g, "&quot;") + '"' : "") + ">"
+      + '<p class="profile-stat-label">' + escapeHtml(label) + "</p>"
+      + '<p class="profile-stat-value">' + escapeHtml(value) + "</p>"
+      + (note ? '<p class="profile-stat-note">' + escapeHtml(note) + "</p>" : "") + "</div>";
+
+    let attTone = "";
+    if (rate != null) attTone = rate < 90 ? "concern" : (rate >= 95 ? "good" : "");
+    const att = vsAvg(rate, peer.attendance, true, "%");
+    const neg = vsAvg(negatives, peerNegatives, false);
+    const wan = vsAvg(agg.wandering, Number(peer.avg.wandering || 0), false);
+    const pos = vsAvg(agg.positives, Number(peer.avg.positives || 0), true);
+    let html = "";
+    html += tile("Attendance", rate == null ? "–" : profileFmt(rate) + "%", rate == null ? "Attendance file not loaded" : att.note, attTone || (rate == null ? "" : att.tone), "Attendance rate from the attendance file (whole period in the file).");
+    html += tile("Disruptive + unsafe", String(negatives), neg.note, neg.tone, agg.disruptions + " disruptive, " + agg.unsafe + " unsafe");
+    html += tile("Wandering", String(agg.wandering), wan.note, wan.tone, "Wandering / out-of-class incidents");
+    html += tile("Positives", String(agg.positives), pos.note, pos.tone, "Positive behaviour entries");
+    html += tile("Positive : negative", ratio == null ? (agg.positives ? agg.positives + " : 0" : "–") : profileFmt(ratio) + " : 1",
+      "PBIS goal is 4 : 1", ratio == null ? (agg.positives ? "good" : "") : (ratio >= 4 ? "good" : (ratio < 1 ? "concern" : "")),
+      "Positive entries for every disruptive or unsafe entry");
+    html += tile("Parent contact", comms == null ? "–" : String(comms), comms == null ? "Communication file not loaded" : (comms === 1 ? "communication" : "communications"), "", "From the parent communication file");
+    host.innerHTML = html;
+  }
+
+  /** Behaviour entry kind, matching the Compare & Growth classification. */
+  function classifyProfileEntry(entry, keys, useWanderingCsv) {
+    if (isPositiveBehaviourEntry(entry, keys.primaryCategoryKey, keys.detailColumnKey)) return "positive";
+    if (isWanderingBehaviourEntry(entry, keys.primaryCategoryKey, keys.detailColumnKey)) return useWanderingCsv ? null : "wandering";
+    const text = entryCategoryText(entry, keys.primaryCategoryKey, keys.detailColumnKey);
+    if (matchesUnsafeTemplate(text)) return "unsafe";
+    if (matchesDisruptionTemplate(text)) return "disruptive";
+    return null;
+  }
+
+  function collectProfileEvents(student) {
+    const keys = getBehaviourFieldKeys();
+    const csvRows = getDedicatedWanderingCsvRows();
+    const useWanderingCsv = Array.isArray(csvRows) && csvRows.length > 0;
+    const events = [];
+    (student.behaviourEntries || []).forEach((entry) => {
+      const kind = classifyProfileEntry(entry, keys, useWanderingCsv);
+      if (!kind) return;
+      const date = getIncidentDateFromEntry(entry, "behaviour");
+      if (date) events.push({ date, kind });
+    });
+    if (useWanderingCsv) {
+      (student.wanderingLogs || []).forEach((log) => {
+        const date = getWanderingLogDate(log);
+        if (date) events.push({ date, kind: "wandering" });
+      });
+    }
+    return events;
+  }
+
+  function renderProfileTrend(student) {
+    const section = document.getElementById("profile-trend-section");
+    const host = document.getElementById("profile-trend-host");
+    const desc = document.getElementById("profile-trend-desc");
+    if (profileTrendChartInstance) {
+      try { profileTrendChartInstance.destroy(); } catch (_) { /* ignore */ }
+      profileTrendChartInstance = null;
+    }
+    if (!section || !host) return;
+    const events = student ? collectProfileEvents(student) : [];
+    if (!events.length || typeof Chart === "undefined") {
+      section.classList.add("hidden");
+      host.innerHTML = "";
+      return;
+    }
+    section.classList.remove("hidden");
+    const times = events.map((e) => e.date.getTime());
+    const min = new Date(Math.min(...times));
+    const max = new Date(Math.max(...times));
+    const weekly = (max - min) / 86400000 <= 62;
+    const startOf = (d) => {
+      if (!weekly) return new Date(d.getFullYear(), d.getMonth(), 1);
+      const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
+      return x;
+    };
+    const next = (d) => (weekly ? new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7) : new Date(d.getFullYear(), d.getMonth() + 1, 1));
+    const buckets = [];
+    const index = new Map();
+    for (let d = startOf(min); d <= max; d = next(d)) {
+      index.set(d.getTime(), buckets.length);
+      buckets.push({ start: d, counts: { disruptive: 0, unsafe: 0, wandering: 0, positive: 0 } });
+    }
+    events.forEach((e) => {
+      const i = index.get(startOf(e.date).getTime());
+      if (i != null) buckets[i].counts[e.kind] += 1;
+    });
+    const sameYear = min.getFullYear() === max.getFullYear();
+    const label = (d) => (weekly
+      ? "w/c " + d.toLocaleDateString(undefined, { day: "numeric", month: "short" })
+      : d.toLocaleDateString(undefined, sameYear ? { month: "short" } : { month: "short", year: "2-digit" }));
+    if (desc) desc.textContent = (weekly ? "Entries by week" : "Entries by month") + " for the period selected, stacked by type. Hover a bar for the numbers.";
+    const kinds = ["disruptive", "unsafe", "wandering", "positive"].filter((k) => buckets.some((b) => b.counts[k] > 0));
+    host.innerHTML = '<div class="profile-chart-wrap profile-chart-wrap--trend"><canvas id="profile-trend-chart" aria-label="Entries over time by type"></canvas></div>'
+      + profileTableHtml("Entries over time", [weekly ? "Week" : "Month"].concat(kinds.map((k) => PROFILE_KIND_LABELS[k])),
+        buckets.map((b) => [label(b.start)].concat(kinds.map((k) => b.counts[k]))));
+    profileTrendChartInstance = createChart(document.getElementById("profile-trend-chart"), {
+      type: "bar",
+      data: {
+        labels: buckets.map((b) => label(b.start)),
+        datasets: kinds.map((k) => ({
+          label: PROFILE_KIND_LABELS[k],
+          data: buckets.map((b) => b.counts[k]),
+          backgroundColor: PROFILE_KIND_COLORS[k],
+          borderColor: "#ffffff",
+          borderWidth: { top: 2, bottom: 0, left: 0, right: 0 },
+          borderSkipped: false,
+          maxBarThickness: 40,
+        })),
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: "index", intersect: false },
+        plugins: { legend: { position: "bottom", labels: { usePointStyle: true, boxWidth: 8 } } },
+        scales: {
+          x: { stacked: true, grid: { display: false } },
+          y: { stacked: true, beginAtZero: true, ticks: { precision: 0 }, grid: { color: "rgba(0,0,0,0.06)" } },
+        },
+      },
+    });
+  }
+
+  function renderProfileComparisonChart(metrics) {
+    if (!chartsContainer) return null;
+    const student = selectedStudent;
+    const agg = student ? readStudentIncidentAggregates(student) : {
+      disruptions: Number(metrics.disruptions || 0), unsafe: Number(metrics.unsafe || 0),
+      positives: Number(metrics.positives || 0), wandering: Number(metrics.wandering || 0),
+    };
+    const peer = student ? getProfilePeerStats(student) : { label: "Average", short: "the school", avg: getBehaviorIncidentSchoolAvg() };
+    const titleEl = document.getElementById("profile-compare-title");
+    if (titleEl) titleEl.textContent = peer.short === "the school" ? "Compared with the school" : "Compared with " + peer.short;
+    const labels = ["Disruptive", "Unsafe", "Wandering", "Positive"];
+    const mine = [agg.disruptions, agg.unsafe, agg.wandering, agg.positives];
+    const avg = [peer.avg.disruptions, peer.avg.unsafe, peer.avg.wandering, peer.avg.positives].map((v) => Math.round(Number(v || 0) * 10) / 10);
+    const support = buildChartDataFromStudentMetrics("support", metrics);
+    const other = support.labels.map((l, i) => [l, support.studentData[i]]).filter(([l, v]) => !/positive/i.test(l) && v > 0);
+    chartsContainer.innerHTML = '<div class="profile-chart-wrap profile-chart-wrap--compare"><canvas id="behaviorMetricsChart" aria-label="This student compared with the year level average"></canvas></div>'
+      + profileTableHtml("Compared with " + peer.label, ["Type", "This student", peer.label],
+        labels.map((l, i) => [l, mine[i], profileFmt(avg[i])]))
+      + (other.length ? '<p class="profile-other-records">Other records: ' + other.map(([l, v]) => escapeHtml(l) + " " + v).join(" · ") + "</p>" : "");
+    return createChart(document.getElementById("behaviorMetricsChart"), {
+      type: "bar",
+      data: {
+        labels,
+        datasets: [
+          { label: "This student", data: mine, backgroundColor: PROFILE_STUDENT_COLOR, borderRadius: 4, maxBarThickness: 22, borderSkipped: "start" },
+          { label: peer.label, data: avg, backgroundColor: PROFILE_AVERAGE_COLOR, borderRadius: 4, maxBarThickness: 22, borderSkipped: "start" },
+        ],
+      },
+      options: {
+        indexAxis: "y",
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: "index", intersect: false },
+        plugins: {
+          legend: { position: "bottom", labels: { usePointStyle: true, boxWidth: 8 } },
+          tooltip: { callbacks: { label: (c) => c.dataset.label + ": " + profileFmt(c.raw) } },
+        },
+        scales: {
+          x: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: "rgba(0,0,0,0.06)" } },
+          y: { grid: { display: false } },
+        },
+      },
+    });
+  }
+
+  /** Disruptive / Unsafe panel: top details as bars, recent entries in a list. */
+  function renderProfileThemes(kind, entries) {
+    const section = kind === "unsafe" ? unsafeSection : disruptiveSection;
+    const container = kind === "unsafe" ? unsafeContainer : disruptiveContainer;
+    if (!section || !container || !schema) return;
+    section.classList.remove("hidden");
+    const { primaryCategoryKey, detailColumnKey } = schema;
+    const keys = getBehaviourFieldKeys();
+    const re = kind === "unsafe" ? /unsafe/i : /disrupt/i;
+    const rows = primaryCategoryKey
+      ? (entries || []).filter((e) => re.test((e[primaryCategoryKey] != null ? String(e[primaryCategoryKey]) : "").trim()))
+      : [];
+    const color = PROFILE_KIND_COLORS[kind === "unsafe" ? "unsafe" : "disruptive"];
+    const title = section.querySelector(".section-title");
+    if (title) title.innerHTML = escapeHtml(kind === "unsafe" ? "Unsafe" : "Disruptive") + ' <span class="profile-count-pill" style="--pill:' + color + '">' + rows.length + "</span>";
+    if (!rows.length) {
+      container.innerHTML = '<p class="section-empty">No ' + (kind === "unsafe" ? "unsafe" : "disruptive") + " entries in this period.</p>";
+      return;
+    }
+    let html = "";
+    const keyCounts = detailColumnKey
+      ? getDiscoveredKeyCounts(rows, detailColumnKey, 25, kind === "unsafe" ? UNSAFE_PRIORITY_PHRASES : DISRUPTIVE_PRIORITY_PHRASES)
+      : [];
+    if (keyCounts.length) {
+      const top = keyCounts.slice(0, 6);
+      const maxN = Math.max(...top.map((d) => d[1]));
+      html += '<h4 class="profile-subhead">Most common details</h4><ul class="profile-bars">'
+        + top.map(([lab, n]) => {
+          const text = kind === "unsafe" ? String(lab) : getDisruptiveChartLabel(lab);
+          return '<li class="profile-bar" title="' + escapeHtml(text).replace(/"/g, "&quot;") + ": " + n + '"><span class="profile-bar-label">' + escapeHtml(text.length > 48 ? text.slice(0, 45) + "…" : text)
+            + '</span><span class="profile-bar-track"><span class="profile-bar-fill" style="width:' + Math.max(4, Math.round((n / maxN) * 100)) + "%;background:" + color + '"></span></span><span class="profile-bar-n">' + n + "</span></li>";
+        }).join("") + "</ul>";
+    }
+    const dated = rows.map((e) => ({ e, d: getIncidentDateFromEntry(e, "behaviour") }))
+      .sort((a, b) => (b.d ? b.d.getTime() : 0) - (a.d ? a.d.getTime() : 0));
+    const recent = dated.slice(0, 8);
+    html += '<details class="profile-recent"' + (keyCounts.length ? "" : " open") + "><summary>Recent entries (" + rows.length + ")</summary><ul class=\"profile-recent-list\">"
+      + recent.map(({ e, d }) => {
+        const overview = (keys.overviewColumnKey && e[keys.overviewColumnKey]) || (detailColumnKey && e[detailColumnKey]) || getChronicleCategoryLabel(e, primaryCategoryKey);
+        const who = e["Original Publisher"] || e.Publisher || e.Teacher || "";
+        return '<li><span class="profile-recent-date">' + escapeHtml(d ? d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "No date") + "</span>"
+          + '<span class="profile-recent-text">' + escapeHtml(String(overview || "").slice(0, 140)) + "</span>"
+          + (who ? '<span class="profile-recent-who">' + escapeHtml(String(who)) + "</span>" : "") + "</li>";
+      }).join("")
+      + "</ul>" + (rows.length > recent.length ? '<p class="profile-recent-more">Showing the latest ' + recent.length + " of " + rows.length + ".</p>" : "") + "</details>";
+    container.innerHTML = html;
+  }
+
+  /** Section pills under the header; hidden sections are left out. */
+  function renderProfileNav() {
+    const nav = document.getElementById("profile-nav");
+    if (!nav || !profileCard) return;
+    const sections = Array.from(profileCard.querySelectorAll("[data-nav-label]"))
+      .filter((el) => !el.classList.contains("hidden") && !(el.id === "behaviour-themes-row" && disruptiveSection && disruptiveSection.classList.contains("hidden")));
+    nav.innerHTML = sections.map((el) => '<button type="button" class="profile-nav-btn" data-target="' + el.id + '">' + escapeHtml(el.getAttribute("data-nav-label")) + "</button>").join("");
+    nav.classList.toggle("hidden", sections.length < 2);
+  }
+
+  (function wireProfileNav() {
+    const nav = document.getElementById("profile-nav");
+    if (!nav) return;
+    nav.addEventListener("click", (ev) => {
+      const btn = ev.target.closest(".profile-nav-btn");
+      if (!btn) return;
+      const target = document.getElementById(btn.getAttribute("data-target"));
+      if (target && target.scrollIntoView) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      nav.querySelectorAll(".profile-nav-btn").forEach((b) => b.classList.toggle("is-active", b === btn));
+    });
+  })();
+
+  /** Attendance panel: tiles, a split bar and the raw figures behind a toggle. */
+  function renderProfileAttendance(entries, attSchema, student) {
+    if (!attendanceContainer || !attSchema) return;
+    const keyMap = getAttendanceKeyMap(attSchema);
+    const row = entries && entries.length ? (pickAttendanceSummaryRow(entries, keyMap) || entries[entries.length - 1]) : null;
+    if (!row) {
+      attendanceContainer.innerHTML = '<p class="section-empty">No attendance records to display.</p>';
+      return;
+    }
+    const num = (k) => parseAttendanceNumericValue(getAttendanceRowValue(row, keyMap, k));
+    const run = num("run");
+    const present = num("totalinclass") != null ? num("totalinclass") : num("prsnt");
+    const unexplained = num("npunap");
+    const rate = getStudentAttendanceRate(student || { attendanceEntries: entries });
+    const peer = student ? getProfilePeerStats(student) : null;
+    const tier = student && rate != null ? getStudentSupportTier("attendance", student, rate) : null;
+    const tile = (label, value, note) => '<div class="profile-stat"><p class="profile-stat-label">' + escapeHtml(label) + '</p><p class="profile-stat-value">' + escapeHtml(value) + "</p>" + (note ? '<p class="profile-stat-note">' + escapeHtml(note) + "</p>" : "") + "</div>";
+    let html = '<div class="profile-snapshot profile-snapshot--attendance">';
+    html += tile("Attendance rate", rate == null ? "–" : profileFmt(rate) + "%", peer && peer.attendance != null ? peer.short + " avg " + profileFmt(peer.attendance) + "%" : "");
+    html += tile("Classes run", run == null ? "–" : run.toLocaleString(), "classes this student was timetabled for");
+    html += tile("Missed, no approved reason", unexplained == null ? "–" : unexplained.toLocaleString(), run && unexplained != null ? profileFmt((unexplained / run) * 100) + "% of classes" : "");
+    html += tile("Support tier", tier ? "Tier " + tier : "–", tier ? describeSupportTierRange("attendance", tier) : "");
+    html += "</div>";
+    if (run && run > 0 && present != null) {
+      const approved = Math.max(0, run - present - (unexplained || 0));
+      const parts = [
+        { label: "In class", n: Math.max(0, present), color: "#1e2d3a" },
+        { label: "Away, approved or other", n: approved, color: "#b3bcc5" },
+        { label: "Away, no approved reason", n: Math.max(0, unexplained || 0), color: "#ec4647" },
+      ].filter((p) => p.n > 0);
+      html += '<div class="profile-split" role="img" aria-label="' + parts.map((p) => p.label + " " + profileFmt((p.n / run) * 100) + "%").join(", ") + '">'
+        + parts.map((p) => '<span class="profile-split-seg" style="width:' + ((p.n / run) * 100) + "%;background:" + p.color + '" title="' + escapeHtml(p.label) + ": " + p.n.toLocaleString() + " classes (" + profileFmt((p.n / run) * 100) + '%)"></span>').join("")
+        + '</div><ul class="profile-split-legend">'
+        + parts.map((p) => '<li><span class="profile-split-key" style="background:' + p.color + '"></span>' + escapeHtml(p.label) + " <strong>" + profileFmt((p.n / run) * 100) + "%</strong> (" + p.n.toLocaleString() + ")</li>").join("")
+        + "</ul>";
+    }
+    const rawRows = ATTENDANCE_KEYS.map(({ patterns, label }) => [label, getAttendanceRowValue(row, keyMap, patterns[0])]).filter((r) => r[1] !== "" && r[1] != null);
+    if (rawRows.length) {
+      html += '<details class="analysis-table-toggle"><summary>All attendance figures from the file</summary><div class="analysis-table-wrap"><table class="analysis-table"><tbody>'
+        + rawRows.map(([l, v]) => '<tr><th scope="row">' + escapeHtml(l) + '</th><td class="num">' + escapeHtml(String(v)) + "</td></tr>").join("")
+        + "</tbody></table></div></details>";
+    }
+    attendanceContainer.innerHTML = html;
+  }
+
   /**
    * Inject profile metric sums into Support & Behavior Chart.js datasets
    * and re-render both profile summary charts.
@@ -15169,35 +15614,7 @@ function getActiveData() {
       behaviorMetricsChartInstance = null;
     }
 
-    chartsContainer.innerHTML = `
-      <div class="chart-block chart-block-overall chart-block-dashboard">
-        <div class="dashboard-charts" style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; width: 100%;">
-          <article class="dashboard-chart-panel">
-            <h4 class="chart-block-title dashboard-chart-title">Support &amp; Engagement Metrics</h4>
-            <div class="chart-wrap dashboard-chart-wrap" style="height: 400px; width: 100%;">
-              <canvas id="supportMetricsChart" aria-label="Support and engagement metrics summary"></canvas>
-            </div>
-          </article>
-          <article class="dashboard-chart-panel dashboard-chart-panel--behavior" style="border-left: 4px solid #c62828; padding-left: 16px; background: rgba(198, 40, 40, 0.04); border-radius: 8px;">
-            <h4 class="chart-block-title dashboard-chart-title" style="color: #b71c1c;">Behavior &amp; Incident Breakdown</h4>
-            <div class="chart-wrap dashboard-chart-wrap" style="height: 400px; width: 100%;">
-              <canvas id="behaviorMetricsChart" aria-label="Behavior and incident breakdown summary"></canvas>
-            </div>
-          </article>
-        </div>
-      </div>`;
-
-    supportMetricsChartInstance = renderSummaryDashboardBarChart(
-      document.getElementById("supportMetricsChart"),
-      supportData,
-      { emphasis: false }
-    );
-    behaviorMetricsChartInstance = renderSummaryDashboardBarChart(
-      document.getElementById("behaviorMetricsChart"),
-      behaviorData,
-      { emphasis: true, behaviorTheme: true }
-    );
-    debugLog("updateStudentCharts metrics:", metrics, "behaviorData:", behaviorData, "schoolAvg:", schoolAvg);
+    behaviorMetricsChartInstance = renderProfileComparisonChart(metrics);
   }
 
   /**
@@ -15997,19 +16414,15 @@ function getActiveData() {
     profileAvatar.textContent = getInitials(profileStudent.name);
     profileName.textContent = profileStudent.name;
     const subParts = [];
-    if (profileStudent.behaviourEntries && profileStudent.behaviourEntries.length) {
-      subParts.push(profileStudent.behaviourEntries.length + " behaviour");
-    }
-    if (profileStudent.attendanceEntries && profileStudent.attendanceEntries.length) {
-      subParts.push(profileStudent.attendanceEntries.length + " attendance");
-    }
-    if (Number(profileStudent.disruptions || 0) > 0) {
-      subParts.push((profileStudent.disruptions || 0) + " disruptions");
-    }
-    if (Number(profileStudent.wandering || 0) > 0) {
-      subParts.push((profileStudent.wandering || 0) + " wandering");
-    }
-    profileSubtitle.textContent = subParts.length ? subParts.join(" · ") + " · profile from student data" : "No data loaded";
+    const yearRaw = profileStudent.yearLevel || profileStudent.year;
+    if (yearRaw) subParts.push(formatYearLevelLabel(yearRaw));
+    const homeroomLabel = getStudentClassLabel(profileStudent);
+    if (homeroomLabel) subParts.push(homeroomLabel);
+    const nEntries = (profileStudent.behaviourEntries || []).length;
+    subParts.push(nEntries ? nEntries.toLocaleString() + " behaviour entr" + (nEntries === 1 ? "y" : "ies") : "No behaviour entries");
+    const periodLabel = getTimeFrameLabel();
+    if (periodLabel) subParts.push(periodLabel);
+    profileSubtitle.textContent = subParts.join(" · ");
 
     renderStudentInterventionMatrix(profileStudent);
 
@@ -16024,8 +16437,8 @@ function getActiveData() {
       // Inject calculated non-zero sums into Support & Behavior charts immediately.
       updateStudentCharts(studentMetrics);
       if (schema) {
-        renderDisruptive(profileStudent.behaviourEntries);
-        renderUnsafe(profileStudent.behaviourEntries);
+        renderProfileThemes("disruptive", profileStudent.behaviourEntries);
+        renderProfileThemes("unsafe", profileStudent.behaviourEntries);
         renderStudentPbisStrategies(profileStudent.behaviourEntries, schema);
       }
       renderHeatmap(profileStudent);
@@ -16043,7 +16456,7 @@ function getActiveData() {
     }
     if (profileStudent.attendanceEntries && profileStudent.attendanceEntries.length && attendanceData.schema) {
       attendanceSection.classList.remove("hidden");
-      renderAttendance(profileStudent.attendanceEntries, attendanceData.schema);
+      renderProfileAttendance(profileStudent.attendanceEntries, attendanceData.schema, profileStudent);
     } else {
       attendanceSection.classList.add("hidden");
     }
@@ -16067,12 +16480,17 @@ function getActiveData() {
     }
 
     renderStudentParentComms(profileStudent);
+    renderProfileSnapshot(profileStudent);
+    renderProfileTrend(profileStudent);
 
     if (profileStudent.behaviourEntries?.length || profileStudent.attendanceEntries?.length) {
       renderPbisRatioGauge([profileStudent]);
       renderStudentAbsenceDowChart(profileStudent);
       if (hasWandering) renderStudentWanderingTimeline(profileStudent);
     }
+    const wanderingDeepDive = document.getElementById("student-wandering-deep-dive");
+    if (wanderingDeepDive) wanderingDeepDive.classList.toggle("hidden", !hasWandering);
+    renderProfileNav();
 
     if (studentListEl) {
       studentListEl.querySelectorAll("button").forEach((btn) => {
@@ -16099,6 +16517,10 @@ function getActiveData() {
     chartInstances = [];
     supportMetricsChartInstance = null;
     behaviorMetricsChartInstance = null;
+    if (profileTrendChartInstance) {
+      try { profileTrendChartInstance.destroy(); } catch (_) { /* ignore */ }
+      profileTrendChartInstance = null;
+    }
     destroyForensicCharts();
   }
 
@@ -16158,15 +16580,15 @@ function getActiveData() {
 
     let html = '<div class="wandering-profile-metrics" role="group" aria-label="Wandering incident breakdown">';
     html += '<div class="wandering-metric-badge wandering-metric-badge--total">'
-      + '<span class="wandering-metric-badge-label">Total Wandering Logs</span>'
+      + '<span class="wandering-metric-badge-label">Wandering incidents</span>'
       + '<span class="wandering-metric-badge-value">' + escapeHtml(String(total)) + "</span>"
       + "</div>";
     html += '<div class="wandering-metric-badge wandering-metric-badge--left">'
-      + '<span class="wandering-metric-badge-label">Left Class Without Permission</span>'
+      + '<span class="wandering-metric-badge-label">Left class without permission</span>'
       + '<span class="wandering-metric-badge-value">' + escapeHtml(String(leftClass)) + "</span>"
       + "</div>";
     html += '<div class="wandering-metric-badge wandering-metric-badge--prev">'
-      + '<span class="wandering-metric-badge-label">Present Prev Class, Not Present Now</span>'
+      + '<span class="wandering-metric-badge-label">Missing from the next class</span>'
       + '<span class="wandering-metric-badge-value">' + escapeHtml(String(notPresent)) + "</span>"
       + "</div>";
     html += "</div>";
@@ -16178,30 +16600,33 @@ function getActiveData() {
       return html;
     }
 
-    html += "<div class=\"table-responsive\"><table class=\"data-table wandering-logs-table\">"
-      + "<thead><tr>"
-      + "<th scope=\"col\">Date</th>"
-      + "<th scope=\"col\">Overview / Type</th>"
-      + "<th scope=\"col\">Teacher / Publisher</th>"
-      + "<th scope=\"col\">Category</th>"
+    const tableRows = rows.map((log) => {
+      if (!log || typeof log !== "object") return { date: null, label: "Wandering", teacher: "", category: "" };
+      const parsed = getWanderingLogDate(log);
+      const rawDate = log.date != null ? log.date : (log.OccuredTimestamp || log.OccurredTimestamp || log.Date || "");
+      return {
+        date: parsed,
+        dateText: parsed ? parsed.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : String(rawDate || ""),
+        label: String(log.label || log.overview || log.Overview || log.template || log.category || log.type || log.description || "Wandering"),
+        teacher: String(log.teacher || log["Original Publisher"] || log.Publisher || log.Teacher || ""),
+        category: String(log.category || log.Category || log.template || log.type || ""),
+      };
+    }).sort((x, y) => (y.date ? y.date.getTime() : 0) - (x.date ? x.date.getTime() : 0));
+    const showDate = tableRows.some((r) => r.dateText);
+    const showTeacher = tableRows.some((r) => r.teacher);
+    const showCategory = tableRows.some((r) => r.category && r.category.toLowerCase() !== r.label.toLowerCase() && r.category.toLowerCase() !== "wandering");
+    html += "<div class=\"analysis-table-wrap\"><table class=\"analysis-table wandering-logs-table\"><thead><tr>"
+      + (showDate ? "<th scope=\"col\">Date</th>" : "")
+      + "<th scope=\"col\">What happened</th>"
+      + (showTeacher ? "<th scope=\"col\">Recorded by</th>" : "")
+      + (showCategory ? "<th scope=\"col\">Category</th>" : "")
       + "</tr></thead><tbody>";
-    rows.forEach((log) => {
-      if (!log || typeof log !== "object") {
-        html += "<tr><td>—</td><td>Wandering</td><td>—</td><td>—</td></tr>";
-        return;
-      }
-      const dateVal = log.date != null ? log.date
-        : (log.OccuredTimestamp || log.OccurredTimestamp || log.Date || "—");
-      const labelVal = log.label || log.overview || log.Overview
-        || log.template || log.category || log.type || log.description || "Wandering";
-      const teacherVal = log.teacher
-        || log["Original Publisher"] || log.Publisher || log.Teacher || "—";
-      const categoryVal = log.category || log.Category || log.template || log.type || "—";
+    tableRows.forEach((r) => {
       html += "<tr>"
-        + "<td>" + escapeHtml(String(dateVal == null ? "—" : dateVal)) + "</td>"
-        + "<td>" + escapeHtml(String(labelVal == null ? "Wandering" : labelVal)) + "</td>"
-        + "<td>" + escapeHtml(String(teacherVal == null ? "—" : teacherVal)) + "</td>"
-        + "<td>" + escapeHtml(String(categoryVal == null ? "—" : categoryVal)) + "</td>"
+        + (showDate ? "<td>" + escapeHtml(r.dateText || "—") + "</td>" : "")
+        + "<td>" + escapeHtml(r.label) + "</td>"
+        + (showTeacher ? "<td>" + escapeHtml(r.teacher || "—") + "</td>" : "")
+        + (showCategory ? "<td>" + escapeHtml(r.category || "—") + "</td>" : "")
         + "</tr>";
     });
     html += "</tbody></table></div>";
@@ -25080,21 +25505,20 @@ function getActiveData() {
       forensicChartInstances = forensicChartInstances.filter((c) => c !== existing);
     }
     registerForensicChart(createChart(studentWanderingTimelineCanvas, {
-      type: "line",
+      type: "bar",
       data: {
         labels,
         datasets: [{
           label: "Wandering",
           data: periodCounts,
-          borderColor: "#6a1b9a",
-          backgroundColor: "rgba(106, 27, 154, 0.12)",
-          fill: true,
-          tension: 0.35,
+          backgroundColor: PROFILE_KIND_COLORS.wandering,
+          borderRadius: 4,
+          maxBarThickness: 40,
         }],
       },
       options: {
         ...defaultChartOptions(),
-        plugins: { legend: { display: false } },
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => c.raw + " wandering incident" + (c.raw === 1 ? "" : "s") } } },
         scales: {
           y: {
             beginAtZero: true,

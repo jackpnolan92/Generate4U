@@ -68,7 +68,7 @@
       "id": "student-profiles",
       "name": "Student Profiles",
       "short_name": "Profiles",
-      "version": "1.9.1",
+      "version": "2.0.0",
       "description": "Behaviour, attendance and wellbeing dashboard built from Compass CSV exports (behaviour, attendance, wandering and parent communication): whole school, year level, form group and individual student views.",
       "audience": "Wellbeing and leadership staff",
       "data_note": "Compass exports are read on the device only. Manual tracking counts are saved in this browser only and can be cleared at any time.",
@@ -80,6 +80,15 @@
       "background_color": "#f5f2ec",
       "icon_text": "SP",
       "changelog": [
+        {
+          "version": "2.0.0",
+          "date": "2026-12",
+          "notes": [
+            "Redesigned student profile: tier chips, key numbers compared with the year level, and section buttons.",
+            "New Over time chart; Disruptive and Unsafe side by side with recent entries.",
+            "Tidier wandering table and a wandering-by-session chart; new attendance panel with tiles and a split bar."
+          ]
+        },
         {
           "version": "1.9.1",
           "date": "2026-12",

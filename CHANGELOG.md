@@ -25,6 +25,11 @@ Generated from `apps.json` by `tools/build.py`. Edit `apps.json`, not this file.
 
 ## Student Profiles
 
+### 2.0.0 (2026-12)
+- Redesigned student profile: tier chips, key numbers compared with the year level, and section buttons.
+- New Over time chart; Disruptive and Unsafe side by side with recent entries.
+- Tidier wandering table and a wandering-by-session chart; new attendance panel with tiles and a split bar.
+
 ### 1.9.1 (2026-12)
 - The Early Warning System moves out of the Overview; its behaviour and safety queue is now a “Behaviour & safety queue” tab in the Action Centre.
 - Tidier Overview: even parent communication cards and a full-width Attendance panel.
